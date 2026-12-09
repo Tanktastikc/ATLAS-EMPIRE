@@ -784,10 +784,13 @@
           return;
         }
         const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+        const isFileProtocol = window.location.protocol === 'file:';
         if (isIOS) {
           this.showToast('📲 Sur iPhone/iPad : appuyez sur Partager (⬆️) puis « Sur l’écran d’accueil ».', 'info');
+        } else if (isFileProtocol) {
+          this.showToast('💻 Sur PC (Chrome/Edge) : menu (⋮) → Caster, enregistrer et partager → Installer la page en tant qu’application.', 'info');
         } else {
-          this.showToast('📲 Ouvrez le menu de votre navigateur (⋮) puis cliquez sur « Installer l’application ».', 'info');
+          this.showToast('💻 Cliquez sur l’icône d’installation dans la barre d’adresse ou menu (⋮) → Installer l’application.', 'info');
         }
       }
 
