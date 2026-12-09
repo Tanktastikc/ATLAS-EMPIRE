@@ -932,7 +932,9 @@
         this.gpsWatchId = null;
         this.auctionShowcaseIds = [];
         this.realOsmCache = new Map();
+        this.realOsmById = new Map();
         this.realOsmFetchingKey = null;
+        this.lastGeoLookupKey = null;
         this.state = this.loadState();
       }
 
@@ -1214,6 +1216,8 @@
         }
 
         // Répartition actionnariale (1000 parts = 100%)
+        // 1 actif sur 3 (1/3) est 100 % libre (0 part IA initiale)
+        const isOneThirdFree = (assetId % 3) === 0;
         const playerHolding = this.state.holdings[assetId];
         const playerShares = playerHolding ? playerHolding.shares : 0;
         let cartelShares = 0;
@@ -1232,7 +1236,7 @@
               totalAiShares += sh;
             }
           }
-        } else {
+        } else if (!isOneThirdFree) {
           const numHolders = 1 + (h % 3);
           const maxAiPool = Math.max(0, 650 - playerShares - cartelShares);
           let rem = maxAiPool;
@@ -1246,6 +1250,17 @@
         }
 
         const freeShares = Math.max(0, TOTAL_SHARES - playerShares - cartelShares - totalAiShares);
+        const realOverride = this.realOsmById && this.realOsmById.get(assetId);
+        if (realOverride) {
+          category = realOverride.category;
+          name = realOverride.name;
+          subtitle = realOverride.subtitle;
+          lat = realOverride.lat;
+          lon = realOverride.lon;
+          stars = realOverride.stars;
+          baseValue = realOverride.baseValue;
+        }
+
         const grossRentPerHour = Math.round(baseValue * (0.014 + stars * 0.0025));
         const costPerHour = Math.round(grossRentPerHour * 0.24);
         const distKm = haversineKm(this.state.gpsLat, this.state.gpsLon, lat, lon);
@@ -1271,170 +1286,129 @@
         };
       }
 
-      // Génère une grappe d'actifs réels autour des coordonnées de la caméra / du GPS
+      // Récupère uniquement les vrais lieux réels autour de la position (sans inventer de lieux dans le vide)
       getLocalClusterAssets(centerLat, centerLon) {
         const cacheKey = `${centerLat.toFixed(4)}_${centerLon.toFixed(4)}`;
-        const realOsmList = this.realOsmCache.get(cacheKey);
-        if (!realOsmList && this.realOsmFetchingKey !== cacheKey) {
+        const realList = this.realOsmCache.get(cacheKey);
+        if (!realList && this.realOsmFetchingKey !== cacheKey) {
           this.fetchRealNearbyOSM(centerLat, centerLon, cacheKey);
         }
 
-        const nearest = this.findNearestHub(centerLat, centerLon);
-        const hub = nearest.hub;
-        const hubIdx = MAJOR_HUBS.indexOf(hub);
-        const cellLat = Math.round(centerLat * 100);
-        const cellLon = Math.round(centerLon * 100);
-        const seed = hash32((cellLat + 10000) * 10007 + (cellLon + 20000));
-        const list = [];
-        const seenIds = new Set();
-
-        const pushUnique = (a) => {
-          if (!seenIds.has(a.id) && a.distKm <= GPS_RADIUS_KM) {
-            seenIds.add(a.id);
-            list.push(a);
-          }
-        };
-
-        // 0. Priorité absolue : les vrais lieux OpenStreetMap récupérés au mètre près autour du joueur
-        if (Array.isArray(realOsmList) && realOsmList.length > 0) {
-          for (const item of realOsmList) {
+        if (Array.isArray(realList) && realList.length > 0) {
+          const out = [];
+          const seen = new Set();
+          for (const item of realList) {
+            this.realOsmById.set(item.id, item);
             const a = this.getAsset(item.id);
-            a.name = item.name;
-            a.category = item.category;
-            a.stars = item.stars;
-            a.baseValue = item.baseValue;
-            a.grossRentPerHour = Math.round(item.baseValue * (0.014 + item.stars * 0.0025));
-            a.costPerHour = Math.round(a.grossRentPerHour * 0.24);
-            a.lat = item.lat;
-            a.lon = item.lon;
-            a.subtitle = item.subtitle;
             a.distKm = haversineKm(this.state.gpsLat, this.state.gpsLon, a.lat, a.lon);
-            pushUnique(a);
+            if (!seen.has(a.id) && a.distKm <= GPS_RADIUS_KM) {
+              seen.add(a.id);
+              out.push(a);
+            }
           }
-          if (list.length >= 8) return list;
+          if (out.length > 0) return out;
         }
 
-        // 1. Pays & métropole uniquement s'ils sont à <= 1 km de votre position
-        const localCountryIdx = ALL_195_COUNTRIES.findIndex(c => c.name === hub.country);
-        if (localCountryIdx >= 0) pushUnique(this.getAsset(localCountryIdx));
-        pushUnique(this.getAsset(COUNTRY_COUNT + hubIdx));
-
-        // 2. Les vrais monuments et rues emblématiques de cette ville situés dans un rayon de 1 km
-        if (hub.landmarks) {
-          for (let k = 0; k < hub.landmarks.length; k++) {
+        // Uniquement les vrais repères authentiques de la ville la plus proche à <= 1 km (jamais de faux commerces)
+        const nearest = this.findNearestHub(centerLat, centerLon);
+        const hubIdx = MAJOR_HUBS.indexOf(nearest.hub);
+        const list = [];
+        if (nearest.hub.landmarks) {
+          for (let k = 0; k < nearest.hub.landmarks.length; k++) {
             const lmId = LOCAL_START_ID + k * MAJOR_HUBS.length + hubIdx;
-            pushUnique(this.getAsset(lmId));
+            const a = this.getAsset(lmId);
+            a.distKm = haversineKm(this.state.gpsLat, this.state.gpsLon, a.lat, a.lon);
+            if (a.distKm <= GPS_RADIUS_KM) list.push(a);
           }
-        }
-
-        // 3. Commerces et rues locaux répartis dans un rayon strict de 1 km (<= 0.0085°) autour de votre position GPS
-        const localStreets = hub.streets || STREET_NAMES;
-        const cosLat = Math.max(0.2, Math.cos(centerLat * Math.PI / 180));
-        for (let i = 0; i < 40; i++) {
-          const baseSlot = MAJOR_HUBS.length * 8 + ((seed + i * 97) % 50000) * MAJOR_HUBS.length + hubIdx;
-          const rawId = LOCAL_START_ID + (baseSlot % LOCAL_TOTAL);
-          const a = this.getAsset(rawId);
-          const ah = hash32(rawId * 17 + i);
-          const radiusKm = 0.06 + ((ah % 920) / 1000) * 0.92; // Entre 60m et 980m
-          const ang = ((ah >>> 10) % 3600) * (Math.PI / 1800);
-          a.lat = centerLat + (Math.sin(ang) * radiusKm) / 111.32;
-          a.lon = centerLon + (Math.cos(ang) * radiusKm) / (111.32 * cosLat);
-
-          const st = localStreets[(ah >>> 4) % localStreets.length];
-          if (a.category === 'street') {
-            a.name = `${st} (${hub.name})`;
-          } else {
-            const rt = RETAIL_TYPES[ah % RETAIL_TYPES.length];
-            a.name = `${rt.prefix} — ${st}`;
-          }
-          a.subtitle = nearest.distKm < 45
-            ? `${hub.name}, ${hub.country} • ${CATEGORY_META[a.category].label}`
-            : `Secteur (${a.lat.toFixed(3)}°, ${a.lon.toFixed(3)}°) • ${CATEGORY_META[a.category].label}`;
-          a.distKm = haversineKm(this.state.gpsLat, this.state.gpsLon, a.lat, a.lon);
-          pushUnique(a);
         }
         return list;
       }
 
       async fetchRealNearbyOSM(lat, lon, cacheKey) {
         this.realOsmFetchingKey = cacheKey;
-        try {
-          const query = `[out:json][timeout:6];(
-            node(around:1000,${lat},${lon})["name"]["shop"];
-            node(around:1000,${lat},${lon})["name"]["amenity"~"restaurant|cafe|bakery|pharmacy|bank|cinema|theatre|hotel|bar|fast_food|supermarket|post_office|school|university|hospital|station"];
-            way(around:1000,${lat},${lon})["name"]["highway"~"primary|secondary|tertiary|residential|pedestrian"];
-            way(around:1000,${lat},${lon})["name"]["leisure"~"park|garden|stadium"];
-            node(around:1000,${lat},${lon})["name"]["tourism"];
-            node(around:1000,${lat},${lon})["name"]["railway"="station"];
-          );out center 80;`;
+        const delta = 0.0085; // ~950m autour du point
+        const viewbox = `${lon - delta},${lat + delta},${lon + delta},${lat - delta}`;
+        const categories = [
+          { q: 'boulangerie', cat: 'retail', stars: 2, base: 75000 },
+          { q: 'pharmacie', cat: 'retail', stars: 3, base: 145000 },
+          { q: 'supermarche', cat: 'retail', stars: 3, base: 240000 },
+          { q: 'restaurant', cat: 'retail', stars: 3, base: 115000 },
+          { q: 'cafe', cat: 'retail', stars: 2, base: 85000 },
+          { q: 'boucherie', cat: 'retail', stars: 2, base: 92000 },
+          { q: 'poissonnerie', cat: 'retail', stars: 3, base: 110000 },
+          { q: 'opticien', cat: 'retail', stars: 3, base: 165000 },
+          { q: 'coiffeur', cat: 'retail', stars: 2, base: 64000 },
+          { q: 'librairie', cat: 'retail', stars: 3, base: 98000 },
+          { q: 'musee', cat: 'landmark', stars: 5, base: 1850000 },
+          { q: 'theatre', cat: 'landmark', stars: 4, base: 1120000 },
+          { q: 'stade', cat: 'landmark', stars: 5, base: 2200000 },
+          { q: 'marche', cat: 'retail', stars: 3, base: 195000 },
+          { q: 'gare', cat: 'landmark', stars: 4, base: 780000 },
+          { q: 'parc', cat: 'landmark', stars: 4, base: 920000 },
+          { q: 'banque', cat: 'retail', stars: 4, base: 310000 }
+        ];
 
-          const res = await fetch('https://overpass-api.de/api/interpreter', {
-            method: 'POST',
-            body: 'data=' + encodeURIComponent(query)
-          });
-          const data = await res.json();
-          const elements = Array.isArray(data?.elements) ? data.elements : [];
-          const seenNames = new Set();
+        try {
+          const seenKeys = new Set();
           const parsed = [];
 
-          for (const el of elements) {
-            const tags = el.tags || {};
-            const rawName = (tags.name || '').trim();
-            if (!rawName || seenNames.has(rawName.toLowerCase())) continue;
+          for (const c of categories) {
+            const url = `https://nominatim.openstreetmap.org/search?format=json&limit=8&bounded=1&viewbox=${encodeURIComponent(viewbox)}&q=${encodeURIComponent(c.q)}`;
+            try {
+              const res = await fetch(url, { headers: { 'Accept-Language': 'fr' } });
+              if (!res.ok) continue;
+              const rows = await res.json();
+              if (!Array.isArray(rows)) continue;
 
-            const eLat = el.lat ?? el.center?.lat;
-            const eLon = el.lon ?? el.center?.lon;
-            if (typeof eLat !== 'number' || typeof eLon !== 'number') continue;
+              for (const r of rows) {
+                const eLat = parseFloat(r.lat);
+                const eLon = parseFloat(r.lon);
+                if (!Number.isFinite(eLat) || !Number.isFinite(eLon)) continue;
 
-            const distKm = haversineKm(lat, lon, eLat, eLon);
-            if (distKm > GPS_RADIUS_KM) continue;
+                const distKm = haversineKm(lat, lon, eLat, eLon);
+                if (distKm > GPS_RADIUS_KM) continue;
 
-            seenNames.add(rawName.toLowerCase());
-            let category = 'retail';
-            let stars = 3;
-            let baseValue = 135000;
+                const parts = String(r.display_name || '').split(',').map((s) => s.trim());
+                const shortName = parts[0] || c.q;
+                const normName = shortName.toLowerCase().replace(/\s+/g, ' ').trim();
+                const isDuplicate = parsed.some((existing) => {
+                  const sameName = existing.name.toLowerCase().replace(/\s+/g, ' ').trim() === normName;
+                  const tooClose = haversineKm(existing.lat, existing.lon, eLat, eLon) < 0.045;
+                  return sameName || tooClose;
+                });
+                const dedupKey = `${normName}_${eLat.toFixed(3)}_${eLon.toFixed(3)}`;
+                if (isDuplicate || seenKeys.has(dedupKey)) continue;
+                seenKeys.add(dedupKey);
 
-            if (tags.highway) {
-              category = 'street';
-              stars = tags.highway === 'primary' || tags.highway === 'secondary' ? 4 : 3;
-              baseValue = stars === 4 ? 320000 : 185000;
-            } else if (tags.tourism || tags.leisure || tags.railway === 'station' || tags.amenity === 'station') {
-              category = 'landmark';
-              stars = 4 + (tags.tourism ? 1 : 0);
-              baseValue = stars === 5 ? 1450000 : 690000;
-            } else if (tags.shop === 'supermarket' || tags.amenity === 'hotel') {
-              category = 'retail';
-              stars = 4;
-              baseValue = 440000;
-            } else if (tags.amenity === 'cafe' || tags.amenity === 'restaurant' || tags.amenity === 'bakery') {
-              category = 'retail';
-              stars = 2;
-              baseValue = 78000;
-            }
+                const addrLine = parts.slice(1, 3).join(', ') || CATEGORY_META[c.cat].label;
+                const baseSlot = hash32(Math.round((eLat + 90) * 1e5) ^ Math.round((eLon + 180) * 1e5)) % LOCAL_TOTAL;
+                // Aligne 1 actif réel sur 3 sur un multiple de 3 pour garantir 100 % de parts libres
+                const alignedOffset = (parsed.length % 3 === 0) ? (3 - (baseSlot % 3)) % 3 : 0;
+                const stableId = LOCAL_START_ID + ((baseSlot + alignedOffset) % LOCAL_TOTAL);
 
-            const streetInfo = tags['addr:street']
-              ? `${tags['addr:housenumber'] ? tags['addr:housenumber'] + ' ' : ''}${tags['addr:street']}`
-              : (tags['addr:city'] || CATEGORY_META[category].label);
-
-            const stableId = LOCAL_START_ID + (hash32(el.id || rawName.length * 997) % LOCAL_TOTAL);
-            parsed.push({
-              id: stableId,
-              name: rawName,
-              category,
-              stars,
-              baseValue,
-              lat: eLat,
-              lon: eLon,
-              subtitle: `${streetInfo} • GPS exact`
-            });
+                const item = {
+                  id: stableId,
+                  name: shortName,
+                  category: c.cat,
+                  stars: c.stars,
+                  baseValue: c.base,
+                  lat: eLat,
+                  lon: eLon,
+                  distKm,
+                  subtitle: `${addrLine} • GPS réel`
+                };
+                parsed.push(item);
+                this.realOsmById.set(stableId, item);
+              }
+            } catch (err) {}
           }
+
+          parsed.sort((a, b) => a.distKm - b.distKm);
 
           if (parsed.length > 0) {
             this.realOsmCache.set(cacheKey, parsed);
             this.renderAssetList();
           }
-        } catch (e) {
-          // Bascule transparente sur les données locales si Overpass est indisponible
         } finally {
           if (this.realOsmFetchingKey === cacheKey) {
             this.realOsmFetchingKey = null;
@@ -1551,44 +1525,81 @@
 
       detectRealGPS(silent = false) {
         if (!navigator.geolocation) {
-          if (!silent) this.showToast('Géolocalisation non disponible sur ce navigateur.', 'warn');
+          if (!silent) this.showToast('Géolocalisation non supportée par ce navigateur.', 'warn');
           return;
         }
-        const applyPosition = (pos, notifyOnce = false) => {
+
+        const applyPosition = (pos, forceCenter = false) => {
           const { latitude, longitude, accuracy } = pos.coords;
           const movedMeters = haversineKm(this.state.gpsLat, this.state.gpsLon, latitude, longitude) * 1000;
+          this.hasLiveGpsFix = true;
           this.state.gpsLat = latitude;
           this.state.gpsLon = longitude;
-          if (!this.cam.dragging && (notifyOnce || movedMeters >= 8)) {
+
+          if (forceCenter || (!this.cam.dragging && movedMeters >= 8)) {
             this.cam.lat = latitude;
             this.cam.lon = longitude;
             this.cam.zoom = Math.max(this.cam.zoom, 15.5);
           }
-          const nearest = this.findNearestHub(latitude, longitude);
-          this.state.gpsCity = nearest.distKm < 45 ? nearest.hub.name : 'Position GPS';
-          this.state.gpsFlag = nearest.hub.flag;
+
+          // Géocodage inverse réel pour afficher votre vraie commune / quartier
+          const geoKey = `${latitude.toFixed(3)}_${longitude.toFixed(3)}`;
+          if (this.lastGeoLookupKey !== geoKey) {
+            this.lastGeoLookupKey = geoKey;
+            fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`, {
+              headers: { 'Accept-Language': 'fr' }
+            })
+              .then((r) => r.ok ? r.json() : null)
+              .then((d) => {
+                const a = d?.address || {};
+                const locName = a.city || a.town || a.village || a.municipality || a.suburb;
+                if (locName) {
+                  this.state.gpsCity = locName;
+                  this.saveState();
+                  this.renderAssetList();
+                }
+              })
+              .catch(() => {});
+          }
+
           this.saveState();
           this.renderAssetList();
-          if (notifyOnce && !silent) {
-            this.showToast(`📡 Suivi GPS haute précision actif (±${Math.round(accuracy)} m)`, 'success');
+          if (forceCenter && !silent) {
+            this.showToast(`📡 Centré sur votre GPS (±${Math.round(accuracy)} m)`, 'success');
           }
         };
 
+        // Si une position GPS est déjà connue, recentrer immédiatement sans attendre le matériel
+        if (!silent && this.hasLiveGpsFix) {
+          this.cam.lat = this.state.gpsLat;
+          this.cam.lon = this.state.gpsLon;
+          this.cam.zoom = Math.max(this.cam.zoom, 15.5);
+          this.renderAssetList();
+          this.showToast(`📡 Centré sur votre position (${this.state.gpsLat.toFixed(5)}, ${this.state.gpsLon.toFixed(5)})`, 'success');
+        }
+
         navigator.geolocation.getCurrentPosition(
-          (pos) => applyPosition(pos, true),
+          (pos) => applyPosition(pos, !silent),
           () => {
-            if (!silent) {
-              this.showToast('Accès GPS bloqué : utilisez le champ d’adresse ou « 🎯 Fixer ici ».', 'warn');
-            }
+            // Repli rapide en mode réseau/Wi-Fi si le GPS haute précision expire sur PC
+            navigator.geolocation.getCurrentPosition(
+              (pos) => applyPosition(pos, !silent),
+              () => {
+                if (!silent && !this.hasLiveGpsFix) {
+                  this.showToast('GPS indisponible : tapez votre rue en haut ou cliquez sur « 🎯 Fixer ici ».', 'warn');
+                }
+              },
+              { enableHighAccuracy: false, maximumAge: 30000, timeout: 8000 }
+            );
           },
-          { enableHighAccuracy: true, maximumAge: 0, timeout: 7000 }
+          { enableHighAccuracy: true, maximumAge: 5000, timeout: 6000 }
         );
 
         if (this.gpsWatchId === null) {
           this.gpsWatchId = navigator.geolocation.watchPosition(
             (pos) => applyPosition(pos, false),
             () => {},
-            { enableHighAccuracy: true, maximumAge: 0, timeout: 10000 }
+            { enableHighAccuracy: true, maximumAge: 5000, timeout: 10000 }
           );
         }
       }
@@ -1716,7 +1727,7 @@
         // Pins des actifs situés dans le rayon de 1 km
         this.screenPins = [];
         const nearby = this.getLocalClusterAssets(this.state.gpsLat, this.state.gpsLon);
-        for (const asset of nearby.slice(0, 35)) {
+        for (const asset of nearby.slice(0, 60)) {
           const ap = this.latLonToWorldPx(asset.lat, asset.lon, this.cam.zoom);
           const sx = w / 2 + (ap.x - camWorldExact.x);
           const sy = h / 2 + (ap.y - camWorldExact.y);
@@ -1731,12 +1742,6 @@
           ctx.lineWidth = 2;
           ctx.strokeStyle = '#050811';
           ctx.stroke();
-
-          if (this.cam.zoom >= 14.5) {
-            ctx.font = '700 10px Inter, sans-serif';
-            ctx.fillStyle = '#F8FAFC';
-            ctx.fillText(asset.name.slice(0, 26), sx + 11, sy + 3);
-          }
         }
 
         // Point GPS du joueur
