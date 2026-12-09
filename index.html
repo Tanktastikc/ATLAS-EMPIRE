@@ -931,6 +931,8 @@
         this.diplomacyOffset = 0;
         this.gpsWatchId = null;
         this.auctionShowcaseIds = [];
+        this.realOsmCache = new Map();
+        this.realOsmFetchingKey = null;
         this.state = this.loadState();
       }
 
@@ -1271,6 +1273,12 @@
 
       // Génère une grappe d'actifs réels autour des coordonnées de la caméra / du GPS
       getLocalClusterAssets(centerLat, centerLon) {
+        const cacheKey = `${centerLat.toFixed(4)}_${centerLon.toFixed(4)}`;
+        const realOsmList = this.realOsmCache.get(cacheKey);
+        if (!realOsmList && this.realOsmFetchingKey !== cacheKey) {
+          this.fetchRealNearbyOSM(centerLat, centerLon, cacheKey);
+        }
+
         const nearest = this.findNearestHub(centerLat, centerLon);
         const hub = nearest.hub;
         const hubIdx = MAJOR_HUBS.indexOf(hub);
@@ -1286,6 +1294,25 @@
             list.push(a);
           }
         };
+
+        // 0. Priorité absolue : les vrais lieux OpenStreetMap récupérés au mètre près autour du joueur
+        if (Array.isArray(realOsmList) && realOsmList.length > 0) {
+          for (const item of realOsmList) {
+            const a = this.getAsset(item.id);
+            a.name = item.name;
+            a.category = item.category;
+            a.stars = item.stars;
+            a.baseValue = item.baseValue;
+            a.grossRentPerHour = Math.round(item.baseValue * (0.014 + item.stars * 0.0025));
+            a.costPerHour = Math.round(a.grossRentPerHour * 0.24);
+            a.lat = item.lat;
+            a.lon = item.lon;
+            a.subtitle = item.subtitle;
+            a.distKm = haversineKm(this.state.gpsLat, this.state.gpsLon, a.lat, a.lon);
+            pushUnique(a);
+          }
+          if (list.length >= 8) return list;
+        }
 
         // 1. Pays & métropole uniquement s'ils sont à <= 1 km de votre position
         const localCountryIdx = ALL_195_COUNTRIES.findIndex(c => c.name === hub.country);
@@ -1329,502 +1356,445 @@
         return list;
       }
 
-      // --- 8. ENCHÈRES RÉALISTES (1/20e DU MARCHÉ MONDIAL) ---
-      ensureAuctionForAsset(assetId) {
-        if (this.state.activeAuctions[assetId]) return this.state.activeAuctions[assetId];
-        const asset = this.getAsset(assetId);
-        const h = hash32(assetId * 48271 + 7);
-        const sellerHolder = asset.aiHolders[0] || { aiId: `ai_${h % TOTAL_AI_MAGNATES}`, shares: 200 };
-        const shares = Math.max(50, Math.min(400, sellerHolder.shares));
-        const marketChunkVal = Math.round(asset.baseValue * (shares / TOTAL_SHARES));
-        const discount = 0.86 + ((h % 7) / 100); // -8% à -14% sous la cote
-        const startBid = Math.max(500, Math.round(marketChunkVal * discount));
-        const buyoutPrice = Math.round(marketChunkVal * 1.18);
-        const numBidders = (asset.category === 'country' || asset.category === 'city' || asset.stars >= 4)
-          ? (5 + (h % 8))
-          : (3 + (h % 4));
+      async fetchRealNearbyOSM(lat, lon, cacheKey) {
+        this.realOsmFetchingKey = cacheKey;
+        try {
+          const query = `[out:json][timeout:6];(
+            node(around:1000,${lat},${lon})["name"]["shop"];
+            node(around:1000,${lat},${lon})["name"]["amenity"~"restaurant|cafe|bakery|pharmacy|bank|cinema|theatre|hotel|bar|fast_food|supermarket|post_office|school|university|hospital|station"];
+            way(around:1000,${lat},${lon})["name"]["highway"~"primary|secondary|tertiary|residential|pedestrian"];
+            way(around:1000,${lat},${lon})["name"]["leisure"~"park|garden|stadium"];
+            node(around:1000,${lat},${lon})["name"]["tourism"];
+            node(around:1000,${lat},${lon})["name"]["railway"="station"];
+          );out center 80;`;
 
-        const bidders = [];
-        for (let i = 0; i < numBidders; i++) {
-          const bIdx = hash32(assetId * 97 + i * 613) % TOTAL_AI_MAGNATES;
-          const bId = `ai_${bIdx}`;
-          if (bId === sellerHolder.aiId) continue;
-          const ai = getAIMagnateByIndex(bIdx);
-          const favBonus = ai.favCats.includes(asset.category) ? 0.06 : 0;
-          const ceilingFactor = 1.03 + favBonus + (((h >>> (i * 2)) % 9) / 100);
-          bidders.push({
-            aiId: bId,
-            maxBudget: Math.round(marketChunkVal * ceilingFactor)
+          const res = await fetch('https://overpass-api.de/api/interpreter', {
+            method: 'POST',
+            body: 'data=' + encodeURIComponent(query)
           });
-        }
+          const data = await res.json();
+          const elements = Array.isArray(data?.elements) ? data.elements : [];
+          const seenNames = new Set();
+          const parsed = [];
 
-        const durationSec = 35 + (h % 55);
-        const auc = {
-          assetId,
-          sellerId: sellerHolder.aiId,
-          shares,
-          marketChunkVal,
-          startBid,
-          currentBid: startBid,
-          buyoutPrice,
-          leaderId: bidders[0] ? bidders[0].aiId : sellerHolder.aiId,
-          playerMaxBid: 0,
-          endsAt: Date.now() + durationSec * 1000,
-          createdAt: Date.now() - (h % 20) * 1000,
-          bidders,
-          history: [
-            { whoId: bidders[0] ? bidders[0].aiId : sellerHolder.aiId, amount: startBid, time: Date.now() }
-          ]
-        };
-        this.state.activeAuctions[assetId] = auc;
-        return auc;
-      }
+          for (const el of elements) {
+            const tags = el.tags || {};
+            const rawName = (tags.name || '').trim();
+            if (!rawName || seenNames.has(rawName.toLowerCase())) continue;
 
-      refreshAuctionRoomShowcase() {
-        const base = hash32(Date.now());
-        this.auctionShowcaseIds = [];
-        for (let i = 0; i < 18; i++) {
-          let id = (base + i * 7919) % TOTAL_WORLD_ASSETS;
-          while (!this.isSecondaryAuctionId(id)) {
-            id = (id + 1) % TOTAL_WORLD_ASSETS;
+            const eLat = el.lat ?? el.center?.lat;
+            const eLon = el.lon ?? el.center?.lon;
+            if (typeof eLat !== 'number' || typeof eLon !== 'number') continue;
+
+            const distKm = haversineKm(lat, lon, eLat, eLon);
+            if (distKm > GPS_RADIUS_KM) continue;
+
+            seenNames.add(rawName.toLowerCase());
+            let category = 'retail';
+            let stars = 3;
+            let baseValue = 135000;
+
+            if (tags.highway) {
+              category = 'street';
+              stars = tags.highway === 'primary' || tags.highway === 'secondary' ? 4 : 3;
+              baseValue = stars === 4 ? 320000 : 185000;
+            } else if (tags.tourism || tags.leisure || tags.railway === 'station' || tags.amenity === 'station') {
+              category = 'landmark';
+              stars = 4 + (tags.tourism ? 1 : 0);
+              baseValue = stars === 5 ? 1450000 : 690000;
+            } else if (tags.shop === 'supermarket' || tags.amenity === 'hotel') {
+              category = 'retail';
+              stars = 4;
+              baseValue = 440000;
+            } else if (tags.amenity === 'cafe' || tags.amenity === 'restaurant' || tags.amenity === 'bakery') {
+              category = 'retail';
+              stars = 2;
+              baseValue = 78000;
+            }
+
+            const streetInfo = tags['addr:street']
+              ? `${tags['addr:housenumber'] ? tags['addr:housenumber'] + ' ' : ''}${tags['addr:street']}`
+              : (tags['addr:city'] || CATEGORY_META[category].label);
+
+            const stableId = LOCAL_START_ID + (hash32(el.id || rawName.length * 997) % LOCAL_TOTAL);
+            parsed.push({
+              id: stableId,
+              name: rawName,
+              category,
+              stars,
+              baseValue,
+              lat: eLat,
+              lon: eLon,
+              subtitle: `${streetInfo} • GPS exact`
+            });
           }
-          this.ensureAuctionForAsset(id);
-          this.auctionShowcaseIds.push(id);
+
+          if (parsed.length > 0) {
+            this.realOsmCache.set(cacheKey, parsed);
+            this.renderAssetList();
+          }
+        } catch (e) {
+          // Bascule transparente sur les données locales si Overpass est indisponible
+        } finally {
+          if (this.realOsmFetchingKey === cacheKey) {
+            this.realOsmFetchingKey = null;
+          }
         }
-        this.renderRivalsView();
       }
 
-      placeBid(assetId, customAmount = null, autoMax = null) {
-        const auc = this.ensureAuctionForAsset(assetId);
-        const now = Date.now();
-        if (auc.endsAt <= now) {
-          this.showToast('⏱️ Cette enchère vient de se terminer.', 'warn');
+      init() {
+        this.bindCanvasEvents();
+        this.refreshAuctionRoomShowcase(true);
+        if (!this.state.incomingOffers || this.state.incomingOffers.length === 0) {
+          this.generateIncomingOffer(false);
+        }
+        this.updateHUD();
+        this.renderAssetList();
+        this.detectRealGPS(true);
+
+        if (this._tickInterval) clearInterval(this._tickInterval);
+        this._tickInterval = setInterval(() => this.gameSecondTick(), 1000);
+
+        const loop = (ts) => {
+          this.renderLoop(ts);
+          requestAnimationFrame(loop);
+        };
+        requestAnimationFrame(loop);
+      }
+
+      bindCanvasEvents() {
+        if (!this.canvas) return;
+        const getPos = (e) => {
+          const rect = this.canvas.getBoundingClientRect();
+          const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+          const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+          return { x: clientX - rect.left, y: clientY - rect.top };
+        };
+
+        const onDown = (e) => {
+          const p = getPos(e);
+          this.cam.dragging = true;
+          this.cam.moved = false;
+          this.cam.lastX = p.x;
+          this.cam.lastY = p.y;
+        };
+
+        const onMove = (e) => {
+          if (!this.cam.dragging) return;
+          const p = getPos(e);
+          const dx = p.x - this.cam.lastX;
+          const dy = p.y - this.cam.lastY;
+          if (Math.abs(dx) > 3 || Math.abs(dy) > 3) this.cam.moved = true;
+          this.cam.lastX = p.x;
+          this.cam.lastY = p.y;
+
+          const centerPx = this.latLonToWorldPx(this.cam.lat, this.cam.lon, this.cam.zoom);
+          const nextLL = this.worldPxToLatLon(centerPx.x - dx, centerPx.y - dy, this.cam.zoom);
+          this.cam.lat = nextLL.lat;
+          this.cam.lon = nextLL.lon;
+        };
+
+        const onUp = (e) => {
+          if (!this.cam.dragging) return;
+          this.cam.dragging = false;
+          if (!this.cam.moved) {
+            const rect = this.canvas.getBoundingClientRect();
+            const clientX = e.changedTouches ? e.changedTouches[0].clientX : e.clientX;
+            const clientY = e.changedTouches ? e.changedTouches[0].clientY : e.clientY;
+            const sx = clientX - rect.left;
+            const sy = clientY - rect.top;
+
+            for (let i = this.screenPins.length - 1; i >= 0; i--) {
+              const pin = this.screenPins[i];
+              if (Math.hypot(sx - pin.x, sy - pin.y) <= 18) {
+                this.openAssetModal(pin.id);
+                return;
+              }
+            }
+          }
+        };
+
+        this.canvas.addEventListener('mousedown', onDown);
+        window.addEventListener('mousemove', onMove);
+        window.addEventListener('mouseup', onUp);
+        this.canvas.addEventListener('touchstart', onDown, { passive: true });
+        this.canvas.addEventListener('touchmove', onMove, { passive: true });
+        this.canvas.addEventListener('touchend', onUp);
+
+        this.canvas.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          this.zoomMap(e.deltaY < 0 ? 1.22 : 0.82);
+        }, { passive: false });
+      }
+
+      zoomMap(factor) {
+        const delta = Math.log2(factor);
+        this.cam.zoom = Math.max(2, Math.min(18, this.cam.zoom + delta));
+      }
+
+      resetWorldOverview() {
+        this.cam.zoom = 2.4;
+        this.cam.lat = 25;
+        this.cam.lon = 10;
+      }
+
+      pinGpsToCameraCenter() {
+        this.state.gpsLat = this.cam.lat;
+        this.state.gpsLon = this.cam.lon;
+        const nearest = this.findNearestHub(this.cam.lat, this.cam.lon);
+        this.state.gpsCity = nearest.distKm < 45 ? nearest.hub.name : `${this.cam.lat.toFixed(4)}°, ${this.cam.lon.toFixed(4)}°`;
+        this.state.gpsFlag = nearest.hub.flag;
+        this.saveState();
+        this.renderAssetList();
+        this.showToast(`🎯 Position GPS verrouillée (${this.cam.lat.toFixed(5)}, ${this.cam.lon.toFixed(5)})`, 'success');
+      }
+
+      detectRealGPS(silent = false) {
+        if (!navigator.geolocation) {
+          if (!silent) this.showToast('Géolocalisation non disponible sur ce navigateur.', 'warn');
           return;
         }
+        const applyPosition = (pos, notifyOnce = false) => {
+          const { latitude, longitude, accuracy } = pos.coords;
+          const movedMeters = haversineKm(this.state.gpsLat, this.state.gpsLon, latitude, longitude) * 1000;
+          this.state.gpsLat = latitude;
+          this.state.gpsLon = longitude;
+          if (!this.cam.dragging && (notifyOnce || movedMeters >= 8)) {
+            this.cam.lat = latitude;
+            this.cam.lon = longitude;
+            this.cam.zoom = Math.max(this.cam.zoom, 15.5);
+          }
+          const nearest = this.findNearestHub(latitude, longitude);
+          this.state.gpsCity = nearest.distKm < 45 ? nearest.hub.name : 'Position GPS';
+          this.state.gpsFlag = nearest.hub.flag;
+          this.saveState();
+          this.renderAssetList();
+          if (notifyOnce && !silent) {
+            this.showToast(`📡 Suivi GPS haute précision actif (±${Math.round(accuracy)} m)`, 'success');
+          }
+        };
 
-        const minNext = Math.max(auc.currentBid + 100, Math.round(auc.currentBid * 1.02));
-        const bidAmount = customAmount ? Math.max(minNext, Math.round(customAmount)) : minNext;
-        const effectiveCeiling = autoMax ? Math.max(bidAmount, Math.round(autoMax)) : Math.max(bidAmount, auc.playerMaxBid || 0);
-
-        const alreadyCommitted = auc.leaderId === 'player' ? auc.currentBid : (auc.playerMaxBid || 0);
-        const extraNeeded = Math.max(0, effectiveCeiling - alreadyCommitted);
-
-        if (this.state.cash < extraNeeded) {
-          sound.warn();
-          this.showToast(`❌ Cash insuffisant (manque ${fmtMoney(extraNeeded - this.state.cash)})`, 'warn');
-          return;
-        }
-
-        this.state.cash -= extraNeeded;
-        auc.currentBid = bidAmount;
-        auc.leaderId = 'player';
-        auc.playerMaxBid = effectiveCeiling;
-        auc.history.unshift({ whoId: 'player', amount: bidAmount, time: now });
-        if (auc.history.length > 8) auc.history.pop();
-
-        // Règle anti-snipe (+5s si < 4s restantes)
-        if (auc.endsAt - now < 4000) {
-          auc.endsAt = now + 5000;
-        }
-
-        sound.bid();
-        this.showToast(
-          autoMax
-            ? `🤖 Enchère Auto-Max activée jusqu'à ${fmtMoney(effectiveCeiling)} !`
-            : `🔨 Offre placée : ${fmtMoney(bidAmount)} (En tête !)`,
-          'success'
+        navigator.geolocation.getCurrentPosition(
+          (pos) => applyPosition(pos, true),
+          () => {
+            if (!silent) {
+              this.showToast('Accès GPS bloqué : utilisez le champ d’adresse ou « 🎯 Fixer ici ».', 'warn');
+            }
+          },
+          { enableHighAccuracy: true, maximumAge: 0, timeout: 7000 }
         );
-        this.saveState();
-        this.updateHUD();
-        if (this.selectedAssetId === assetId) this.renderAssetModal();
-        this.renderRivalsView();
-      }
 
-      buyoutAuction(assetId) {
-        const auc = this.ensureAuctionForAsset(assetId);
-        const alreadyCommitted = auc.leaderId === 'player' ? auc.currentBid : (auc.playerMaxBid || 0);
-        const netCost = Math.max(0, auc.buyoutPrice - alreadyCommitted);
-        if (this.state.cash < netCost) {
-          sound.warn();
-          this.showToast(`❌ Cash insuffisant pour l'Achat Immédiat (${fmtMoney(auc.buyoutPrice)})`, 'warn');
-          return;
-        }
-        this.state.cash -= netCost;
-        auc.currentBid = auc.buyoutPrice;
-        auc.leaderId = 'player';
-        auc.playerMaxBid = auc.buyoutPrice;
-        this.settleAuction(assetId, true);
-      }
-
-      settleAuction(assetId, isInstantBuyout = false) {
-        const auc = this.state.activeAuctions[assetId];
-        if (!auc) return;
-        const asset = this.getAsset(assetId);
-
-        if (auc.leaderId === 'player') {
-          const refund = Math.max(0, (auc.playerMaxBid || auc.currentBid) - auc.currentBid);
-          this.state.cash += refund;
-
-          // Transférer les parts depuis le vendeur IA vers le joueur
-          const ov = { ...(this.state.aiOverrides[assetId] || {}) };
-          if (Object.keys(ov).length === 0) {
-            asset.aiHolders.forEach(h => { ov[h.aiId] = h.shares; });
-          }
-          if (ov[auc.sellerId]) {
-            ov[auc.sellerId] = Math.max(0, ov[auc.sellerId] - auc.shares);
-          }
-          this.state.aiOverrides[assetId] = ov;
-
-          const cur = this.state.holdings[assetId] || { shares: 0, costBasis: 0, cartelPartners: [] };
-          cur.shares = Math.min(TOTAL_SHARES, cur.shares + auc.shares);
-          cur.costBasis += auc.currentBid;
-          this.state.holdings[assetId] = cur;
-
-          this.addXP(Math.max(40, Math.round(auc.currentBid / 1200)));
-          sound.gavel();
-          this.showToast(
-            `${isInstantBuyout ? '⚡ Achat Immédiat réussi' : '🏆 Enchère remportée'} : +${fmtPct(auc.shares)} de ${asset.name} !`,
-            'success'
+        if (this.gpsWatchId === null) {
+          this.gpsWatchId = navigator.geolocation.watchPosition(
+            (pos) => applyPosition(pos, false),
+            () => {},
+            { enableHighAccuracy: true, maximumAge: 0, timeout: 10000 }
           );
-        } else if (auc.playerMaxBid > 0) {
-          this.state.cash += auc.playerMaxBid;
         }
-
-        delete this.state.activeAuctions[assetId];
-        this.saveState();
-        this.updateHUD();
-        if (this.selectedAssetId === assetId) this.renderAssetModal();
-        this.renderRivalsView();
       }
 
-      // --- 9. ACHAT DIRECT, RACHAT IA & OPA CONJOINTE DE CARTEL ---
-      buyDirectShares(assetId, sharesToBuy) {
-        const asset = this.getAsset(assetId);
-        const shares = Math.min(asset.freeShares, Math.max(0, Math.round(sharesToBuy)));
-        if (shares <= 0) {
-          this.showToast('Aucune part libre disponible sur cet actif.', 'warn');
-          return;
-        }
-        const totalCost = Math.round(asset.baseValue * (shares / TOTAL_SHARES));
-        if (this.state.cash < totalCost) {
-          sound.warn();
-          this.showToast(`❌ Cash insuffisant (${fmtMoney(totalCost)} requis)`, 'warn');
-          return;
-        }
-        const ownedCount = Object.keys(this.state.holdings).filter(k => this.state.holdings[k].shares > 0).length;
-        if (!this.state.holdings[assetId] && ownedCount >= this.getMaxSlots()) {
-          sound.warn();
-          this.showToast(`❌ Limite d'emplacements atteinte (${this.getMaxSlots()} biens). Améliorez Magnat !`, 'warn');
+      async geocodeAddressInput() {
+        const input = document.getElementById('gpsAddressInput');
+        const q = (input?.value || '').trim();
+        if (!q) return;
+
+        const coordMatch = q.match(/^(-?\d+(?:\.\d+)?)\s*[,;\s]\s*(-?\d+(?:\.\d+)?)$/);
+        if (coordMatch) {
+          this.cam.lat = parseFloat(coordMatch[1]);
+          this.cam.lon = parseFloat(coordMatch[2]);
+          this.cam.zoom = 15.5;
+          this.pinGpsToCameraCenter();
           return;
         }
 
-        this.state.cash -= totalCost;
-        const cur = this.state.holdings[assetId] || { shares: 0, costBasis: 0, cartelPartners: [] };
-        cur.shares += shares;
-        cur.costBasis += totalCost;
-        this.state.holdings[assetId] = cur;
-
-        this.addXP(Math.max(25, Math.round(totalCost / 1500)));
-        sound.buy();
-        this.showToast(`✅ Acquisition : +${fmtPct(shares)} de ${asset.name} (${fmtMoney(totalCost)})`, 'success');
-        this.saveState();
-        this.updateHUD();
-        if (this.selectedAssetId === assetId) this.renderAssetModal();
-      }
-
-      buyoutAIHolderShares(assetId, aiId, sharesToBuy) {
-        const asset = this.getAsset(assetId);
-        const holder = asset.aiHolders.find(h => h.aiId === aiId);
-        if (!holder || holder.shares <= 0) return;
-
-        const shares = Math.min(holder.shares, Math.max(10, Math.round(sharesToBuy)));
-        const ai = resolveAI(aiId);
-        const lawyerDiscount = (this.state.skills.lawyer || 0) * 0.03;
-        const effPrem = Math.max(0.05, ai.nonSellerPrem - lawyerDiscount);
-        const cost = Math.round(asset.baseValue * (shares / TOTAL_SHARES) * (1 + effPrem));
-
-        if (this.state.cash < cost) {
-          sound.warn();
-          this.showToast(`❌ Cash insuffisant (${fmtMoney(cost)} avec prime +${Math.round(effPrem * 100)}%)`, 'warn');
-          return;
-        }
-
-        this.state.cash -= cost;
-        const ov = { ...(this.state.aiOverrides[assetId] || {}) };
-        if (Object.keys(ov).length === 0) {
-          asset.aiHolders.forEach(h => { ov[h.aiId] = h.shares; });
-        }
-        ov[aiId] = Math.max(0, (ov[aiId] || 0) - shares);
-        this.state.aiOverrides[assetId] = ov;
-
-        const cur = this.state.holdings[assetId] || { shares: 0, costBasis: 0, cartelPartners: [] };
-        cur.shares += shares;
-        cur.costBasis += cost;
-        this.state.holdings[assetId] = cur;
-
-        this.addXP(Math.max(35, Math.round(cost / 1200)));
-        sound.buy();
-        this.showToast(`💼 Rachat IA auprès de ${ai.name} : +${fmtPct(shares)} (${fmtMoney(cost)})`, 'success');
-        this.saveState();
-        this.updateHUD();
-        if (this.selectedAssetId === assetId) this.renderAssetModal();
-      }
-
-      launchCartelJointOPA(assetId) {
-        const partners = this.state.cartelMembers || [];
-        if (partners.length === 0) {
-          this.showToast('🤝 Recrutez d’abord 1 à 3 Magnats IA dans l’onglet Cartels & IPO !', 'warn');
-          this.closeModal();
-          this.switchTab('diplomacy');
-          return;
-        }
-        const asset = this.getAsset(assetId);
-        const targetShares = Math.min(asset.freeShares, 200); // Bloc OPA de 20%
-        if (targetShares < 50) {
-          this.showToast('Pas assez de parts libres sur cet actif pour une OPA Conjointe.', 'warn');
-          return;
-        }
-
-        // Chaque allié IA finance 25% de l'OPA (jusqu'à 75% avec 3 alliés) + rabais de 10%
-        const allyRatio = Math.min(0.75, partners.length * 0.25);
-        const playerRatio = 1 - allyRatio;
-        const totalBlockVal = Math.round(asset.baseValue * (targetShares / TOTAL_SHARES) * 0.90);
-        const playerCost = Math.round(totalBlockVal * playerRatio);
-
-        if (this.state.cash < playerCost) {
-          sound.warn();
-          this.showToast(`❌ Votre apport OPA requis est de ${fmtMoney(playerCost)}`, 'warn');
-          return;
-        }
-
-        this.state.cash -= playerCost;
-        const playerShareGain = Math.max(10, Math.round(targetShares * playerRatio));
-        const allyTotalShares = targetShares - playerShareGain;
-        const perAllyShares = Math.floor(allyTotalShares / partners.length);
-
-        const cur = this.state.holdings[assetId] || { shares: 0, costBasis: 0, cartelPartners: [] };
-        cur.shares += playerShareGain;
-        cur.costBasis += playerCost;
-        partners.forEach((aiId, idx) => {
-          const addSh = idx === 0 ? (allyTotalShares - perAllyShares * (partners.length - 1)) : perAllyShares;
-          if (addSh > 0) cur.cartelPartners.push({ aiId, shares: addSh });
-        });
-        this.state.holdings[assetId] = cur;
-
-        this.addXP(Math.max(80, Math.round(playerCost / 1000)));
-        sound.gavel();
-        this.showToast(`🤝 OPA Conjointe réussie sur ${asset.name} ! Vous obtenez +${fmtPct(playerShareGain)}`, 'success');
-        this.saveState();
-        this.updateHUD();
-        if (this.selectedAssetId === assetId) this.renderAssetModal();
-      }
-
-      // --- 10. DIPLOMATIE (CARTELS) & INTRODUCTION EN BOURSE (IPO) ---
-      toggleCartelMember(aiId) {
-        const list = this.state.cartelMembers || [];
-        const idx = list.indexOf(aiId);
-        if (idx >= 0) {
-          list.splice(idx, 1);
-          this.showToast(`${resolveAI(aiId).name} a quitté votre Cartel.`, 'info');
-        } else {
-          if (list.length >= 3) {
-            this.showToast('Maximum 3 alliés IA simultanés dans un Cartel.', 'warn');
-            return;
+        try {
+          const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`;
+          const res = await fetch(url);
+          const data = await res.json();
+          if (Array.isArray(data) && data.length > 0) {
+            this.cam.lat = parseFloat(data[0].lat);
+            this.cam.lon = parseFloat(data[0].lon);
+            this.cam.zoom = 16;
+            this.pinGpsToCameraCenter();
+          } else {
+            this.showToast('Adresse introuvable. Essayez avec le nom de la ville.', 'warn');
           }
-          list.push(aiId);
-          sound.coin();
-          this.showToast(`🤝 ${resolveAI(aiId).name} rejoint votre Cartel d'Investissement !`, 'success');
+        } catch (e) {
+          this.showToast('Recherche d’adresse indisponible hors-ligne.', 'warn');
         }
-        this.state.cartelMembers = list;
-        this.saveState();
-        this.renderDiplomacyView();
       }
 
-      refreshDiplomacyCandidates() {
-        this.diplomacyOffset = (this.diplomacyOffset + 6) % (TOTAL_AI_MAGNATES - 12);
-        this.renderDiplomacyView();
-      }
+      renderLoop(ts = 0) {
+        if (!this.canvas || !this.ctx) return;
+        const dt = this.lastTs ? Math.min(0.1, (ts - this.lastTs) / 1000) : 0.016;
+        this.lastTs = ts;
+        this.animTime += dt;
 
-      executeIPO(pctToSell) {
-        const netWorth = this.getEmpireTotalValue();
-        if (netWorth < IPO_THRESHOLD) {
-          this.showToast(`Patrimoine minimum de ${fmtMoney(IPO_THRESHOLD)} requis pour l'IPO.`, 'warn');
-          return;
-        }
-        const ipo = this.state.ipo || { listed: false, publicShares: 0, totalRaised: 0, valuation: 0 };
-        if (ipo.publicShares + pctToSell > 49) {
-          this.showToast('Vous devez conserver au moins 51 % du contrôle de votre Holding.', 'warn');
-          return;
-        }
-        const valuation = Math.round(netWorth * 1.45);
-        const raised = Math.round(valuation * (pctToSell / 100));
-        ipo.listed = true;
-        ipo.publicShares += pctToSell;
-        ipo.totalRaised += raised;
-        ipo.valuation = valuation;
-        this.state.ipo = ipo;
-        this.state.cash += raised;
-
-        sound.gavel();
-        this.showToast(`📈 Levée IPO réussie : +${fmtMoney(raised)} injectés dans votre trésorerie !`, 'success');
-        this.saveState();
-        this.updateHUD();
-        this.renderDiplomacyView();
-      }
-
-      buybackIPOShares() {
-        const ipo = this.state.ipo;
-        if (!ipo || ipo.publicShares <= 0) return;
-        const pct = Math.min(10, ipo.publicShares);
-        const cost = Math.round(this.getEmpireTotalValue() * 1.55 * (pct / 100));
-        if (this.state.cash < cost) {
-          this.showToast(`❌ Cash insuffisant pour racheter ${pct} % (${fmtMoney(cost)})`, 'warn');
-          return;
-        }
-        this.state.cash -= cost;
-        ipo.publicShares -= pct;
-        sound.buy();
-        this.showToast(`♛ Rachat d'actions : +${pct} % du capital de votre Holding récupérés !`, 'success');
-        this.saveState();
-        this.updateHUD();
-        this.renderDiplomacyView();
-      }
-
-      // --- 11. ÉVÉNEMENTS FLASH EN DIRECT (SAISIES 5★ DE 30 SECONDES) ---
-      triggerFlashDrop(manual = false) {
-        const h = hash32(Date.now() + (manual ? 999 : 0));
-        const poolId = (h % 2 === 0)
-          ? (h % COUNTRY_COUNT)
-          : (COUNTRY_COUNT + (h % Math.min(500, CITY_COUNT)));
-        const asset = this.getAsset(poolId);
-        const auc = this.ensureAuctionForAsset(poolId);
-        auc.startBid = Math.round(auc.marketChunkVal * 0.65);
-        auc.currentBid = auc.startBid;
-        auc.endsAt = Date.now() + 30000;
-
-        this.state.flashDrop = {
-          assetId: poolId,
-          name: asset.name,
-          endsAt: auc.endsAt
-        };
-        sound.flashAlert();
-        this.updateHUD();
-      }
-
-      teleportToFlashDrop() {
-        const fd = this.state.flashDrop;
-        if (!fd) return;
-        const asset = this.getAsset(fd.assetId);
-        this.switchTab('map');
-        this.flyToCoords(asset.lat, asset.lon, asset.name, asset.flag, 10);
-        this.openAssetModal(fd.assetId);
-      }
-
-      // --- 12. OFFRES PRIVÉES DES IA & COMPÉTENCES ---
-      generateIncomingOffer(manual = false) {
-        const ownedIds = Object.keys(this.state.holdings).map(Number).filter(id => this.state.holdings[id].shares >= 50);
-        if (ownedIds.length === 0) {
-          if (manual) this.showToast('Achetez d’abord au moins 5 % d’un bien pour recevoir des offres IA.', 'info');
-          return;
-        }
-        if (this.state.incomingOffers.length >= 6 && !manual) return;
-
-        const targetId = ownedIds[Math.floor(Math.random() * ownedIds.length)];
-        const asset = this.getAsset(targetId);
-        const buyerIdx = hash32(Date.now() + targetId) % TOTAL_AI_MAGNATES;
-        const buyer = getAIMagnateByIndex(buyerIdx);
-        const shares = Math.min(asset.playerShares, Math.max(50, Math.floor(asset.playerShares / 2 / 50) * 50 || asset.playerShares));
-        const offerPrice = Math.round(asset.baseValue * (shares / TOTAL_SHARES) * (1.12 + Math.random() * 0.18));
-
-        this.state.incomingOffers.unshift({
-          id: `off_${Date.now()}_${Math.floor(Math.random() * 999)}`,
-          assetId: targetId,
-          buyerId: buyer.id,
-          shares,
-          offerPrice
-        });
-        if (this.state.incomingOffers.length > 6) this.state.incomingOffers.pop();
-        if (manual) {
-          sound.coin();
-          this.showToast(`📩 Nouvelle offre privée de ${buyer.name} : ${fmtMoney(offerPrice)} !`, 'success');
-        }
-        this.renderRivalsView();
-      }
-
-      acceptIncomingOffer(offerId) {
-        const idx = this.state.incomingOffers.findIndex(o => o.id === offerId);
-        if (idx < 0) return;
-        const off = this.state.incomingOffers[idx];
-        const cur = this.state.holdings[off.assetId];
-        if (!cur || cur.shares < off.shares) {
-          this.state.incomingOffers.splice(idx, 1);
-          this.renderRivalsView();
-          return;
+        const rect = this.canvas.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(1, Math.floor(rect.width));
+        const h = Math.max(1, Math.floor(rect.height));
+        if (this.canvas.width !== Math.floor(w * dpr) || this.canvas.height !== Math.floor(h * dpr)) {
+          this.canvas.width = Math.floor(w * dpr);
+          this.canvas.height = Math.floor(h * dpr);
         }
 
-        cur.shares -= off.shares;
-        if (cur.shares <= 0) delete this.state.holdings[off.assetId];
+        const ctx = this.ctx;
+        ctx.save();
+        ctx.scale(dpr, dpr);
 
-        const ov = { ...(this.state.aiOverrides[off.assetId] || {}) };
-        ov[off.buyerId] = (ov[off.buyerId] || 0) + off.shares;
-        this.state.aiOverrides[off.assetId] = ov;
+        ctx.fillStyle = this.mapTileStyle === 'satellite' ? '#040a14' : '#060c18';
+        ctx.fillRect(0, 0, w, h);
 
-        this.state.cash += off.offerPrice;
-        this.state.incomingOffers.splice(idx, 1);
-        sound.coin();
-        this.showToast(`🤝 Vente conclue avec ${resolveAI(off.buyerId).name} : +${fmtMoney(off.offerPrice)}`, 'success');
-        this.saveState();
-        this.updateHUD();
-        this.renderRivalsView();
-      }
+        const zInt = Math.max(2, Math.min(18, Math.floor(this.cam.zoom)));
+        const scaleFactor = Math.pow(2, this.cam.zoom - zInt);
+        const tileSize = 256 * scaleFactor;
+        const centerWorld = this.latLonToWorldPx(this.cam.lat, this.cam.lon, zInt);
+        const centerScaledX = centerWorld.x * scaleFactor;
+        const centerScaledY = centerWorld.y * scaleFactor;
 
-      declineIncomingOffer(offerId) {
-        this.state.incomingOffers = this.state.incomingOffers.filter(o => o.id !== offerId);
-        this.saveState();
-        this.renderRivalsView();
-      }
+        const startTileX = Math.floor((centerScaledX - w / 2) / tileSize);
+        const endTileX = Math.floor((centerScaledX + w / 2) / tileSize);
+        const startTileY = Math.floor((centerScaledY - h / 2) / tileSize);
+        const endTileY = Math.floor((centerScaledY + h / 2) / tileSize);
 
-      upgradeSkill(skillKey) {
-        const curLvl = this.state.skills[skillKey] || 0;
-        const cost = 35 + curLvl * 25;
-        if (this.state.coins < cost) {
-          sound.warn();
-          this.showToast(`❌ Il vous faut ${cost} 🪙 pour cette amélioration.`, 'warn');
-          return;
+        let anyTileDrawn = false;
+        ctx.save();
+        if (this.mapTileStyle === 'dark') {
+          ctx.filter = 'invert(92%) hue-rotate(180deg) brightness(92%) contrast(95%)';
         }
-        this.state.coins -= cost;
-        this.state.skills[skillKey] = curLvl + 1;
-        sound.gavel();
-        this.showToast(`⚡ Compétence améliorée au niveau ${curLvl + 1} !`, 'success');
-        this.saveState();
-        this.updateHUD();
-        this.renderSkillsView();
+        for (let tx = startTileX; tx <= endTileX; tx++) {
+          for (let ty = startTileY; ty <= endTileY; ty++) {
+            const tile = this.getMapTile(zInt, tx, ty);
+            if (tile && tile.loaded && !tile.error) {
+              const dx = Math.floor(w / 2 + tx * tileSize - centerScaledX);
+              const dy = Math.floor(h / 2 + ty * tileSize - centerScaledY);
+              ctx.drawImage(tile.img, dx, dy, Math.ceil(tileSize), Math.ceil(tileSize));
+              anyTileDrawn = true;
+            }
+          }
+        }
+        ctx.restore();
+
+        // Planisphère vectoriel de secours si les tuiles sont en cours de chargement
+        if (!anyTileDrawn) {
+          ctx.fillStyle = '#0f233c';
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+          ctx.lineWidth = 1.2;
+          for (const poly of WORLD_CONTINENT_POLYS) {
+            ctx.beginPath();
+            poly.forEach(([plon, plat], idx) => {
+              const wp = this.latLonToWorldPx(plat, plon, this.cam.zoom);
+              const sx = w / 2 + (wp.x - this.latLonToWorldPx(this.cam.lat, this.cam.lon, this.cam.zoom).x);
+              const sy = h / 2 + (wp.y - this.latLonToWorldPx(this.cam.lat, this.cam.lon, this.cam.zoom).y);
+              if (idx === 0) ctx.moveTo(sx, sy);
+              else ctx.lineTo(sx, sy);
+            });
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          }
+        }
+
+        const camWorldExact = this.latLonToWorldPx(this.cam.lat, this.cam.lon, this.cam.zoom);
+        const gpsWorld = this.latLonToWorldPx(this.state.gpsLat, this.state.gpsLon, this.cam.zoom);
+        const gpsX = w / 2 + (gpsWorld.x - camWorldExact.x);
+        const gpsY = h / 2 + (gpsWorld.y - camWorldExact.y);
+
+        // Cercle radar de 1 km à l'échelle Mercator réelle
+        const metersPerPx = (156543.03392 * Math.cos(this.state.gpsLat * Math.PI / 180)) / Math.pow(2, this.cam.zoom);
+        const radiusPx = Math.max(14, (GPS_RADIUS_KM * 1000) / Math.max(0.05, metersPerPx));
+
+        ctx.beginPath();
+        ctx.arc(gpsX, gpsY, radiusPx, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.08)';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = 'rgba(16, 185, 129, 0.75)';
+        ctx.stroke();
+
+        // Pins des actifs situés dans le rayon de 1 km
+        this.screenPins = [];
+        const nearby = this.getLocalClusterAssets(this.state.gpsLat, this.state.gpsLon);
+        for (const asset of nearby.slice(0, 35)) {
+          const ap = this.latLonToWorldPx(asset.lat, asset.lon, this.cam.zoom);
+          const sx = w / 2 + (ap.x - camWorldExact.x);
+          const sy = h / 2 + (ap.y - camWorldExact.y);
+          if (sx < -24 || sx > w + 24 || sy < -24 || sy > h + 24) continue;
+
+          this.screenPins.push({ id: asset.id, x: sx, y: sy });
+          const meta = CATEGORY_META[asset.category];
+          ctx.beginPath();
+          ctx.arc(sx, sy, asset.playerShares > 0 ? 9 : 7, 0, Math.PI * 2);
+          ctx.fillStyle = asset.playerShares > 0 ? '#F59E0B' : meta.color;
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#050811';
+          ctx.stroke();
+
+          if (this.cam.zoom >= 14.5) {
+            ctx.font = '700 10px Inter, sans-serif';
+            ctx.fillStyle = '#F8FAFC';
+            ctx.fillText(asset.name.slice(0, 26), sx + 11, sy + 3);
+          }
+        }
+
+        // Point GPS du joueur
+        const pulse = 8 + Math.sin(this.animTime * 4) * 3;
+        ctx.beginPath();
+        ctx.arc(gpsX, gpsY, pulse, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(52, 211, 153, 0.28)';
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(gpsX, gpsY, 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#10B981';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.stroke();
+
+        ctx.restore();
       }
 
-      // --- 13. COLLECTE DES LOYERS & REVENUS HORAIRES ---
+      switchTab(tab) {
+        const tabs = ['map', 'portfolio', 'diplomacy', 'rivals', 'skills'];
+        for (const t of tabs) {
+          const view = document.getElementById(`view-${t}`);
+          const btn = document.getElementById(`tab-btn-${t}`);
+          if (view) view.classList.toggle('hidden', t !== tab);
+          if (btn) {
+            btn.className = t === tab
+              ? 'tab-active flex-1 max-w-[180px] py-2 px-2 rounded-xl text-xs font-extrabold transition cursor-pointer flex items-center justify-center gap-1.5'
+              : 'flex-1 max-w-[180px] py-2 px-2 rounded-xl text-xs font-extrabold text-slate-300 hover:bg-white/5 transition cursor-pointer flex items-center justify-center gap-1.5';
+          }
+        }
+        if (tab === 'portfolio') this.renderPortfolio();
+        if (tab === 'diplomacy') this.renderDiplomacyView();
+        if (tab === 'rivals') this.renderRivalsView();
+        if (tab === 'skills') this.renderSkillsView();
+      }
+
       getHourlyFinancials() {
         let grossHour = 0;
         let costHour = 0;
-        const landlordMult = 1 + (this.state.skills.landlord || 1) * 0.06;
-        const innovatorDisc = Math.max(0.4, 1 - (this.state.skills.innovator || 0) * 0.05);
+        const rentMult = 1 + (this.state.skills.landlord || 0) * 0.06;
+        const costMult = Math.max(0.25, 1 - (this.state.skills.innovator || 0) * 0.05);
 
         for (const [idStr, h] of Object.entries(this.state.holdings)) {
           if (!h || h.shares <= 0) continue;
           const asset = this.getAsset(Number(idStr));
           const ratio = h.shares / TOTAL_SHARES;
-          grossHour += asset.grossRentPerHour * ratio * landlordMult;
-          costHour += asset.costPerHour * ratio * innovatorDisc;
+          grossHour += asset.grossRentPerHour * ratio * rentMult;
+          costHour += asset.costPerHour * ratio * costMult;
         }
-
-        const ipoDiv = (this.state.ipo && this.state.ipo.publicShares > 0)
-          ? grossHour * (this.state.ipo.publicShares / 100) * 0.5
-          : 0;
-        costHour += ipoDiv;
-
+        const ipoDiv = (this.state.ipo?.publicShares || 0) / 100;
+        const netBeforeDiv = grossHour - costHour;
+        const divPaid = Math.max(0, netBeforeDiv * ipoDiv);
         return {
           grossHour: Math.round(grossHour),
-          costHour: Math.round(costHour),
-          netHour: Math.round(grossHour - costHour)
+          costHour: Math.round(costHour + divPaid),
+          netHour: Math.round(netBeforeDiv - divPaid)
         };
       }
 
@@ -1835,549 +1805,31 @@
           const asset = this.getAsset(Number(idStr));
           propVal += asset.baseValue * (h.shares / TOTAL_SHARES);
         }
-        return Math.round(this.state.cash + this.getEscrowTotal() + propVal);
-      }
-
-      collectAccruedRent() {
-        const amt = Math.round(this.state.pendingRent || 0);
-        if (amt <= 0) {
-          this.showToast('Aucun loyer en attente pour le moment.', 'info');
-          return;
-        }
-        const limit = this.getCashLimit();
-        const space = Math.max(0, limit - this.state.cash);
-        if (space <= 0) {
-          sound.warn();
-          this.showToast('⚠️ Plafond de cash atteint ! Investissez ou montez de niveau.', 'warn');
-          return;
-        }
-        const collected = Math.min(amt, space);
-        this.state.cash += collected;
-        this.state.pendingRent -= collected;
-        this.addXP(Math.max(10, Math.round(collected / 500)));
-        sound.coin();
-        this.showToast(`💵 +${fmtMoney(collected)} de loyers collectés !`, 'success');
-        this.saveState();
-        this.updateHUD();
-      }
-
-      // --- 14. GÉOLOCALISATION GPS RÉELLE & CAMÉRA PLANISPHÈRE ---
-      detectRealGPS(silent = false) {
-        if (!navigator.geolocation) {
-          if (!silent) this.showToast('Géolocalisation non supportée par ce navigateur.', 'warn');
-          return;
-        }
-        if (!silent) this.showToast('📡 Recherche haute précision de votre position GPS...', 'info');
-
-        const onPos = (pos) => {
-          const { latitude, longitude, accuracy } = pos.coords;
-          this.state.gpsLat = latitude;
-          this.state.gpsLon = longitude;
-
-          let closest = MAJOR_HUBS[0];
-          let bestDist = Infinity;
-          for (const h of MAJOR_HUBS) {
-            const d = haversineKm(latitude, longitude, h.lat, h.lon);
-            if (d < bestDist) { bestDist = d; closest = h; }
-          }
-          const accTxt = accuracy ? ` (±${Math.round(accuracy)} m)` : '';
-          this.state.gpsCity = bestDist < 35 ? `${closest.name}${accTxt}` : `Position (${latitude.toFixed(4)}°, ${longitude.toFixed(4)}°)`;
-          this.state.gpsFlag = bestDist < 80 ? closest.flag : '📍';
-          this.flyToCoords(latitude, longitude, this.state.gpsCity, this.state.gpsFlag, 15.5);
-          if (!silent) {
-            this.showToast(`📡 GPS verrouillé : ${this.state.gpsFlag} ${this.state.gpsCity}`, 'success');
-            silent = true;
-          }
-          this.saveState();
-        };
-
-        navigator.geolocation.getCurrentPosition(
-          onPos,
-          () => {
-            if (!silent) this.showToast('📡 GPS bloqué par le navigateur — tapez votre adresse ou cliquez sur votre rue !', 'info');
-          },
-          { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
-        );
-
-        if (this.gpsWatchId === null && navigator.geolocation.watchPosition) {
-          this.gpsWatchId = navigator.geolocation.watchPosition(
-            onPos,
-            () => {},
-            { enableHighAccuracy: true, maximumAge: 0, timeout: 10000 }
-          );
-        }
-      }
-
-      pinGpsToCameraCenter() {
-        this.state.gpsLat = this.cam.lat;
-        this.state.gpsLon = this.cam.lon;
-        const { hub, distKm } = this.findNearestHub(this.cam.lat, this.cam.lon);
-        this.state.gpsCity = distKm < 35 ? hub.name : `Secteur (${this.cam.lat.toFixed(4)}°, ${this.cam.lon.toFixed(4)}°)`;
-        this.state.gpsFlag = distKm < 80 ? hub.flag : '📍';
-        this.renderAssetList();
-        this.saveState();
-        this.showToast(`🎯 Position verrouillée sur ${this.state.gpsFlag} ${this.state.gpsCity} (rayon 1 km)`, 'success');
-      }
-
-      async geocodeAddressInput() {
-        const input = document.getElementById('gpsAddressInput');
-        const q = (input?.value || '').trim();
-        if (!q) return;
-
-        // Vérifier d'abord si l'utilisateur a entré des coordonnées GPS (ex: 48.8436, 2.2145)
-        const coordMatch = q.match(/^(-?\d+(?:\.\d+)?)\s*[,;\s]\s*(-?\d+(?:\.\d+)?)$/);
-        if (coordMatch) {
-          const lat = parseFloat(coordMatch[1]);
-          const lon = parseFloat(coordMatch[2]);
-          if (lat >= -85 && lat <= 85 && lon >= -180 && lon <= 180) {
-            this.flyToCoords(lat, lon, `GPS (${lat.toFixed(4)}°, ${lon.toFixed(4)}°)`, '📍', 16);
-            this.saveState();
-            this.showToast(`📍 Positionné sur ${lat.toFixed(4)}°, ${lon.toFixed(4)}°`, 'success');
-            return;
-          }
-        }
-
-        // Recherche locale immédiate dans les métropoles & lieux connus
-        const lower = q.toLowerCase();
-        for (const h of MAJOR_HUBS) {
-          if (h.name.toLowerCase().includes(lower)) {
-            this.flyToCoords(h.lat, h.lon, h.name, h.flag, 15);
-            this.saveState();
-            this.showToast(`📍 Positionné sur ${h.flag} ${h.name}`, 'success');
-            return;
-          }
-          if (h.landmarks) {
-            const lm = h.landmarks.find(l => l.name.toLowerCase().includes(lower));
-            if (lm) {
-              this.flyToCoords(lm.lat, lm.lon, lm.name, h.flag, 16);
-              this.saveState();
-              this.showToast(`📍 Positionné sur ${lm.name}`, 'success');
-              return;
-            }
-          }
-        }
-
-        // Géocodage précis d'adresse via Nominatim (OpenStreetMap)
-        try {
-          this.showToast(`🔍 Recherche de « ${q} »...`, 'info');
-          const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`);
-          const data = await res.json();
-          if (data && data[0]) {
-            const lat = parseFloat(data[0].lat);
-            const lon = parseFloat(data[0].lon);
-            const label = data[0].display_name.split(',').slice(0, 2).join(', ');
-            this.flyToCoords(lat, lon, label, '📍', 16);
-            this.saveState();
-            this.showToast(`📍 Position exacte trouvée : ${label}`, 'success');
-          } else {
-            this.showToast('Adresse introuvable — essayez avec la ville (ex: Rue Dailly, Saint-Cloud).', 'warn');
-          }
-        } catch (e) {
-          this.showToast('Impossible de joindre le service d’adresse — zoomez et cliquez sur votre rue !', 'warn');
-        }
-      }
-
-      flyToCoords(lat, lon, label = '', flag = '📍', zoom = 13) {
-        this.cam.lat = lat;
-        this.cam.lon = lon;
-        this.cam.zoom = zoom;
-        if (label) {
-          this.state.gpsLat = lat;
-          this.state.gpsLon = lon;
-          this.state.gpsCity = label;
-          this.state.gpsFlag = flag;
-        }
-        this.renderAssetList();
-      }
-
-      resetWorldOverview() {
-        this.cam.lat = 22;
-        this.cam.lon = 8;
-        this.cam.zoom = 2.2;
-      }
-
-      zoomMap(factor) {
-        const delta = Math.log2(factor);
-        this.cam.zoom = Math.max(2, Math.min(17, this.cam.zoom + delta));
-      }
-
-      // --- 15. INITIALISATION, ÉVÉNEMENTS & BOUCLE TEMPS RÉEL ---
-      init() {
-        this.setupCanvasEvents();
-        this.setupGlobalDragListeners();
-        this.refreshAuctionRoomShowcase();
-        this.updateHUD();
-        this.renderAssetList();
-        this.detectRealGPS(true);
-
-        setInterval(() => this.gameSecondTick(), 1000);
-        requestAnimationFrame((ts) => this.renderLoop(ts));
-      }
-
-      setupCanvasEvents() {
-        if (!this.canvas) return;
-        this.canvas.addEventListener('pointerdown', (e) => {
-          this.cam.dragging = true;
-          this.cam.moved = false;
-          this.cam.lastX = e.clientX;
-          this.cam.lastY = e.clientY;
-        });
-
-        window.addEventListener('pointermove', (e) => {
-          if (!this.cam.dragging) return;
-          const dx = e.clientX - this.cam.lastX;
-          const dy = e.clientY - this.cam.lastY;
-          if (Math.abs(dx) > 3 || Math.abs(dy) > 3) this.cam.moved = true;
-          this.cam.lastX = e.clientX;
-          this.cam.lastY = e.clientY;
-
-          const centerPx = this.latLonToWorldPx(this.cam.lat, this.cam.lon, this.cam.zoom);
-          const nextLatLon = this.worldPxToLatLon(centerPx.x - dx, centerPx.y - dy, this.cam.zoom);
-          this.cam.lat = nextLatLon.lat;
-          this.cam.lon = nextLatLon.lon;
-        });
-
-        window.addEventListener('pointerup', (e) => {
-          if (!this.cam.dragging) return;
-          const wasMoved = this.cam.moved;
-          this.cam.dragging = false;
-          if (wasMoved || e.target !== this.canvas) return;
-
-          const rect = this.canvas.getBoundingClientRect();
-          const cx = e.clientX - rect.left;
-          const cy = e.clientY - rect.top;
-
-          // Vérifier si un pin a été cliqué
-          for (let i = this.screenPins.length - 1; i >= 0; i--) {
-            const p = this.screenPins[i];
-            if (Math.hypot(cx - p.x, cy - p.y) <= 18) {
-              this.openAssetModal(p.id);
-              return;
-            }
-          }
-
-          // Sinon déplacer le radar GPS à l'endroit cliqué sur le globe
-          const centerPx = this.latLonToWorldPx(this.cam.lat, this.cam.lon, this.cam.zoom);
-          const clickedGeo = this.worldPxToLatLon(
-            centerPx.x + (cx - rect.width / 2),
-            centerPx.y + (cy - rect.height / 2),
-            this.cam.zoom
-          );
-          this.state.gpsLat = clickedGeo.lat;
-          this.state.gpsLon = clickedGeo.lon;
-          this.state.gpsCity = `Secteur (${clickedGeo.lat.toFixed(2)}°, ${clickedGeo.lon.toFixed(2)}°)`;
-          this.state.gpsFlag = '📍';
-          this.renderAssetList();
-        });
-
-        this.canvas.addEventListener('wheel', (e) => {
-          e.preventDefault();
-          this.zoomMap(e.deltaY < 0 ? 1.25 : 0.8);
-        }, { passive: false });
-      }
-
-      setupGlobalDragListeners() {
-        const updateFromEvent = (clientX) => {
-          const track = document.getElementById('shareSliderTrack');
-          if (!track) return;
-          const rect = track.getBoundingClientRect();
-          const pct = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
-          const asset = this.getAsset(this.selectedAssetId);
-          const maxSteps = Math.floor(asset.freeShares / 10);
-          if (maxSteps <= 0) return;
-          const steps = Math.max(1, Math.round(pct * maxSteps));
-          this.modalDirectShares = steps * 10;
-          this.updateDirectShareUI();
-        };
-
-        window.addEventListener('pointermove', (e) => {
-          if (this.isDraggingShare) updateFromEvent(e.clientX);
-        });
-        window.addEventListener('pointerup', () => {
-          this.isDraggingShare = false;
-        });
-      }
-
-      startShareDrag(e) {
-        e.preventDefault();
-        this.isDraggingShare = true;
-        const track = document.getElementById('shareSliderTrack');
-        if (!track) return;
-        const rect = track.getBoundingClientRect();
-        const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-        const asset = this.getAsset(this.selectedAssetId);
-        const maxSteps = Math.floor(asset.freeShares / 10);
-        if (maxSteps > 0) {
-          this.modalDirectShares = Math.max(1, Math.round(pct * maxSteps)) * 10;
-          this.updateDirectShareUI();
-        }
-      }
-
-      updateDirectShareUI() {
-        const asset = this.getAsset(this.selectedAssetId);
-        if (!asset) return;
-        const maxSh = Math.max(10, asset.freeShares);
-        const fillPct = Math.min(100, (this.modalDirectShares / maxSh) * 100);
-        const cost = Math.round(asset.baseValue * (this.modalDirectShares / TOTAL_SHARES));
-        const rentH = Math.round(asset.grossRentPerHour * (this.modalDirectShares / TOTAL_SHARES));
-
-        const fillEl = document.getElementById('shareSliderFill');
-        const thumbEl = document.getElementById('shareSliderThumb');
-        const lblEl = document.getElementById('shareSelectedLabel');
-        const costEl = document.getElementById('shareCostLabel');
-        const rentEl = document.getElementById('shareRentLabel');
-
-        if (fillEl) fillEl.style.width = `${fillPct}%`;
-        if (thumbEl) thumbEl.style.left = `${fillPct}%`;
-        if (lblEl) lblEl.textContent = fmtPct(this.modalDirectShares);
-        if (costEl) costEl.textContent = fmtMoney(cost);
-        if (rentEl) rentEl.textContent = `+${fmtMoney(rentH)} / h`;
-      }
-
-      gameSecondTick() {
-        const now = Date.now();
-        const fin = this.getHourlyFinancials();
-        if (fin.netHour > 0) {
-          this.state.pendingRent += fin.netHour / 3600;
-        }
-
-        // Simulation réaliste des enchères IA actives
-        for (const [idStr, auc] of Object.entries(this.state.activeAuctions)) {
-          const id = Number(idStr);
-          if (auc.endsAt <= now) {
-            this.settleAuction(id, false);
-            continue;
-          }
-          // Surenchère IA réaliste
-          if (Math.random() < 0.32 && auc.bidders.length > 0) {
-            const bidder = auc.bidders[Math.floor(Math.random() * auc.bidders.length)];
-            const nextMin = Math.max(auc.currentBid + 100, Math.round(auc.currentBid * 1.02));
-            if (bidder.aiId !== auc.leaderId && nextMin <= bidder.maxBudget) {
-              // Si le joueur a un Auto-Max supérieur, contre-attaque automatique
-              if (auc.playerMaxBid >= nextMin + 100) {
-                const counter = Math.min(auc.playerMaxBid, Math.round(nextMin * 1.02));
-                auc.currentBid = counter;
-                auc.leaderId = 'player';
-                auc.history.unshift({ whoId: bidder.aiId, amount: nextMin, time: now });
-                auc.history.unshift({ whoId: 'player', amount: counter, time: now });
-              } else {
-                if (auc.leaderId === 'player' && auc.playerMaxBid > 0) {
-                  this.state.cash += auc.playerMaxBid;
-                  auc.playerMaxBid = 0;
-                  this.showToast(`⚠️ ${resolveAI(bidder.aiId).name} a surenchéri (${fmtMoney(nextMin)}) ! Vos fonds ont été recrédités.`, 'warn');
-                }
-                auc.currentBid = nextMin;
-                auc.leaderId = bidder.aiId;
-                auc.history.unshift({ whoId: bidder.aiId, amount: nextMin, time: now });
-              }
-              if (auc.endsAt - now < 4000) auc.endsAt = now + 5000;
-            }
-          }
-        }
-
-        // Saisie Flash toutes les 50s environ
-        if (this.state.flashDrop && this.state.flashDrop.endsAt <= now) {
-          this.state.flashDrop = null;
-        } else if (!this.state.flashDrop && Math.random() < 0.025) {
-          this.triggerFlashDrop(false);
-        }
-
-        // Offre privée IA périodique
-        if (Math.random() < 0.04) {
-          this.generateIncomingOffer(false);
-        }
-
-        this.updateHUD();
-        this.updateLiveTimers();
-      }
-
-      updateLiveTimers() {
-        const now = Date.now();
-        document.querySelectorAll('[data-auction-timer]').forEach((el) => {
-          const id = Number(el.getAttribute('data-auction-timer'));
-          const auc = this.state.activeAuctions[id];
-          if (!auc) return;
-          const rem = Math.max(0, Math.ceil((auc.endsAt - now) / 1000));
-          el.textContent = `⏱️ ${fmtTime(rem)}`;
-          if (rem <= 10) el.classList.add('text-rose-400', 'animate-urgent');
-        });
-      }
-
-      // --- 16. RENDU DU PLANISPHÈRE & TUILES CARTES RÉELLES ---
-      renderLoop(ts) {
-        const dt = this.lastTs ? (ts - this.lastTs) / 1000 : 0.016;
-        this.lastTs = ts;
-        this.animTime += dt;
-
-        if (this.canvas && this.ctx && !document.getElementById('view-map').classList.contains('hidden')) {
-          const rect = this.canvas.getBoundingClientRect();
-          if (this.canvas.width !== Math.floor(rect.width) || this.canvas.height !== Math.floor(rect.height)) {
-            this.canvas.width = Math.floor(rect.width);
-            this.canvas.height = Math.floor(rect.height);
-          }
-          const W = this.canvas.width;
-          const H = this.canvas.height;
-          const ctx = this.ctx;
-
-          ctx.fillStyle = '#040916';
-          ctx.fillRect(0, 0, W, H);
-
-          const tileZoom = Math.max(2, Math.min(17, Math.floor(this.cam.zoom)));
-          const scaleFactor = Math.pow(2, this.cam.zoom - tileZoom);
-          const tileScreenSize = 256 * scaleFactor;
-          const centerWorld = this.latLonToWorldPx(this.cam.lat, this.cam.lon, tileZoom);
-          const topLeftTileWorldX = centerWorld.x - (W / 2) / scaleFactor;
-          const topLeftTileWorldY = centerWorld.y - (H / 2) / scaleFactor;
-
-          const startTileX = Math.floor(topLeftTileWorldX / 256);
-          const endTileX = Math.floor((topLeftTileWorldX + W / scaleFactor) / 256);
-          const startTileY = Math.floor(topLeftTileWorldY / 256);
-          const endTileY = Math.floor((topLeftTileWorldY + H / scaleFactor) / 256);
-
-          let anyTileDrawn = false;
-          for (let tx = startTileX; tx <= endTileX; tx++) {
-            for (let ty = startTileY; ty <= endTileY; ty++) {
-              const tile = this.getMapTile(tileZoom, tx, ty);
-              const dx = (tx * 256 - topLeftTileWorldX) * scaleFactor;
-              const dy = (ty * 256 - topLeftTileWorldY) * scaleFactor;
-              if (tile && tile.loaded && !tile.error) {
-                anyTileDrawn = true;
-                ctx.save();
-                if (this.mapTileStyle !== 'satellite') {
-                  ctx.filter = 'invert(90%) hue-rotate(180deg) brightness(92%) contrast(105%)';
-                }
-                ctx.drawImage(tile.img, dx, dy, tileScreenSize + 0.6, tileScreenSize + 0.6);
-                ctx.restore();
-              }
-            }
-          }
-
-          // Fond vectoriel planisphère de secours si les tuiles chargent encore
-          if (!anyTileDrawn) {
-            ctx.fillStyle = '#0D1B33';
-            ctx.strokeStyle = 'rgba(56, 189, 248, 0.25)';
-            ctx.lineWidth = 1.2;
-            const cPx = this.latLonToWorldPx(this.cam.lat, this.cam.lon, this.cam.zoom);
-            for (const poly of WORLD_CONTINENT_POLYS) {
-              ctx.beginPath();
-              poly.forEach(([pLon, pLat], idx) => {
-                const pt = this.latLonToWorldPx(pLat, pLon, this.cam.zoom);
-                const sx = W / 2 + (pt.x - cPx.x);
-                const sy = H / 2 + (pt.y - cPx.y);
-                if (idx === 0) ctx.moveTo(sx, sy);
-                else ctx.lineTo(sx, sy);
-              });
-              ctx.closePath();
-              ctx.fill();
-              ctx.stroke();
-            }
-          }
-
-          // Radar GPS du joueur (cercle réel de 1 km de rayon)
-          const camWorld = this.latLonToWorldPx(this.cam.lat, this.cam.lon, this.cam.zoom);
-          const gpsWorld = this.latLonToWorldPx(this.state.gpsLat, this.state.gpsLon, this.cam.zoom);
-          const gx = W / 2 + (gpsWorld.x - camWorld.x);
-          const gy = H / 2 + (gpsWorld.y - camWorld.y);
-
-          // Conversion exacte de 1 km en pixels à la latitude et au zoom courants
-          const edgeWorld = this.latLonToWorldPx(this.state.gpsLat + (GPS_RADIUS_KM / 111.32), this.state.gpsLon, this.cam.zoom);
-          const radius1KmPx = Math.max(18, Math.abs(gpsWorld.y - edgeWorld.y));
-
-          ctx.beginPath();
-          ctx.arc(gx, gy, radius1KmPx, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(16, 185, 129, 0.11)';
-          ctx.fill();
-          ctx.strokeStyle = 'rgba(52, 211, 153, 0.65)';
-          ctx.lineWidth = 2;
-          ctx.setLineDash([6, 4]);
-          ctx.stroke();
-          ctx.setLineDash([]);
-
-          ctx.beginPath();
-          ctx.arc(gx, gy, 7, 0, Math.PI * 2);
-          ctx.fillStyle = '#10B981';
-          ctx.fill();
-          ctx.strokeStyle = '#FFFFFF';
-          ctx.lineWidth = 2;
-          ctx.stroke();
-
-          // Pins des actifs situés dans le rayon de 1 km autour du GPS
-          this.screenPins = [];
-          const cluster = this.getLocalClusterAssets(this.state.gpsLat, this.state.gpsLon);
-          for (const asset of cluster) {
-            if (asset.distKm > GPS_RADIUS_KM) continue;
-
-            const aw = this.latLonToWorldPx(asset.lat, asset.lon, this.cam.zoom);
-            const sx = W / 2 + (aw.x - camWorld.x);
-            const sy = H / 2 + (aw.y - camWorld.y);
-            if (sx < -24 || sx > W + 24 || sy < -24 || sy > H + 24) continue;
-
-            const isOwned = asset.playerShares > 0;
-            const isAuc = asset.isAuctionCandidate || Boolean(this.state.activeAuctions[asset.id]);
-            const col = isOwned ? '#FBBF24' : (isAuc ? '#F43F5E' : CATEGORY_META[asset.category].color);
-
-            ctx.beginPath();
-            ctx.arc(sx, sy, isOwned ? 9 : 7, 0, Math.PI * 2);
-            ctx.fillStyle = col;
-            ctx.fill();
-            ctx.strokeStyle = '#050811';
-            ctx.lineWidth = 2;
-            ctx.stroke();
-
-            this.screenPins.push({ id: asset.id, x: sx, y: sy });
-          }
-        }
-
-        requestAnimationFrame((t) => this.renderLoop(t));
-      }
-
-      // --- 17. MISES À JOUR HUD & VUES INTERFACE ---
-      switchTab(tab) {
-        ['map', 'portfolio', 'diplomacy', 'rivals', 'skills'].forEach((t) => {
-          const view = document.getElementById(`view-${t}`);
-          const btn = document.getElementById(`tab-btn-${t}`);
-          if (view) view.classList.toggle('hidden', t !== tab);
-          if (btn) {
-            if (t === tab) {
-              btn.classList.add('tab-active');
-              btn.classList.remove('text-slate-300', 'hover:bg-white/5');
-            } else {
-              btn.classList.remove('tab-active');
-              btn.classList.add('text-slate-300', 'hover:bg-white/5');
-            }
-          }
-        });
-        if (tab === 'portfolio') this.renderPortfolio();
-        if (tab === 'diplomacy') this.renderDiplomacyView();
-        if (tab === 'rivals') this.renderRivalsView();
-        if (tab === 'skills') this.renderSkillsView();
+        return Math.round(this.state.cash + propVal);
       }
 
       updateHUD() {
         const cashLimit = this.getCashLimit();
         const xpNext = this.getXpForNextLevel();
-        const netWorth = this.getEmpireTotalValue();
         const fin = this.getHourlyFinancials();
+        const netWorth = this.getEmpireTotalValue();
         const escrow = this.getEscrowTotal();
 
         const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
         setTxt('hudLevelBadge', `N.${this.state.level}`);
         setTxt('hudRankTitle', this.getRankTitle(this.state.level));
-        setTxt('hudXpText', `${this.state.xp} / ${xpNext} XP`);
-        setTxt('hudCash', fmtMoney(this.state.cash));
-        setTxt('hudCashLimit', `/ ${fmtMoney(cashLimit)}`);
-        setTxt('hudPendingRent', `+${fmtMoney(this.state.pendingRent)}`);
-        setTxt('hudCoins', String(this.state.coins));
-        setTxt('hudEmpireValue', fmtMoney(netWorth));
-        setTxt('hudNetPerHour', `${fin.netHour >= 0 ? '+' : ''}${fmtMoney(fin.netHour)} / h`);
-
-        const estRank = Math.max(1, Math.min(TOTAL_AI_MAGNATES + 1, Math.round((TOTAL_AI_MAGNATES + 1) / (1 + netWorth / 180000))));
-        setTxt('hudWorldRank', `#${estRank.toLocaleString('fr-FR')} / ${(TOTAL_AI_MAGNATES + 1).toLocaleString('fr-FR')}`);
+        const rank = Math.max(1, Math.min(TOTAL_AI_MAGNATES + 1, Math.round(TOTAL_AI_MAGNATES / (1 + netWorth / 120000))));
+        setTxt('hudWorldRank', `#${rank.toLocaleString('fr-FR')} / ${(TOTAL_AI_MAGNATES + 1).toLocaleString('fr-FR')}`);
 
         const xpBar = document.getElementById('hudXpBar');
         if (xpBar) xpBar.style.width = `${Math.min(100, (this.state.xp / xpNext) * 100)}%`;
+        setTxt('hudXpText', `${this.state.xp} / ${xpNext} XP`);
+
+        setTxt('hudCash', fmtMoney(this.state.cash));
+        setTxt('hudCashLimit', `/ ${fmtMoney(cashLimit)}`);
         const cashBar = document.getElementById('hudCashLimitBar');
         if (cashBar) cashBar.style.width = `${Math.min(100, (this.state.cash / cashLimit) * 100)}%`;
+        document.getElementById('cashLimitWarn')?.classList.toggle('hidden', this.state.cash < cashLimit);
 
         const escrowRow = document.getElementById('hudEscrowRow');
         if (escrowRow) {
@@ -2385,17 +1837,493 @@
           setTxt('hudEscrowAmount', fmtMoney(escrow));
         }
 
-        const fd = this.state.flashDrop;
-        const banner = document.getElementById('flashDropBanner');
-        if (banner) {
-          if (fd && fd.endsAt > Date.now()) {
-            banner.classList.remove('hidden');
-            setTxt('flashDropText', `${fd.name} saisi à un magnat en faillite — Enchère éclair !`);
-            setTxt('flashDropTimer', fmtTime(Math.ceil((fd.endsAt - Date.now()) / 1000)));
+        setTxt('hudPendingRent', `+${fmtMoney(this.state.pendingRent)}`);
+        setTxt('hudCoins', String(this.state.coins));
+        setTxt('hudEmpireValue', fmtMoney(netWorth));
+        setTxt('hudNetPerHour', `${fin.netHour >= 0 ? '+' : ''}${fmtMoney(fin.netHour)} / h`);
+
+        const flashBanner = document.getElementById('flashDropBanner');
+        if (flashBanner) {
+          if (this.state.flashDrop && this.state.flashDrop.endsAt > Date.now()) {
+            flashBanner.classList.remove('hidden');
+            const rem = Math.max(0, Math.ceil((this.state.flashDrop.endsAt - Date.now()) / 1000));
+            setTxt('flashDropTimer', fmtTime(rem));
           } else {
-            banner.classList.add('hidden');
+            flashBanner.classList.add('hidden');
           }
         }
+      }
+
+      collectAccruedRent() {
+        const amount = Math.floor(this.state.pendingRent);
+        if (amount <= 0) {
+          this.showToast('Aucun loyer en attente pour le moment.', 'info');
+          return;
+        }
+        const limit = this.getCashLimit();
+        const space = Math.max(0, limit - this.state.cash);
+        const collected = Math.min(amount, space);
+        if (collected <= 0) {
+          this.showToast('Plafond de cash atteint ! Investissez dans des biens ou montez de niveau.', 'warn');
+          sound.warn();
+          return;
+        }
+        this.state.cash += collected;
+        this.state.pendingRent -= collected;
+        this.addXP(Math.max(15, Math.round(collected / 120)));
+        sound.coin();
+        this.saveState();
+        this.updateHUD();
+        this.showToast(`💵 +${fmtMoney(collected)} de loyers collectés !`, 'success');
+      }
+
+      gameSecondTick() {
+        const now = Date.now();
+        const fin = this.getHourlyFinancials();
+        if (fin.netHour !== 0) {
+          this.state.pendingRent = Math.max(0, this.state.pendingRent + fin.netHour / 3600);
+        }
+
+        // Mise à jour des enchères en cours
+        for (const [idStr, auc] of Object.entries(this.state.activeAuctions)) {
+          if (!auc) continue;
+          const remSec = Math.ceil((auc.endsAt - now) / 1000);
+          document.querySelectorAll(`[data-auction-timer="${idStr}"]`).forEach((el) => {
+            el.textContent = `⏱️ ${fmtTime(remSec)}`;
+          });
+
+          if (now >= auc.endsAt) {
+            const asset = this.getAsset(Number(idStr));
+            if (auc.leaderId === 'player') {
+              const h = this.state.holdings[asset.id] || { shares: 0, costBasis: 0 };
+              h.shares = Math.min(TOTAL_SHARES, h.shares + auc.shares);
+              h.costBasis += auc.currentBid;
+              this.state.holdings[asset.id] = h;
+              this.addXP(120);
+              sound.gavel();
+              this.showToast(`🏆 Enchère remportée : +${fmtPct(auc.shares)} de ${asset.name} !`, 'success');
+            } else if (auc.playerMaxBid > 0) {
+              this.state.cash += auc.playerMaxBid;
+            }
+            delete this.state.activeAuctions[idStr];
+          } else if (Math.random() < 0.14 && auc.currentBid < auc.aiCeiling) {
+            const bidderIdx = hash32(Number(idStr) + Math.floor(now / 1000)) % TOTAL_AI_MAGNATES;
+            const aiId = `ai_${bidderIdx}`;
+            if (auc.leaderId !== aiId) {
+              const step = Math.max(250, Math.round(auc.currentBid * 0.025));
+              const nextBid = auc.currentBid + step;
+              if (auc.leaderId === 'player' && auc.playerMaxBid >= nextBid + step) {
+                auc.currentBid = nextBid + step;
+              } else {
+                if (auc.leaderId === 'player') {
+                  this.state.cash += auc.currentBid;
+                  this.showToast(`⚠️ Surenchère IA sur ${this.getAsset(Number(idStr)).name} !`, 'warn');
+                }
+                auc.currentBid = nextBid;
+                auc.leaderId = aiId;
+                if (remSec <= 4) auc.endsAt += 5000;
+              }
+            }
+          }
+        }
+
+        if (this.state.flashDrop && now >= this.state.flashDrop.endsAt) {
+          this.state.flashDrop = null;
+        } else if (!this.state.flashDrop && Math.random() < 0.015) {
+          this.triggerFlashDrop(false);
+        }
+
+        this.updateHUD();
+      }
+
+      startShareDrag(e) {
+        if (this.selectedAssetId === null) return;
+        this.isDraggingShare = true;
+        const updateFromEvent = (ev) => {
+          const track = document.getElementById('shareSliderTrack');
+          if (!track || this.selectedAssetId === null) return;
+          const rect = track.getBoundingClientRect();
+          const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+          const ratio = Math.max(0.01, Math.min(1, (clientX - rect.left) / rect.width));
+          const asset = this.getAsset(this.selectedAssetId);
+          this.modalDirectShares = Math.max(10, Math.min(asset.freeShares, Math.round((ratio * asset.freeShares) / 10) * 10));
+          const pct = Math.min(100, (this.modalDirectShares / Math.max(1, asset.freeShares)) * 100);
+
+          const fill = document.getElementById('shareSliderFill');
+          const thumb = document.getElementById('shareSliderThumb');
+          const lbl = document.getElementById('shareSelectedLabel');
+          const costLbl = document.getElementById('shareCostLabel');
+          const rentLbl = document.getElementById('shareRentLabel');
+          if (fill) fill.style.width = `${pct}%`;
+          if (thumb) thumb.style.left = `${pct}%`;
+          if (lbl) lbl.textContent = fmtPct(this.modalDirectShares);
+          if (costLbl) costLbl.textContent = fmtMoney(asset.baseValue * (this.modalDirectShares / TOTAL_SHARES));
+          if (rentLbl) rentLbl.textContent = `+${fmtMoney(asset.grossRentPerHour * (this.modalDirectShares / TOTAL_SHARES))} / h`;
+        };
+
+        updateFromEvent(e);
+        const onMove = (ev) => { if (this.isDraggingShare) updateFromEvent(ev); };
+        const onUp = () => {
+          this.isDraggingShare = false;
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+        };
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+      }
+
+      buyDirectShares(assetId, shares) {
+        const asset = this.getAsset(assetId);
+        const qty = Math.min(asset.freeShares, Math.max(10, shares));
+        if (qty <= 0) return;
+
+        const existingKeys = Object.keys(this.state.holdings).filter((k) => this.state.holdings[k]?.shares > 0);
+        if (!this.state.holdings[assetId] && existingKeys.length >= this.getMaxSlots()) {
+          this.showToast(`Limite de ${this.getMaxSlots()} biens atteinte ! Améliorez la compétence Magnat.`, 'warn');
+          sound.warn();
+          return;
+        }
+
+        const cost = Math.round(asset.baseValue * (qty / TOTAL_SHARES));
+        if (this.state.cash < cost) {
+          this.showToast('Fonds insuffisants pour cet achat.', 'warn');
+          sound.warn();
+          return;
+        }
+
+        this.state.cash -= cost;
+        const h = this.state.holdings[assetId] || { shares: 0, costBasis: 0 };
+        h.shares += qty;
+        h.costBasis += cost;
+        this.state.holdings[assetId] = h;
+
+        this.addXP(Math.max(25, Math.round(cost / 250)));
+        sound.buy();
+        this.saveState();
+        this.updateHUD();
+        this.renderAssetList();
+        this.renderAssetModal();
+        this.showToast(`✅ +${fmtPct(qty)} de ${asset.name} acquis !`, 'success');
+      }
+
+      launchCartelJointOPA(assetId) {
+        const members = this.state.cartelMembers || [];
+        if (members.length === 0) {
+          this.showToast('Recrutez au moins 1 allié dans l’onglet « Cartels & IPO » pour lancer une OPA Conjointe.', 'warn');
+          sound.warn();
+          return;
+        }
+        const asset = this.getAsset(assetId);
+        if (asset.freeShares <= 0) return;
+
+        const targetShares = Math.min(asset.freeShares, 250);
+        const discount = 1 - members.length * 0.04;
+        const totalCost = Math.round(asset.baseValue * (targetShares / TOTAL_SHARES) * discount);
+        const playerRatio = Math.max(0.25, 1 - members.length * 0.25);
+        const playerCost = Math.round(totalCost * playerRatio);
+        const playerGotShares = Math.max(10, Math.round(targetShares * playerRatio));
+
+        if (this.state.cash < playerCost) {
+          this.showToast(`Il vous faut ${fmtMoney(playerCost)} pour votre quote-part de l’OPA.`, 'warn');
+          sound.warn();
+          return;
+        }
+
+        this.state.cash -= playerCost;
+        const h = this.state.holdings[assetId] || { shares: 0, costBasis: 0, cartelPartners: [] };
+        h.shares += playerGotShares;
+        h.costBasis += playerCost;
+        const partnerEach = Math.floor((targetShares - playerGotShares) / members.length);
+        h.cartelPartners = members.map((aiId) => ({ aiId, shares: partnerEach }));
+        this.state.holdings[assetId] = h;
+
+        this.addXP(150);
+        sound.gavel();
+        this.saveState();
+        this.updateHUD();
+        this.renderAssetModal();
+        this.showToast(`🤝 OPA Conjointe réussie sur ${asset.name} ! Vos alliés ont financé ${Math.round((1 - playerRatio) * 100)} %.`, 'success');
+      }
+
+      buyoutAIHolderShares(assetId, aiId, reqShares) {
+        const asset = this.getAsset(assetId);
+        const holder = asset.aiHolders.find((x) => x.aiId === aiId);
+        if (!holder || holder.shares <= 0) return;
+        const qty = Math.min(holder.shares, reqShares);
+        const ai = resolveAI(aiId);
+        const prem = Math.max(0.05, ai.nonSellerPrem - (this.state.skills.lawyer || 0) * 0.03);
+        const cost = Math.round(asset.baseValue * (qty / TOTAL_SHARES) * (1 + prem));
+
+        if (this.state.cash < cost) {
+          this.showToast(`Fonds insuffisants (${fmtMoney(cost)} requis avec prime IA).`, 'warn');
+          sound.warn();
+          return;
+        }
+
+        this.state.cash -= cost;
+        const ov = this.state.aiOverrides[assetId] || {};
+        asset.aiHolders.forEach((x) => { ov[x.aiId] = x.shares; });
+        ov[aiId] = Math.max(0, (ov[aiId] || 0) - qty);
+        this.state.aiOverrides[assetId] = ov;
+
+        const h = this.state.holdings[assetId] || { shares: 0, costBasis: 0 };
+        h.shares += qty;
+        h.costBasis += cost;
+        this.state.holdings[assetId] = h;
+
+        sound.buy();
+        this.saveState();
+        this.updateHUD();
+        this.renderAssetModal();
+        this.showToast(`💼 Rachat forcé de ${fmtPct(qty)} auprès de ${ai.name} !`, 'success');
+      }
+
+      ensureAuctionForAsset(assetId) {
+        if (this.state.activeAuctions[assetId]) return this.state.activeAuctions[assetId];
+        const asset = this.getAsset(assetId);
+        const shares = Math.max(50, Math.min(asset.freeShares || 200, 200));
+        const marketChunkVal = Math.round(asset.baseValue * (shares / TOTAL_SHARES));
+        const startBid = Math.round(marketChunkVal * 0.88);
+        const aiIdx = hash32(assetId * 13 + 7) % TOTAL_AI_MAGNATES;
+        const auc = {
+          assetId,
+          shares,
+          marketChunkVal,
+          currentBid: startBid,
+          aiCeiling: Math.round(marketChunkVal * 1.16),
+          buyoutPrice: Math.round(marketChunkVal * 1.25),
+          leaderId: `ai_${aiIdx}`,
+          playerMaxBid: 0,
+          createdAt: Date.now(),
+          endsAt: Date.now() + (45 + (assetId % 75)) * 1000
+        };
+        this.state.activeAuctions[assetId] = auc;
+        return auc;
+      }
+
+      placeBid(assetId, customBid = null, autoMax = 0) {
+        const auc = this.ensureAuctionForAsset(assetId);
+        const minNext = Math.max(auc.currentBid + 250, Math.round(auc.currentBid * 1.02));
+        const bid = customBid ? Math.max(minNext, customBid) : minNext;
+        const reserve = Math.max(bid, autoMax);
+
+        const alreadyLocked = auc.leaderId === 'player' ? auc.currentBid : 0;
+        const needed = reserve - alreadyLocked;
+        if (this.state.cash < needed) {
+          this.showToast('Cash insuffisant pour placer cette enchère.', 'warn');
+          sound.warn();
+          return;
+        }
+
+        this.state.cash -= needed;
+        auc.currentBid = bid;
+        auc.leaderId = 'player';
+        if (autoMax > 0) auc.playerMaxBid = autoMax;
+        if (auc.endsAt - Date.now() < 5000) auc.endsAt += 5000;
+
+        sound.bid();
+        this.saveState();
+        this.updateHUD();
+        this.renderAssetModal();
+        this.renderRivalsView();
+        this.showToast(`🔨 Enchère placée : ${fmtMoney(bid)} !`, 'success');
+      }
+
+      buyoutAuction(assetId) {
+        const auc = this.ensureAuctionForAsset(assetId);
+        const alreadyLocked = auc.leaderId === 'player' ? auc.currentBid : 0;
+        const needed = auc.buyoutPrice - alreadyLocked;
+        if (this.state.cash < needed) {
+          this.showToast('Cash insuffisant pour le rachat immédiat.', 'warn');
+          sound.warn();
+          return;
+        }
+        this.state.cash -= needed;
+        const h = this.state.holdings[assetId] || { shares: 0, costBasis: 0 };
+        h.shares = Math.min(TOTAL_SHARES, h.shares + auc.shares);
+        h.costBasis += auc.buyoutPrice;
+        this.state.holdings[assetId] = h;
+        delete this.state.activeAuctions[assetId];
+
+        sound.gavel();
+        this.saveState();
+        this.updateHUD();
+        this.renderAssetModal();
+        this.renderRivalsView();
+        this.showToast(`⚡ Lot remporté immédiatement pour ${fmtMoney(auc.buyoutPrice)} !`, 'success');
+      }
+
+      refreshAuctionRoomShowcase(silent = false) {
+        const ids = [];
+        for (let i = 0; i < 12; i++) {
+          const randId = Math.floor(Math.random() * TOTAL_WORLD_ASSETS);
+          const aligned = randId - (randId % 20);
+          ids.push(Math.max(0, aligned));
+        }
+        this.auctionShowcaseIds = ids;
+        if (!silent) {
+          this.renderRivalsView();
+          this.showToast('🔄 Nouveaux lots mondiaux chargés en salle des ventes.', 'info');
+        }
+      }
+
+      triggerFlashDrop(manual = false) {
+        const landmarkId = LOCAL_START_ID + (Math.floor(Math.random() * MAJOR_HUBS.length * 6));
+        const asset = this.getAsset(landmarkId);
+        const auc = this.ensureAuctionForAsset(landmarkId);
+        auc.currentBid = Math.round(auc.marketChunkVal * 0.65);
+        auc.endsAt = Date.now() + 30000;
+
+        this.state.flashDrop = { assetId: landmarkId, endsAt: Date.now() + 30000 };
+        const txt = document.getElementById('flashDropText');
+        if (txt) txt.textContent = `Saisie 5★ : ${asset.name} (${asset.subtitle}) à -35 % !`;
+        sound.flashAlert();
+        this.updateHUD();
+        if (manual) this.showToast(`⚡ Saisie Flash déclenchée sur ${asset.name} !`, 'success');
+      }
+
+      teleportToFlashDrop() {
+        if (!this.state.flashDrop) return;
+        const asset = this.getAsset(this.state.flashDrop.assetId);
+        this.switchTab('map');
+        this.cam.lat = asset.lat;
+        this.cam.lon = asset.lon;
+        this.cam.zoom = 16;
+        this.openAssetModal(asset.id);
+      }
+
+      executeIPO(pct) {
+        const netWorth = this.getEmpireTotalValue();
+        if (netWorth < IPO_THRESHOLD) return;
+        const ipo = this.state.ipo;
+        if (ipo.publicShares + pct > 60) {
+          this.showToast('Vous devez conserver au moins 40 % de contrôle de votre holding.', 'warn');
+          return;
+        }
+        const raised = Math.round(netWorth * 1.45 * (pct / 100));
+        ipo.listed = true;
+        ipo.publicShares += pct;
+        ipo.totalRaised += raised;
+        this.state.cash += raised;
+        sound.gavel();
+        this.saveState();
+        this.updateHUD();
+        this.renderDiplomacyView();
+        this.showToast(`📈 IPO réussie ! +${fmtMoney(raised)} levés en bourse.`, 'success');
+      }
+
+      buybackIPOShares() {
+        const ipo = this.state.ipo;
+        if (!ipo || ipo.publicShares <= 0) return;
+        const pct = Math.min(10, ipo.publicShares);
+        const cost = Math.round(this.getEmpireTotalValue() * 1.55 * (pct / 100));
+        if (this.state.cash < cost) {
+          this.showToast(`Il faut ${fmtMoney(cost)} pour racheter ${pct} % de vos actions.`, 'warn');
+          return;
+        }
+        this.state.cash -= cost;
+        ipo.publicShares -= pct;
+        sound.buy();
+        this.saveState();
+        this.updateHUD();
+        this.renderDiplomacyView();
+        this.showToast(`🏦 Rachat d’actions : -${pct} % de capital flottant.`, 'success');
+      }
+
+      toggleCartelMember(aiId) {
+        const members = this.state.cartelMembers || [];
+        const idx = members.indexOf(aiId);
+        if (idx >= 0) {
+          members.splice(idx, 1);
+          this.showToast(`${resolveAI(aiId).name} a quitté votre cartel.`, 'info');
+        } else {
+          if (members.length >= 3) {
+            this.showToast('Votre cartel est limité à 3 alliés simultanés.', 'warn');
+            return;
+          }
+          members.push(aiId);
+          sound.coin();
+          this.showToast(`🤝 ${resolveAI(aiId).name} rejoint votre Cartel !`, 'success');
+        }
+        this.state.cartelMembers = members;
+        this.saveState();
+        this.renderDiplomacyView();
+      }
+
+      refreshDiplomacyCandidates() {
+        this.diplomacyOffset = (this.diplomacyOffset + 9) % TOTAL_AI_MAGNATES;
+        this.renderDiplomacyView();
+      }
+
+      generateIncomingOffer(notify = true) {
+        const ownedIds = Object.keys(this.state.holdings).filter((k) => this.state.holdings[k]?.shares >= 20);
+        if (ownedIds.length === 0) {
+          if (notify) this.showToast('Acquérez d’abord quelques parts pour recevoir des offres IA.', 'info');
+          return;
+        }
+        const pickId = Number(ownedIds[Math.floor(Math.random() * ownedIds.length)]);
+        const asset = this.getAsset(pickId);
+        const held = this.state.holdings[pickId].shares;
+        const offerShares = Math.max(10, Math.min(held, Math.round(held * 0.5 / 10) * 10 || 10));
+        const offerPrice = Math.round(asset.baseValue * (offerShares / TOTAL_SHARES) * 1.18);
+        const buyerIdx = Math.floor(Math.random() * TOTAL_AI_MAGNATES);
+
+        this.state.incomingOffers.push({
+          id: `off_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          assetId: pickId,
+          buyerId: `ai_${buyerIdx}`,
+          shares: offerShares,
+          offerPrice
+        });
+        this.saveState();
+        if (notify) {
+          this.renderRivalsView();
+          this.showToast('📩 Nouvelle offre privée reçue d’un magnat IA !', 'success');
+        }
+      }
+
+      acceptIncomingOffer(offerId) {
+        const idx = this.state.incomingOffers.findIndex((o) => o.id === offerId);
+        if (idx < 0) return;
+        const off = this.state.incomingOffers[idx];
+        const h = this.state.holdings[off.assetId];
+        if (!h || h.shares < off.shares) {
+          this.state.incomingOffers.splice(idx, 1);
+          this.renderRivalsView();
+          return;
+        }
+        h.shares -= off.shares;
+        if (h.shares <= 0) delete this.state.holdings[off.assetId];
+        this.state.cash += off.offerPrice;
+        this.state.incomingOffers.splice(idx, 1);
+        sound.coin();
+        this.saveState();
+        this.updateHUD();
+        this.renderRivalsView();
+        this.showToast(`💰 Vente conclue pour +${fmtMoney(off.offerPrice)} !`, 'success');
+      }
+
+      declineIncomingOffer(offerId) {
+        this.state.incomingOffers = this.state.incomingOffers.filter((o) => o.id !== offerId);
+        this.saveState();
+        this.renderRivalsView();
+      }
+
+      upgradeSkill(key) {
+        const lvl = this.state.skills[key] || 0;
+        const cost = 35 + lvl * 25;
+        if (this.state.coins < cost) {
+          this.showToast(`Il faut ${cost} 🪙 pour cette amélioration.`, 'warn');
+          sound.warn();
+          return;
+        }
+        this.state.coins -= cost;
+        this.state.skills[key] = lvl + 1;
+        sound.buy();
+        this.saveState();
+        this.updateHUD();
+        this.renderSkillsView();
+        this.showToast(`⚡ Compétence améliorée au niveau ${lvl + 1} !`, 'success');
       }
 
       showToast(msg, type = 'info') {
