@@ -1172,8 +1172,14 @@
               const lmId = LOCAL_START_ID + (hash32(Math.round(lm.lat * 1e5) ^ Math.round(lm.lon * 1e5)) % 50000);
               if (!seen.has(lmId)) {
                 this.realOsmById.set(lmId, {
-                  id: lmId, name: lm.name, category: lm.cat, stars: lm.stars,
-                  baseValue: lm.base, lat: lm.lat, lon: lm.lon, subtitle: `${hub.name}, ${hub.country}`
+                  id: lmId,
+                  name: lm.name,
+                  category: lm.cat,
+                  stars: lm.stars,
+                  baseValue: lm.base,
+                  lat: lm.lat,
+                  lon: lm.lon,
+                  subtitle: `${hub.name}, ${hub.country}`
                 });
                 const a = this.getAsset(lmId);
                 a.distKm = d;
@@ -1184,12 +1190,12 @@
           }
         }
 
-        // 3. Compléter uniquement avec de vraies rues / adresses réelles du quartier si l'API charge encore
-        if (out.length < 8) {
+        // 3. Compléter uniquement avec au plus 3 grands axes réels si l'API charge encore
+        if (out.length === 0 && this.realOsmFetchingKey === cacheKey) {
           const nearest = this.findNearestHub(centerLat, centerLon);
           const cosLat = Math.max(0.25, Math.cos(centerLat * Math.PI / 180));
           const realStreets = nearest.distKm < 25 ? nearest.hub.streets : [];
-          for (let i = 0; i < realStreets.length && out.length < 12; i++) {
+          for (let i = 0; i < realStreets.length && out.length < 3; i++) {
             const st = realStreets[i];
             const seed = hash32(Math.round((centerLat + 90) * 1000) * 9973 + i * 131);
             const id = LOCAL_START_ID + (seed % LOCAL_TOTAL);
@@ -1206,7 +1212,7 @@
               baseValue: 340000,
               lat,
               lon,
-              subtitle: `Rue • ${nearest.hub.name}, ${nearest.hub.country}`
+              subtitle: `Chargement des commerces... • ${nearest.hub.name}`
             });
             const a = this.getAsset(id);
             a.distKm = haversineKm(centerLat, centerLon, a.lat, a.lon);
@@ -1221,66 +1227,81 @@
 
       async fetchRealNamesViaPhoton(lat, lon, cacheKey) {
         try {
-          const queries = ['restaurant', 'boulangerie', 'pharmacie', 'cafe', 'supermarche', 'gare', 'parc', 'hotel', 'banque', 'ecole', 'rue', 'avenue'];
+          const dLat = 0.0095;
+          const dLon = 0.0095 / Math.max(0.25, Math.cos(lat * Math.PI / 180));
+          const viewbox = `${(lon - dLon).toFixed(5)},${(lat + dLat).toFixed(5)},${(lon + dLon).toFixed(5)},${(lat - dLat).toFixed(5)}`;
+          const queries = [
+            { q: 'boulangerie', label: 'Boulangerie', cat: 'retail', stars: 2, base: 85000 },
+            { q: 'restaurant', label: 'Restaurant', cat: 'retail', stars: 2, base: 115000 },
+            { q: 'cafe', label: 'Café', cat: 'retail', stars: 2, base: 95000 },
+            { q: 'pharmacie', label: 'Pharmacie', cat: 'retail', stars: 3, base: 195000 },
+            { q: 'supermarche', label: 'Supermarché', cat: 'retail', stars: 3, base: 260000 },
+            { q: 'banque', label: 'Banque', cat: 'retail', stars: 3, base: 240000 },
+            { q: 'hotel', label: 'Hôtel', cat: 'retail', stars: 4, base: 520000 },
+            { q: 'gare', label: 'Gare / Station', cat: 'landmark', stars: 4, base: 780000 },
+            { q: 'parc', label: 'Parc / Jardin', cat: 'landmark', stars: 4, base: 690000 },
+            { q: 'ecole', label: 'Établissement', cat: 'landmark', stars: 3, base: 420000 }
+          ];
+
           const existing = this.realOsmCache.get(cacheKey) || [];
-          const parsed = [...existing];
+          const parsed = existing.filter((x) => x.category !== 'street');
           const seenNames = new Set(parsed.map((x) => x.name.toLowerCase()));
 
-          const responses = await Promise.all(
-            queries.map((q) =>
-              fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&lat=${lat}&lon=${lon}&limit=12&lang=fr`)
-                .then((r) => (r.ok ? r.json() : null))
-                .catch(() => null)
-            )
-          );
+          for (const spec of queries) {
+            try {
+              const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&q=${encodeURIComponent(spec.q)}&viewbox=${viewbox}&bounded=1&limit=25&addressdetails=1&accept-language=fr`;
+              const res = await fetch(url);
+              if (!res.ok) continue;
+              const rows = await res.json();
+              if (!Array.isArray(rows)) continue;
 
-          for (const data of responses) {
-            const features = Array.isArray(data?.features) ? data.features : [];
-            for (const f of features) {
-              const p = f.properties || {};
-              const [eLon, eLat] = f.geometry?.coordinates || [0, 0];
-              if (!Number.isFinite(eLat) || !Number.isFinite(eLon)) continue;
-              const distKm = haversineKm(lat, lon, eLat, eLon);
-              if (distKm > GPS_RADIUS_KM) continue;
+              for (const r of rows) {
+                const eLat = parseFloat(r.lat);
+                const eLon = parseFloat(r.lon);
+                if (!Number.isFinite(eLat) || !Number.isFinite(eLon)) continue;
+                const distKm = haversineKm(lat, lon, eLat, eLon);
+                if (distKm > GPS_RADIUS_KM) continue;
 
-              const rawName = (p.name || p.street || '').trim();
-              if (!rawName || rawName.length < 2) continue;
-              const norm = rawName.toLowerCase();
-              if (seenNames.has(norm)) continue;
-              seenNames.add(norm);
+                const rawName = (r.name || (r.display_name || '').split(',')[0] || '').trim();
+                if (!rawName || rawName.length < 2) continue;
+                if (r.category === 'highway' || r.category === 'boundary' || r.category === 'place') continue;
+                if (/^(rue|avenue|boulevard|place|allée|impasse|chemin|route|quai|passage|voie|sentier|square)\b/i.test(rawName)) continue;
 
-              const isStreet = (p.osm_key === 'highway' && !p.name) || (!p.name && Boolean(p.street));
-              const isLandmark = ['tourism', 'leisure', 'railway', 'historic'].includes(p.osm_key);
-              const cat = isStreet ? 'street' : (isLandmark ? 'landmark' : 'retail');
-              const stars = isLandmark ? 4 : (isStreet ? 3 : 2);
-              const base = isLandmark ? 850000 : (isStreet ? 340000 : 120000);
-              const streetLine = [p.housenumber, p.street].filter(Boolean).join(' ');
-              const subtitle = [p.osm_value || '', streetLine || p.city || ''].filter(Boolean).join(' • ');
+                const norm = rawName.toLowerCase();
+                if (seenNames.has(norm)) continue;
+                seenNames.add(norm);
 
-              const baseSlot = hash32((p.osm_id || parsed.length + 1) * 2654435761) % LOCAL_TOTAL;
-              const alignedOffset = (parsed.length % 3 === 0) ? (3 - (baseSlot % 3)) % 3 : 0;
-              const stableId = LOCAL_START_ID + ((baseSlot + alignedOffset) % LOCAL_TOTAL);
+                const addr = r.address || {};
+                const streetLine = [addr.house_number, addr.road].filter(Boolean).join(' ');
+                const cityLine = addr.city || addr.town || addr.village || addr.suburb || '';
+                const subtitle = [spec.label, streetLine || cityLine].filter(Boolean).join(' • ');
 
-              const item = {
-                id: stableId,
-                name: rawName,
-                category: cat,
-                stars,
-                baseValue: base,
-                lat: eLat,
-                lon: eLon,
-                distKm,
-                subtitle: subtitle || 'Lieu réel'
-              };
-              parsed.push(item);
-              this.realOsmById.set(stableId, item);
-            }
-          }
+                const baseSlot = hash32((r.osm_id || r.place_id || parsed.length + 1) * 2654435761) % LOCAL_TOTAL;
+                const alignedOffset = (parsed.length % 3 === 0) ? (3 - (baseSlot % 3)) % 3 : 0;
+                const stableId = LOCAL_START_ID + ((baseSlot + alignedOffset) % LOCAL_TOTAL);
 
-          if (parsed.length > 0) {
-            parsed.sort((a, b) => a.distKm - b.distKm);
-            this.realOsmCache.set(cacheKey, parsed);
-            this.renderAssetList();
+                const item = {
+                  id: stableId,
+                  name: rawName,
+                  category: spec.cat,
+                  stars: spec.stars,
+                  baseValue: spec.base,
+                  lat: eLat,
+                  lon: eLon,
+                  distKm,
+                  subtitle
+                };
+                parsed.push(item);
+                this.realOsmById.set(stableId, item);
+              }
+
+              if (parsed.length > 0) {
+                parsed.sort((a, b) => a.distKm - b.distKm);
+                this.realOsmCache.set(cacheKey, [...parsed]);
+                this.renderAssetList();
+              }
+            } catch (_) {}
+            await new Promise((r) => setTimeout(r, 250));
           }
         } catch (_) {}
       }
@@ -1288,31 +1309,30 @@
       async fetchRealNearbyOSM(lat, lon, cacheKey) {
         this.realOsmFetchingKey = cacheKey;
         const radiusMeters = 1000;
-        const overpassQuery = `[out:json][timeout:10];(node["shop"]["name"](around:${radiusMeters},${lat},${lon});way["shop"]["name"](around:${radiusMeters},${lat},${lon});node["amenity"~"restaurant|cafe|bar|fast_food|pharmacy|bank|cinema|theatre|hospital|school|university|marketplace|post_office"]["name"](around:${radiusMeters},${lat},${lon});way["amenity"~"restaurant|cafe|bar|fast_food|pharmacy|bank|cinema|theatre|hospital|school|university|marketplace|post_office"]["name"](around:${radiusMeters},${lat},${lon});node["tourism"~"hotel|museum|attraction|monument|viewpoint"]["name"](around:${radiusMeters},${lat},${lon});way["tourism"~"hotel|museum|attraction|monument|viewpoint"]["name"](around:${radiusMeters},${lat},${lon});node["railway"="station"]["name"](around:${radiusMeters},${lat},${lon});way["leisure"~"park|stadium|garden"]["name"](around:${radiusMeters},${lat},${lon});way["highway"~"primary|secondary|tertiary|residential|pedestrian"]["name"](around:750,${lat},${lon}););out center 100;`;
-
+        const overpassQuery = `[out:json][timeout:10];(nwr["shop"]["name"](around:${radiusMeters},${lat},${lon});nwr["amenity"~"restaurant|cafe|bar|fast_food|pharmacy|bank|cinema|theatre|hospital|school|marketplace|post_office"]["name"](around:${radiusMeters},${lat},${lon});nwr["tourism"~"hotel|museum|attraction|monument"]["name"](around:${radiusMeters},${lat},${lon});nwr["railway"~"station|tram_stop"]["name"](around:${radiusMeters},${lat},${lon});nwr["leisure"~"park|stadium|sports_centre"]["name"](around:${radiusMeters},${lat},${lon}););out center 150;`;
         const endpoints = [
-          'https://overpass-api.de/api/interpreter',
-          'https://overpass.kumi.systems/api/interpreter'
+          `https://overpass-api.de/api/interpreter?data=${encodeURIComponent(overpassQuery)}`,
+          `https://overpass.kumi.systems/api/interpreter?data=${encodeURIComponent(overpassQuery)}`
         ];
-
+        let data = null;
         try {
-          let data = null;
-          for (const ep of endpoints) {
+          for (const url of endpoints) {
             try {
-              const res = await fetch(ep, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
-                body: `data=${encodeURIComponent(overpassQuery)}`
-              });
+              const res = await fetch(url);
               if (res.ok) {
-                data = await res.json();
-                if (Array.isArray(data?.elements) && data.elements.length > 0) break;
+                const json = await res.json();
+                if (Array.isArray(json?.elements) && json.elements.length > 0) {
+                  data = json;
+                  break;
+                }
               }
             } catch (_) {}
           }
           if (!data) throw new Error('Overpass indisponible');
           const elements = Array.isArray(data?.elements) ? data.elements : [];
-          const parsed = [];
+          const existing = this.realOsmCache.get(cacheKey) || [];
+          const parsed = existing.filter((x) => x.category !== 'street');
+          const seenNames = new Set(parsed.map((x) => x.name.toLowerCase()));
 
           for (const el of elements) {
             const tags = el.tags || {};
@@ -1326,23 +1346,19 @@
             if (distKm > GPS_RADIUS_KM) continue;
 
             const normName = rawName.toLowerCase();
-            if (parsed.some((ex) => ex.name.toLowerCase() === normName || haversineKm(ex.lat, ex.lon, eLat, eLon) < 0.025)) continue;
+            if (seenNames.has(normName)) continue;
+            seenNames.add(normName);
 
             let cat = 'retail';
             let stars = 2;
             let base = 95000;
             let typeLabel = 'Commerce';
 
-            if (tags.highway) {
-              cat = 'street';
-              stars = 3;
-              base = 340000;
-              typeLabel = 'Rue / Avenue';
-            } else if (tags.railway === 'station' || tags.tourism === 'museum' || tags.tourism === 'monument' || tags.tourism === 'attraction' || tags.leisure === 'park' || tags.leisure === 'stadium') {
+            if (tags.railway || tags.tourism === 'museum' || tags.tourism === 'monument' || tags.tourism === 'attraction' || tags.leisure === 'park' || tags.leisure === 'stadium') {
               cat = 'landmark';
               stars = 4;
               base = 880000;
-              typeLabel = tags.railway ? 'Gare' : (tags.leisure ? 'Parc / Stade' : 'Monument');
+              typeLabel = tags.railway ? 'Gare / Station' : (tags.leisure ? 'Parc / Complexe' : 'Monument');
             } else if (tags.tourism === 'hotel') {
               cat = 'retail';
               stars = 4;
@@ -1356,9 +1372,12 @@
             } else if (tags.shop === 'bakery') {
               typeLabel = 'Boulangerie';
               base = 85000;
-            } else if (tags.amenity === 'restaurant' || tags.amenity === 'cafe' || tags.amenity === 'bar') {
+            } else if (tags.amenity === 'restaurant' || tags.amenity === 'cafe' || tags.amenity === 'bar' || tags.amenity === 'fast_food') {
               typeLabel = tags.amenity === 'cafe' ? 'Café' : (tags.amenity === 'bar' ? 'Bar' : 'Restaurant');
               base = 115000;
+            } else if (tags.shop) {
+              typeLabel = `Boutique (${tags.shop.replace(/_/g, ' ')})`;
+              base = 105000;
             }
 
             const streetAddr = [tags['addr:housenumber'], tags['addr:street']].filter(Boolean).join(' ');
