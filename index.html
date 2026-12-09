@@ -1137,7 +1137,7 @@
       }
 
       getLocalClusterAssets(centerLat, centerLon) {
-        const cacheKey = `${centerLat.toFixed(4)}_${centerLon.toFixed(4)}`;
+        const cacheKey = `${centerLat.toFixed(3)}_${centerLon.toFixed(3)}`;
         const realList = this.realOsmCache.get(cacheKey);
         if (!realList && this.realOsmFetchingKey !== cacheKey) {
           this.fetchRealNearbyOSM(centerLat, centerLon, cacheKey);
@@ -1171,32 +1171,37 @@
         const nearest = this.findNearestHub(centerLat, centerLon);
         const cosLat = Math.max(0.25, Math.cos(centerLat * Math.PI / 180));
         const streetPool = nearest.distKm < 25 && Array.isArray(nearest.hub.streets) ? nearest.hub.streets : STREET_NAMES;
-        for (let i = 0; i < 16; i++) {
-          const seed = hash32(Math.round((centerLat + 90) * 1000) * 9973 + Math.round((centerLon + 180) * 1000) + i * 79);
+        const gridLat = Math.round((centerLat + 90) * 500);
+        const gridLon = Math.round((centerLon + 180) * 500);
+
+        for (let i = 0; i < 28; i++) {
+          const seed = hash32(gridLat * 9973 + gridLon * 313 + i * 79);
           const baseSlot = CURATED_WORLD_ASSETS.length + (seed % (LOCAL_TOTAL - CURATED_WORLD_ASSETS.length));
           const alignedOffset = (i % 3 === 0) ? (3 - (baseSlot % 3)) % 3 : 0;
-          const id = LOCAL_START_ID + baseSlot + alignedOffset;
-          if (seen.has(id) || this.realOsmById.has(id)) continue;
+          const id = LOCAL_START_ID + ((baseSlot + alignedOffset) % LOCAL_TOTAL);
+          if (seen.has(id)) continue;
 
-          const radiusKm = 0.08 + ((seed % 850) / 1000) * 0.85;
-          const ang = ((seed >>> 10) % 3600) * (Math.PI / 1800);
-          const lat = centerLat + (Math.sin(ang) * radiusKm) / 111.32;
-          const lon = centerLon + (Math.cos(ang) * radiusKm) / (111.32 * cosLat);
-          const rt = RETAIL_TYPES[seed % RETAIL_TYPES.length];
-          const st = streetPool[(seed >>> 4) % streetPool.length];
-          const isStreetItem = (i % 4 === 1);
+          if (!this.realOsmById.has(id)) {
+            const radiusKm = 0.06 + ((seed % 900) / 1000) * 0.88;
+            const ang = ((seed >>> 10) % 3600) * (Math.PI / 1800);
+            const lat = centerLat + (Math.sin(ang) * radiusKm) / 111.32;
+            const lon = centerLon + (Math.cos(ang) * radiusKm) / (111.32 * cosLat);
+            const rt = RETAIL_TYPES[seed % RETAIL_TYPES.length];
+            const st = streetPool[(seed >>> 4) % streetPool.length];
+            const isStreetItem = (i % 4 === 1);
 
-          const item = {
-            id,
-            name: isStreetItem ? st : `${rt.prefix} — ${st}`,
-            category: isStreetItem ? 'street' : rt.cat,
-            stars: isStreetItem ? 3 : rt.stars,
-            baseValue: isStreetItem ? 210000 : rt.base,
-            lat,
-            lon,
-            subtitle: `${nearest.distKm < 45 ? nearest.hub.name : 'Zone Locale'} • GPS`
-          };
-          this.realOsmById.set(id, item);
+            this.realOsmById.set(id, {
+              id,
+              name: isStreetItem ? st : `${rt.prefix} — ${st}`,
+              category: isStreetItem ? 'street' : rt.cat,
+              stars: isStreetItem ? 3 : rt.stars,
+              baseValue: isStreetItem ? 210000 : rt.base,
+              lat,
+              lon,
+              subtitle: `${nearest.distKm < 45 ? nearest.hub.name : 'Zone Locale'} • GPS`
+            });
+          }
+
           const a = this.getAsset(id);
           a.distKm = haversineKm(this.state.gpsLat, this.state.gpsLon, a.lat, a.lon);
           if (a.distKm <= GPS_RADIUS_KM) {
@@ -1223,60 +1228,74 @@
 
       async fetchRealNearbyOSM(lat, lon, cacheKey) {
         this.realOsmFetchingKey = cacheKey;
-        const delta = 0.0085;
-        const viewbox = `${lon - delta},${lat + delta},${lon + delta},${lat - delta}`;
-        const queries = [
-          { q: 'boulangerie', cat: 'retail', stars: 2, base: 75000 },
-          { q: 'pharmacie', cat: 'retail', stars: 3, base: 145000 },
-          { q: 'supermarche', cat: 'retail', stars: 3, base: 240000 },
-          { q: 'restaurant', cat: 'retail', stars: 3, base: 115000 },
-          { q: 'gare', cat: 'landmark', stars: 4, base: 780000 },
-          { q: 'parc', cat: 'landmark', stars: 4, base: 920000 }
-        ];
+        const overpassQuery = `[out:json][timeout:10];(node(around:950,${lat},${lon})["name"]["shop"];node(around:950,${lat},${lon})["name"]["amenity"~"cafe|restaurant|bakery|pharmacy|bank|cinema|theatre|hospital|school|university|fuel"];node(around:950,${lat},${lon})["name"]["railway"~"station|halt|tram_stop"];way(around:950,${lat},${lon})["name"]["leisure"~"park|stadium|garden"];way(around:950,${lat},${lon})["name"]["highway"~"primary|secondary|tertiary|residential|pedestrian"];);out center 45;`;
 
         try {
+          const res = await fetch('https://overpass-api.de/api/interpreter', {
+            method: 'POST',
+            body: `data=${encodeURIComponent(overpassQuery)}`
+          });
+          if (!res.ok) return;
+          const data = await res.json();
+          const elements = Array.isArray(data.elements) ? data.elements : [];
           const parsed = [];
-          for (const c of queries) {
-            const url = `https://nominatim.openstreetmap.org/search?format=json&limit=6&bounded=1&viewbox=${encodeURIComponent(viewbox)}&q=${encodeURIComponent(c.q)}`;
-            try {
-              const res = await fetch(url, { headers: { 'Accept-Language': 'fr' } });
-              if (!res.ok) continue;
-              const rows = await res.json();
-              if (!Array.isArray(rows)) continue;
-              for (const r of rows) {
-                const eLat = parseFloat(r.lat);
-                const eLon = parseFloat(r.lon);
-                if (!Number.isFinite(eLat) || !Number.isFinite(eLon)) continue;
-                const distKm = haversineKm(lat, lon, eLat, eLon);
-                if (distKm > GPS_RADIUS_KM) continue;
-                const parts = String(r.display_name || '').split(',').map((s) => s.trim());
-                const shortName = parts[0] || c.q;
-                const normName = shortName.toLowerCase();
-                if (parsed.some((ex) => ex.name.toLowerCase() === normName || haversineKm(ex.lat, ex.lon, eLat, eLon) < 0.045)) continue;
-                const baseSlot = hash32(Math.round((eLat + 90) * 1e5) ^ Math.round((eLon + 180) * 1e5)) % LOCAL_TOTAL;
-                const alignedOffset = (parsed.length % 3 === 0) ? (3 - (baseSlot % 3)) % 3 : 0;
-                const stableId = LOCAL_START_ID + ((baseSlot + alignedOffset) % LOCAL_TOTAL);
-                const item = {
-                  id: stableId,
-                  name: shortName,
-                  category: c.cat,
-                  stars: c.stars,
-                  baseValue: c.base,
-                  lat: eLat,
-                  lon: eLon,
-                  distKm,
-                  subtitle: `${parts.slice(1, 2).join(', ') || CATEGORY_META[c.cat].label} • GPS réel`
-                };
-                parsed.push(item);
-                this.realOsmById.set(stableId, item);
-              }
-            } catch (err) {}
+
+          for (const el of elements) {
+            const tags = el.tags || {};
+            const shortName = (tags.name || '').trim();
+            if (!shortName) continue;
+            const eLat = typeof el.lat === 'number' ? el.lat : el.center?.lat;
+            const eLon = typeof el.lon === 'number' ? el.lon : el.center?.lon;
+            if (!Number.isFinite(eLat) || !Number.isFinite(eLon)) continue;
+
+            const distKm = haversineKm(lat, lon, eLat, eLon);
+            if (distKm > GPS_RADIUS_KM) continue;
+
+            const normName = shortName.toLowerCase();
+            if (parsed.some((ex) => ex.name.toLowerCase() === normName)) continue;
+
+            let cat = 'retail';
+            let stars = 3;
+            let base = 135000;
+            if (tags.railway || tags.leisure) {
+              cat = 'landmark';
+              stars = 4;
+              base = 760000;
+            } else if (tags.highway) {
+              cat = 'street';
+              stars = 3;
+              base = 220000;
+            } else if (tags.shop === 'supermarket') {
+              cat = 'retail';
+              stars = 3;
+              base = 260000;
+            }
+
+            const baseSlot = hash32(Math.round((eLat + 90) * 1e5) ^ Math.round((eLon + 180) * 1e5)) % LOCAL_TOTAL;
+            const alignedOffset = (parsed.length % 3 === 0) ? (3 - (baseSlot % 3)) % 3 : 0;
+            const stableId = LOCAL_START_ID + ((baseSlot + alignedOffset) % LOCAL_TOTAL);
+
+            const item = {
+              id: stableId,
+              name: shortName,
+              category: cat,
+              stars,
+              baseValue: base,
+              lat: eLat,
+              lon: eLon,
+              distKm,
+              subtitle: `${CATEGORY_META[cat].label} réel • OpenStreetMap`
+            };
+            parsed.push(item);
+            this.realOsmById.set(stableId, item);
           }
+
           parsed.sort((a, b) => a.distKm - b.distKm);
           if (parsed.length > 0) {
             this.realOsmCache.set(cacheKey, parsed);
             this.renderAssetList();
           }
+        } catch (err) {
         } finally {
           if (this.realOsmFetchingKey === cacheKey) this.realOsmFetchingKey = null;
         }
