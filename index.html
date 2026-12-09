@@ -91,6 +91,12 @@
           <div id="hudCoins" class="text-xs sm:text-sm font-black text-amber-300 tabular-nums">220</div>
         </div>
       </div>
+
+      <button id="installAppBtn" onclick="game.promptInstallApp()"
+        class="px-2.5 sm:px-3 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-slate-950 font-black text-xs shadow-lg cursor-pointer flex items-center gap-1.5 shrink-0"
+        title="Installer l'application sur cet appareil">
+        <span>📲</span><span class="hidden sm:inline">Installer</span>
+      </button>
     </div>
 
     <div class="hidden xl:flex items-center gap-3">
@@ -99,11 +105,6 @@
         <div id="hudEmpireValue" class="text-sm font-black text-white tabular-nums">120 000 €</div>
         <div id="hudNetPerHour" class="text-[11px] font-bold text-emerald-400 tabular-nums">+0 € / h</div>
       </div>
-      <button id="installAppBtn" onclick="game.promptInstallApp()"
-        class="px-3 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-slate-950 font-black text-xs shadow-lg cursor-pointer flex items-center gap-1.5"
-        title="Installer l'application sur cet appareil">
-        <span>📲</span><span>Installer</span>
-      </button>
       <button id="muteBtn" onclick="sound.toggleMute()" class="w-9 h-9 rounded-xl glass-card flex items-center justify-center text-sm hover:border-amber-400/50 cursor-pointer" title="Activer/Couper le son">🔊</button>
     </div>
   </header>
