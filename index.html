@@ -2,7 +2,14 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#050811" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Landlord Tycoon" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link id="pwaManifestLink" rel="manifest" />
+  <link id="appleTouchIconLink" rel="apple-touch-icon" />
   <title>LANDLORD TYCOON — Édition Mondiale 50M Actifs</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -92,6 +99,11 @@
         <div id="hudEmpireValue" class="text-sm font-black text-white tabular-nums">120 000 €</div>
         <div id="hudNetPerHour" class="text-[11px] font-bold text-emerald-400 tabular-nums">+0 € / h</div>
       </div>
+      <button id="installAppBtn" onclick="game.promptInstallApp()"
+        class="px-3 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-slate-950 font-black text-xs shadow-lg cursor-pointer flex items-center gap-1.5"
+        title="Installer l'application sur cet appareil">
+        <span>📲</span><span>Installer</span>
+      </button>
       <button id="muteBtn" onclick="sound.toggleMute()" class="w-9 h-9 rounded-xl glass-card flex items-center justify-center text-sm hover:border-amber-400/50 cursor-pointer" title="Activer/Couper le son">🔊</button>
     </div>
   </header>
@@ -135,6 +147,21 @@
             class="px-3 py-1.5 rounded-xl glass-card hover:border-amber-400/50 text-amber-300 font-extrabold text-xs shadow-lg cursor-pointer">
             🛰️ Vue Satellite
           </button>
+          <div class="relative w-64 sm:w-80">
+            <div class="flex items-center glass-card border-white/15 rounded-xl px-3 py-1.5 shadow-lg focus-within:border-amber-400">
+              <span class="text-xs mr-2">📍</span>
+              <input id="mapSearchInput" type="text" autocomplete="off"
+                oninput="game.onPlaceAutocompleteInput(this.value, 'map')"
+                onfocus="game.onPlaceAutocompleteInput(this.value, 'map')"
+                placeholder="Rechercher une adresse (ex: 12 Rue Dailly, Saint-Cloud)..."
+                class="w-full bg-transparent text-xs text-white placeholder-slate-400 focus:outline-none" />
+              <button id="mapSearchClearBtn" onclick="game.clearPlaceAutocomplete('map')"
+                class="hidden text-slate-400 hover:text-white text-xs ml-1 cursor-pointer">✕</button>
+            </div>
+            <div id="mapAutocompleteList"
+              class="hidden absolute left-0 right-0 mt-1.5 rounded-2xl bg-slate-950/95 border border-white/15 shadow-2xl overflow-hidden z-30 max-h-72 overflow-y-auto backdrop-blur-xl">
+            </div>
+          </div>
         </div>
 
         <div class="absolute bottom-3 left-3 flex flex-col gap-1.5 z-10">
@@ -219,8 +246,16 @@
         <div class="glass-card rounded-2xl p-5 space-y-3">
           <h3 class="text-sm sm:text-base font-black text-white">🧭 Envoyer le Majordome à une adresse précise</h3>
           <form onsubmit="event.preventDefault(); game.dispatchButlerFromInput();" class="flex flex-col sm:flex-row gap-2">
-            <input id="butlerAddressInput" type="text" placeholder="Ex: 5th Avenue New York, Shibuya Tokyo, Saint-Cloud..."
-              class="flex-1 bg-slate-950 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+            <div class="relative flex-1">
+              <input id="butlerAddressInput" type="text" autocomplete="off"
+                oninput="game.onPlaceAutocompleteInput(this.value, 'butler')"
+                onfocus="game.onPlaceAutocompleteInput(this.value, 'butler')"
+                placeholder="Ex: 24 Rue de Rivoli Paris, 5th Avenue New York..."
+                class="w-full bg-slate-950 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+              <div id="butlerAutocompleteList"
+                class="hidden absolute left-0 right-0 mt-1.5 rounded-2xl bg-slate-950/95 border border-white/15 shadow-2xl overflow-hidden z-30 max-h-64 overflow-y-auto backdrop-blur-xl">
+              </div>
+            </div>
             <button type="submit" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs cursor-pointer shrink-0">
               🎩 Envoyer le Majordome
             </button>
@@ -654,111 +689,104 @@
         this.realOsmCache = new Map();
         this.realOsmById = new Map();
         this.realOsmFetchingKey = null;
+        this._autocompleteTimer = null;
+        this._autocompleteCache = new Map();
+        this._lastSuggestions = { map: [], butler: [] };
         this._tickInterval = null;
+        this._deferredInstallPrompt = null;
         this.state = this.loadState();
       }
 
-      latLonToWorldPx(lat, lon, zoom) {
-        const clampedLat = Math.max(-85.05112878, Math.min(85.05112878, lat));
-        const sinLat = Math.sin(clampedLat * Math.PI / 180);
-        const scale = 256 * Math.pow(2, zoom);
-        const x = ((lon + 180) / 360) * scale;
-        const y = (0.5 - Math.log((1 + sinLat) / (1 - sinLat)) / (4 * Math.PI)) * scale;
-        return { x, y };
-      }
+      setupPWAInstallAndPersistence() {
+        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FBBF24"/><stop offset="100%" stop-color="#B45309"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="#050811"/><rect x="24" y="24" width="464" height="464" rx="92" fill="none" stroke="url(#g)" stroke-width="18"/><text x="256" y="320" font-size="230" text-anchor="middle" fill="#FBBF24" font-family="serif">♛</text></svg>`;
+        const iconUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(iconSvg)}`;
+        const appleIcon = document.getElementById('appleTouchIconLink');
+        if (appleIcon) appleIcon.href = iconUrl;
 
-      worldPxToLatLon(wx, wy, zoom) {
-        const scale = 256 * Math.pow(2, zoom);
-        const lon = (wx / scale) * 360 - 180;
-        const n = Math.PI - (2 * Math.PI * wy) / scale;
-        const lat = (180 / Math.PI) * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
-        return {
-          lat: Math.max(-85, Math.min(85, lat)),
-          lon: Math.max(-180, Math.min(180, lon))
+        const manifest = {
+          name: 'Landlord Tycoon — Édition Mondiale',
+          short_name: 'Landlord Tycoon',
+          description: 'Conquérez 50 millions d’actifs immobiliers réels partout dans le monde.',
+          start_url: window.location.href.split('#')[0],
+          scope: './',
+          display: 'standalone',
+          orientation: 'any',
+          background_color: '#050811',
+          theme_color: '#050811',
+          icons: [
+            { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+            { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+          ]
         };
-      }
+        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const manifestLink = document.getElementById('pwaManifestLink');
+        if (manifestLink) manifestLink.href = URL.createObjectURL(manifestBlob);
 
-      getMapTile(z, x, y) {
-        const maxTile = Math.pow(2, z);
-        if (y < 0 || y >= maxTile) return null;
-        const wrapX = ((x % maxTile) + maxTile) % maxTile;
-        const key = `${this.mapTileStyle}_${z}_${wrapX}_${y}`;
-        if (this.tileCache.has(key)) return this.tileCache.get(key);
-
-        const img = new Image();
-        img.crossOrigin = 'anonymous';
-        const sub = ['a', 'b', 'c'][(wrapX + y) % 3];
-        img.src = this.mapTileStyle === 'satellite'
-          ? `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${wrapX}`
-          : `https://${sub}.tile.openstreetmap.org/${z}/${wrapX}/${y}.png`;
-        const entry = { img, loaded: false, error: false };
-        img.onload = () => { entry.loaded = true; };
-        img.onerror = () => { entry.error = true; };
-        this.tileCache.set(key, entry);
-        return entry;
-      }
-
-      toggleMapTileStyle() {
-        this.mapTileStyle = this.mapTileStyle === 'dark' ? 'satellite' : 'dark';
-        const btn = document.getElementById('mapStyleToggleBtn');
-        if (btn) {
-          btn.textContent = this.mapTileStyle === 'satellite' ? '🗺️ Carte Sombre' : '🛰️ Vue Satellite';
+        if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+          const swCode = `
+            const CACHE_NAME = 'landlord-tycoon-v1';
+            self.addEventListener('install', (e) => self.skipWaiting());
+            self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+            self.addEventListener('fetch', (e) => {
+              if (e.request.method !== 'GET') return;
+              e.respondWith(
+                fetch(e.request).then((res) => {
+                  const copy = res.clone();
+                  caches.open(CACHE_NAME).then((c) => c.put(e.request, copy)).catch(() => {});
+                  return res;
+                }).catch(() => caches.match(e.request))
+              );
+            });
+          `;
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
         }
-        this.showToast(
-          this.mapTileStyle === 'satellite' ? '🛰️ Vue Satellite activée' : '🗺️ Vue Carte Sombre activée',
-          'info'
-        );
+
+        if (navigator.storage && navigator.storage.persist) {
+          navigator.storage.persist().catch(() => {});
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          this._deferredInstallPrompt = e;
+          const btn = document.getElementById('installAppBtn');
+          if (btn) btn.classList.remove('hidden');
+        });
+
+        window.addEventListener('appinstalled', () => {
+          this._deferredInstallPrompt = null;
+          this.saveState();
+          this.showToast('📲 Application installée ! Votre progression est sauvegardée.', 'success');
+        });
+
+        const flushSave = () => this.saveState();
+        window.addEventListener('pagehide', flushSave);
+        window.addEventListener('beforeunload', flushSave);
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'hidden') flushSave();
+        });
       }
 
-      createDefaultState() {
-        return {
-          cash: 120000,
-          coins: 220,
-          xp: 180,
-          level: 1,
-          pendingRent: 1850,
-          gpsLat: 48.8436,
-          gpsLon: 2.2145,
-          gpsCity: 'Saint-Cloud',
-          gpsFlag: '🇫🇷',
-          butler: {
-            dateKey: new Date().toISOString().slice(0, 10),
-            usedToday: 0,
-            maxPerDay: 4,
-            activeMission: null
-          },
-          holdings: {},
-          aiOverrides: {},
-          activeAuctions: {},
-          incomingOffers: [],
-          cartelMembers: [],
-          ipo: { listed: false, publicShares: 0, totalRaised: 0, valuation: 0 },
-          flashDrop: null,
-          skills: { landlord: 1, innovator: 0, lawyer: 0, tycoon: 0, explorer: 1 },
-          lastTick: Date.now()
-        };
-      }
-
-      loadState() {
-        const def = this.createDefaultState();
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return def;
-          const parsed = JSON.parse(raw);
-          return {
-            ...def,
-            ...parsed,
-            butler: { ...def.butler, ...(parsed.butler || {}) },
-            holdings: parsed.holdings || {},
-            aiOverrides: parsed.aiOverrides || {},
-            activeAuctions: parsed.activeAuctions || {},
-            incomingOffers: Array.isArray(parsed.incomingOffers) ? parsed.incomingOffers : [],
-            cartelMembers: Array.isArray(parsed.cartelMembers) ? parsed.cartelMembers : [],
-            ipo: { ...def.ipo, ...(parsed.ipo || {}) },
-            skills: { ...def.skills, ...(parsed.skills || {}) }
-          };
-        } catch (e) {
-          return def;
+      async promptInstallApp() {
+        this.saveState();
+        if (this._deferredInstallPrompt) {
+          this._deferredInstallPrompt.prompt();
+          const choice = await this._deferredInstallPrompt.userChoice;
+          if (choice && choice.outcome === 'accepted') {
+            this._deferredInstallPrompt = null;
+          }
+          return;
+        }
+        const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        if (isStandalone) {
+          this.showToast('✅ L’application est déjà installée et votre progression est synchronisée.', 'success');
+          return;
+        }
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+        if (isIOS) {
+          this.showToast('📲 Sur iPhone/iPad : appuyez sur Partager (⬆️) puis « Sur l’écran d’accueil ».', 'info');
+        } else {
+          this.showToast('📲 Ouvrez le menu de votre navigateur (⋮) puis cliquez sur « Installer l’application ».', 'info');
         }
       }
 
@@ -826,6 +854,155 @@
         this.showToast(`🎩 Majordome envoyé à ${label} (${b.usedToday}/${b.maxPerDay} aujourd'hui)`, 'success');
       }
 
+      onPlaceAutocompleteInput(rawQuery, target = 'map') {
+        const q = (rawQuery || '').trim();
+        const clearBtn = document.getElementById('mapSearchClearBtn');
+        if (target === 'map' && clearBtn) clearBtn.classList.toggle('hidden', q.length === 0);
+
+        const listEl = document.getElementById(target === 'butler' ? 'butlerAutocompleteList' : 'mapAutocompleteList');
+        if (!listEl) return;
+
+        if (q.length < 2) {
+          listEl.classList.add('hidden');
+          listEl.innerHTML = '';
+          return;
+        }
+
+        const cached = this._autocompleteCache.get(q.toLowerCase());
+        if (cached) {
+          this.renderAutocompleteDropdown(target, cached, false);
+          return;
+        }
+
+        this.renderAutocompleteDropdown(target, [], true);
+
+        clearTimeout(this._autocompleteTimer);
+        this._autocompleteTimer = setTimeout(async () => {
+          const addresses = await this.fetchGoogleMapsLikeSuggestions(q);
+          this.renderAutocompleteDropdown(target, addresses.slice(0, 7), false);
+        }, 200);
+      }
+
+      async fetchGoogleMapsLikeSuggestions(q) {
+        const key = q.toLowerCase();
+        if (this._autocompleteCache.has(key)) return this._autocompleteCache.get(key);
+        try {
+          const bias = `&lat=${this.cam.lat.toFixed(4)}&lon=${this.cam.lon.toFixed(4)}`;
+          const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=8&lang=fr${bias}`;
+          const res = await fetch(url);
+          if (!res.ok) return [];
+          const data = await res.json();
+          const features = Array.isArray(data?.features) ? data.features : [];
+          const seen = new Set();
+          const results = [];
+
+          for (const f of features) {
+            const p = f.properties || {};
+            const [lon, lat] = f.geometry?.coordinates || [0, 0];
+            const streetLine = [p.housenumber, p.street].filter(Boolean).join(' ');
+            const cityLine = [p.postcode, p.city || p.town || p.village || p.municipality].filter(Boolean).join(' ');
+            const title = streetLine || p.name || cityLine || p.country || q;
+            const subtitleParts = [
+              streetLine && p.name && p.name !== streetLine ? p.name : '',
+              cityLine && cityLine !== title ? cityLine : '',
+              p.state && p.state !== cityLine ? p.state : '',
+              p.country && p.country !== title ? p.country : ''
+            ].filter(Boolean);
+            const subtitle = subtitleParts.join(', ') || 'Adresse';
+
+            const dedupKey = `${title.toLowerCase()}|${subtitle.toLowerCase()}`;
+            if (seen.has(dedupKey)) continue;
+            seen.add(dedupKey);
+
+            let icon = '📍';
+            let zoom = 17;
+            if (p.osm_value === 'country' || (!p.city && !p.street && p.country === title)) { icon = '🌍'; zoom = 5.5; }
+            else if (p.osm_key === 'place' && !streetLine) { icon = '🏘️'; zoom = 14.5; }
+            else if (streetLine || p.osm_key === 'highway') { icon = '🛣️'; zoom = 17.5; }
+
+            results.push({
+              icon,
+              title,
+              subtitle,
+              fullAddress: streetLine ? `${streetLine}, ${cityLine || p.country || ''}`.replace(/,\s*$/, '') : title,
+              lat,
+              lon,
+              zoom
+            });
+          }
+
+          this._autocompleteCache.set(key, results);
+          return results;
+        } catch (e) {
+          return [];
+        }
+      }
+
+      renderAutocompleteDropdown(target, items, loadingMore) {
+        this._lastSuggestions[target] = items;
+        const listEl = document.getElementById(target === 'butler' ? 'butlerAutocompleteList' : 'mapAutocompleteList');
+        if (!listEl) return;
+
+        if (items.length === 0 && !loadingMore) {
+          listEl.innerHTML = '<div class="px-3.5 py-2.5 text-xs text-slate-400">Aucune adresse trouvée</div>';
+          listEl.classList.remove('hidden');
+          return;
+        }
+
+        const rows = items.map((item, idx) => {
+          const distKm = haversineKm(this.state.gpsLat, this.state.gpsLon, item.lat, item.lon);
+          const distStr = distKm < 1 ? `${Math.round(distKm * 1000)} m` : `${distKm < 10 ? distKm.toFixed(1) : Math.round(distKm)} km`;
+          return `
+            <div onclick="game.selectAutocompleteSuggestion('${target}', ${idx})"
+              class="px-3.5 py-2.5 hover:bg-white/10 border-b border-white/5 last:border-b-0 cursor-pointer flex items-center justify-between gap-2.5 transition">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-7 h-7 rounded-lg bg-white/5 flex items-center justify-center text-sm shrink-0">${item.icon}</span>
+                <div class="min-w-0">
+                  <div class="text-xs font-black text-white truncate">${item.title}</div>
+                  <div class="text-[11px] text-slate-400 truncate">${item.subtitle}</div>
+                </div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-[10px] font-bold text-slate-400 tabular-nums">${distStr}</div>
+                <span class="text-[10px] font-black text-amber-300">${target === 'butler' ? '🎩 Envoyer' : 'Aller →'}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        listEl.innerHTML = rows + (loadingMore ? '<div class="px-3.5 py-2 text-[11px] text-slate-400">Recherche d\'adresses...</div>' : '');
+        listEl.classList.remove('hidden');
+      }
+
+      selectAutocompleteSuggestion(target, idx) {
+        const item = (this._lastSuggestions[target] || [])[idx];
+        if (!item) return;
+        const label = item.fullAddress || item.title;
+        this.clearPlaceAutocomplete(target, label);
+
+        if (target === 'butler') {
+          this.dispatchButler(label, item.lat, item.lon);
+          return;
+        }
+
+        this.cam.lat = item.lat;
+        this.cam.lon = item.lon;
+        this.cam.zoom = item.zoom || 17;
+
+        const b = this.getButlerStatus();
+        const rem = Math.max(0, b.maxPerDay - b.usedToday);
+        this.showToast(`📍 ${label} — Envoyez votre Majordome (${rem}/${b.maxPerDay}) pour acheter autour de cette adresse`, 'info');
+      }
+
+      clearPlaceAutocomplete(target = 'map', newValue = '') {
+        const input = document.getElementById(target === 'butler' ? 'butlerAddressInput' : 'mapSearchInput');
+        const listEl = document.getElementById(target === 'butler' ? 'butlerAutocompleteList' : 'mapAutocompleteList');
+        const clearBtn = document.getElementById('mapSearchClearBtn');
+        if (input) input.value = newValue;
+        if (listEl) listEl.classList.add('hidden');
+        if (target === 'map' && clearBtn) clearBtn.classList.toggle('hidden', !newValue);
+      }
+
       async dispatchButlerFromInput() {
         const input = document.getElementById('butlerAddressInput');
         const q = (input?.value || '').trim();
@@ -835,20 +1012,12 @@
           this.showToast('🎩 Limite atteinte : 4 expéditions de Majordome par jour maximum.', 'warn');
           return;
         }
-        try {
-          const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`;
-          const res = await fetch(url);
-          const data = await res.json();
-          if (Array.isArray(data) && data.length > 0) {
-            const lat = parseFloat(data[0].lat);
-            const lon = parseFloat(data[0].lon);
-            const shortName = String(data[0].display_name || q).split(',')[0].trim();
-            this.dispatchButler(shortName, lat, lon);
-          } else {
-            this.showToast('Destination introuvable pour le Majordome.', 'warn');
-          }
-        } catch (e) {
-          this.showToast('Service de recherche indisponible.', 'warn');
+        const suggestions = await this.fetchGoogleMapsLikeSuggestions(q);
+        if (suggestions.length > 0) {
+          this.clearPlaceAutocomplete('butler', suggestions[0].title);
+          this.dispatchButler(suggestions[0].title, suggestions[0].lat, suggestions[0].lon);
+        } else {
+          this.showToast('Destination introuvable pour le Majordome.', 'warn');
         }
       }
 
@@ -1129,6 +1298,22 @@
       init() {
         this.canvas = document.getElementById('cityCanvas');
         this.ctx = this.canvas ? this.canvas.getContext('2d') : null;
+        this.setupPWAInstallAndPersistence();
+
+        // Calcul des loyers accumulés pendant l'absence hors-ligne
+        const now = Date.now();
+        if (this.state.lastTick && now > this.state.lastTick + 5000) {
+          const elapsedHours = Math.min(24, (now - this.state.lastTick) / 3600000);
+          const fin = this.getHourlyFinancials();
+          const offlineEarned = Math.round(Math.max(0, fin.netHour) * elapsedHours);
+          if (offlineEarned > 0) {
+            this.state.pendingRent += offlineEarned;
+            setTimeout(() => {
+              this.showToast(`💤 Loyers générés pendant votre absence : +${fmtMoney(offlineEarned)} !`, 'success');
+            }, 600);
+          }
+        }
+
         this.bindCanvasEvents();
         this.refreshAuctionRoomShowcase(true);
         if (!this.state.incomingOffers || this.state.incomingOffers.length === 0) {
@@ -1140,6 +1325,7 @@
         this.updateHUD();
         this.renderAssetList();
         this.detectRealGPS(true);
+        this.saveState();
 
         if (this._tickInterval) clearInterval(this._tickInterval);
         this._tickInterval = setInterval(() => this.gameSecondTick(), 1000);
@@ -1149,6 +1335,110 @@
           requestAnimationFrame(loop);
         };
         requestAnimationFrame(loop);
+      }
+
+      createDefaultState() {
+        return {
+          cash: 120000,
+          coins: 220,
+          xp: 180,
+          level: 1,
+          pendingRent: 1850,
+          gpsLat: 48.8436,
+          gpsLon: 2.2145,
+          gpsCity: 'Saint-Cloud',
+          gpsFlag: '🇫🇷',
+          butler: {
+            dateKey: new Date().toISOString().slice(0, 10),
+            usedToday: 0,
+            maxPerDay: 4,
+            activeMission: null
+          },
+          holdings: {},
+          aiOverrides: {},
+          activeAuctions: {},
+          incomingOffers: [],
+          cartelMembers: [],
+          ipo: { listed: false, publicShares: 0, totalRaised: 0, valuation: 0 },
+          flashDrop: null,
+          skills: { landlord: 1, innovator: 0, lawyer: 0, tycoon: 0, explorer: 1 },
+          lastTick: Date.now()
+        };
+      }
+
+      loadState() {
+        const def = this.createDefaultState();
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return def;
+          const parsed = JSON.parse(raw);
+          return {
+            ...def,
+            ...parsed,
+            butler: { ...def.butler, ...(parsed.butler || {}) },
+            holdings: parsed.holdings || {},
+            aiOverrides: parsed.aiOverrides || {},
+            activeAuctions: parsed.activeAuctions || {},
+            incomingOffers: Array.isArray(parsed.incomingOffers) ? parsed.incomingOffers : [],
+            cartelMembers: Array.isArray(parsed.cartelMembers) ? parsed.cartelMembers : [],
+            ipo: { ...def.ipo, ...(parsed.ipo || {}) },
+            skills: { ...def.skills, ...(parsed.skills || {}) }
+          };
+        } catch (e) {
+          return def;
+        }
+      }
+
+      latLonToWorldPx(lat, lon, zoom) {
+        const clampedLat = Math.max(-85.05112878, Math.min(85.05112878, lat));
+        const sinLat = Math.sin(clampedLat * Math.PI / 180);
+        const scale = 256 * Math.pow(2, zoom);
+        const x = ((lon + 180) / 360) * scale;
+        const y = (0.5 - Math.log((1 + sinLat) / (1 - sinLat)) / (4 * Math.PI)) * scale;
+        return { x, y };
+      }
+
+      worldPxToLatLon(wx, wy, zoom) {
+        const scale = 256 * Math.pow(2, zoom);
+        const lon = (wx / scale) * 360 - 180;
+        const n = Math.PI - (2 * Math.PI * wy) / scale;
+        const lat = (180 / Math.PI) * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
+        return {
+          lat: Math.max(-85, Math.min(85, lat)),
+          lon: Math.max(-180, Math.min(180, lon))
+        };
+      }
+
+      getMapTile(z, x, y) {
+        const maxTile = Math.pow(2, z);
+        if (y < 0 || y >= maxTile) return null;
+        const wrapX = ((x % maxTile) + maxTile) % maxTile;
+        const key = `${this.mapTileStyle}_${z}_${wrapX}_${y}`;
+        if (this.tileCache.has(key)) return this.tileCache.get(key);
+
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        const sub = ['a', 'b', 'c'][(wrapX + y) % 3];
+        img.src = this.mapTileStyle === 'satellite'
+          ? `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${wrapX}`
+          : `https://${sub}.tile.openstreetmap.org/${z}/${wrapX}/${y}.png`;
+        const entry = { img, loaded: false, error: false };
+        img.onload = () => { entry.loaded = true; };
+        img.onerror = () => { entry.error = true; };
+        this.tileCache.set(key, entry);
+        return entry;
+      }
+
+      toggleMapTileStyle() {
+        this.mapTileStyle = this.mapTileStyle === 'dark' ? 'satellite' : 'dark';
+        const btn = document.getElementById('mapStyleToggleBtn');
+        if (btn) {
+          btn.textContent = this.mapTileStyle === 'satellite' ? '🗺️ Carte Sombre' : '🛰️ Vue Satellite';
+        }
+        this.showToast(
+          this.mapTileStyle === 'satellite' ? '🛰️ Vue Satellite activée' : '🗺️ Vue Carte Sombre activée',
+          'info'
+        );
       }
 
       bindCanvasEvents() {
@@ -1222,7 +1512,7 @@
 
       detectRealGPS(silent = false) {
         if (!navigator.geolocation) {
-          if (!silent) this.showToast('Géolocalisation non supportée par cet appareil.', 'warn');
+          if (!silent) this.showToast('Géolocalisation non supportée.', 'warn');
           return;
         }
         const applyPosition = (pos, forceCenter = false) => {
@@ -1231,10 +1521,8 @@
           this.hasLiveGpsFix = true;
           this.state.gpsLat = latitude;
           this.state.gpsLon = longitude;
-          const nearest = this.findNearestHub(latitude, longitude);
-          this.state.gpsCity = nearest.distKm < 45 ? nearest.hub.name : 'Position GPS';
-          const b = this.getButlerStatus();
-          if (!b.activeMission && (forceCenter || (!this.cam.dragging && movedMeters >= 8))) {
+          const radar = this.getActiveRadarCoords();
+          if (!radar.isButler && (forceCenter || (!this.cam.dragging && movedMeters >= 8))) {
             this.cam.lat = latitude;
             this.cam.lon = longitude;
             this.cam.zoom = Math.max(this.cam.zoom, 15.5);
@@ -1242,7 +1530,7 @@
           this.saveState();
           this.renderAssetList();
           if (forceCenter && !silent) {
-            this.showToast(`📡 Centré sur votre GPS réel (±${Math.round(accuracy)} m)`, 'success');
+            this.showToast(`📡 Centré sur votre GPS (±${Math.round(accuracy)} m)`, 'success');
           }
         };
 
@@ -1261,7 +1549,7 @@
               (pos) => applyPosition(pos, !silent),
               () => {
                 if (!silent && !this.hasLiveGpsFix) {
-                  this.showToast('Autorisez le GPS dans votre navigateur ou utilisez le Majordome (4/jour).', 'warn');
+                  this.showToast('GPS indisponible : utilisez l’onglet 🎩 Majordome pour explorer une adresse.', 'warn');
                 }
               },
               { enableHighAccuracy: false, maximumAge: 30000, timeout: 8000 }
@@ -1360,10 +1648,10 @@
 
         ctx.beginPath();
         ctx.arc(gpsX, gpsY, radiusPx, 0, Math.PI * 2);
-        ctx.fillStyle = radar.isButler ? 'rgba(251, 191, 36, 0.08)' : 'rgba(16, 185, 129, 0.08)';
+        ctx.fillStyle = radar.isButler ? 'rgba(251, 191, 36, 0.09)' : 'rgba(16, 185, 129, 0.08)';
         ctx.fill();
         ctx.lineWidth = 2;
-        ctx.strokeStyle = radar.isButler ? 'rgba(251, 191, 36, 0.8)' : 'rgba(16, 185, 129, 0.75)';
+        ctx.strokeStyle = radar.isButler ? 'rgba(251, 191, 36, 0.85)' : 'rgba(16, 185, 129, 0.75)';
         ctx.stroke();
 
         this.screenPins = [];
@@ -1387,12 +1675,12 @@
         const pulse = 8 + Math.sin(this.animTime * 4) * 3;
         ctx.beginPath();
         ctx.arc(gpsX, gpsY, pulse, 0, Math.PI * 2);
-        ctx.fillStyle = radar.isButler ? 'rgba(251, 191, 36, 0.28)' : 'rgba(52, 211, 153, 0.28)';
+        ctx.fillStyle = radar.isButler ? 'rgba(251, 191, 36, 0.30)' : 'rgba(52, 211, 153, 0.28)';
         ctx.fill();
 
         ctx.beginPath();
         ctx.arc(gpsX, gpsY, 5.5, 0, Math.PI * 2);
-        ctx.fillStyle = radar.isButler ? '#F59E0B' : '#10B981';
+        ctx.fillStyle = radar.isButler ? '#FBBF24' : '#10B981';
         ctx.fill();
         ctx.lineWidth = 2;
         ctx.strokeStyle = '#FFFFFF';
@@ -1418,6 +1706,63 @@
         if (tab === 'diplomacy') this.renderDiplomacyView();
         if (tab === 'rivals') this.renderRivalsView();
         if (tab === 'skills') this.renderSkillsView();
+      }
+
+      renderButlerView() {
+        const card = document.getElementById('butlerDashboardCard');
+        const presetsGrid = document.getElementById('butlerPresetsGrid');
+        const b = this.getButlerStatus();
+        const rem = Math.max(0, b.maxPerDay - b.usedToday);
+
+        if (card) {
+          const missionRemSec = b.activeMission ? Math.max(0, Math.ceil((b.activeMission.expiresAt - Date.now()) / 1000)) : 0;
+          card.innerHTML = `
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-md text-xs font-black bg-amber-400 text-slate-950">🎩 MAJORDOME PERSONNEL</span>
+                  <span class="text-xs font-extrabold ${rem > 0 ? 'text-emerald-400' : 'text-rose-400'} tabular-nums">${rem} / ${b.maxPerDay} expéditions restantes aujourd'hui</span>
+                </div>
+                <h2 class="text-base sm:text-lg font-black text-white mt-1.5">Expéditions Immobilières à Distance</h2>
+                <p class="text-xs text-slate-400 mt-0.5">
+                  Votre Majordome peut se rendre à n'importe quelle adresse dans le monde (<strong>4 fois par jour maximum</strong>) pour vous permettre d'acheter des biens sur place pendant 30 minutes.
+                </p>
+              </div>
+              ${b.activeMission ? `
+                <div class="glass-card border-amber-400/50 rounded-2xl p-3 text-right shrink-0 space-y-1">
+                  <div class="text-[11px] font-black text-amber-300">📍 En mission : ${b.activeMission.label}</div>
+                  <div class="text-xs font-bold text-slate-300 tabular-nums">Fin dans ${fmtTime(missionRemSec)}</div>
+                  <button onclick="game.recallButler()" class="px-3 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500 text-rose-200 hover:text-white font-black text-[11px] cursor-pointer">
+                    Rappeler au GPS
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }
+
+        if (presetsGrid) {
+          const presets = [
+            { label: 'Tour Eiffel, Paris', sub: 'Champ-de-Mars, Paris 7e', lat: 48.8584, lon: 2.2945, flag: '🇫🇷' },
+            { label: 'Avenue des Champs-Élysées, Paris', sub: 'Paris 8e, France', lat: 48.8698, lon: 2.3075, flag: '🇫🇷' },
+            { label: 'Times Square, New York', sub: 'Manhattan, NY, États-Unis', lat: 40.7580, lon: -73.9855, flag: '🇺🇸' },
+            { label: 'Oxford Street, Londres', sub: 'Westminster, Royaume-Uni', lat: 51.5154, lon: -0.1419, flag: '🇬🇧' },
+            { label: 'Ginza Chuo-dori, Tokyo', sub: 'Chuo City, Tokyo, Japon', lat: 35.6717, lon: 139.7649, flag: '🇯🇵' },
+            { label: 'Burj Khalifa, Dubaï', sub: 'Downtown Dubai, EAU', lat: 25.1972, lon: 55.2744, flag: '🇦🇪' }
+          ];
+          presetsGrid.innerHTML = presets.map((p) => `
+            <div class="glass-card hover:border-amber-400/50 rounded-2xl p-3.5 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs font-black text-white truncate">${p.flag} ${p.label}</div>
+                <div class="text-[11px] text-slate-400 truncate">${p.sub}</div>
+              </div>
+              <button ${rem <= 0 ? 'disabled' : ''} onclick="game.dispatchButler('${p.label.replace(/'/g, "\\'")}', ${p.lat}, ${p.lon})"
+                class="px-3 py-1.5 rounded-xl bg-amber-400 disabled:opacity-40 hover:bg-amber-300 text-slate-950 font-black text-[11px] cursor-pointer shrink-0">
+                🎩 Envoyer
+              </button>
+            </div>
+          `).join('');
+        }
       }
 
       getHourlyFinancials() {
@@ -1459,20 +1804,13 @@
         const netWorth = this.getEmpireTotalValue();
         const escrow = this.getEscrowTotal();
         const b = this.getButlerStatus();
-        const remainingButler = Math.max(0, b.maxPerDay - b.usedToday);
+        const rem = Math.max(0, b.maxPerDay - b.usedToday);
 
         const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
         setTxt('hudLevelBadge', `N.${this.state.level}`);
         setTxt('hudRankTitle', this.getRankTitle(this.state.level));
         const rank = Math.max(1, Math.min(TOTAL_AI_MAGNATES + 1, Math.round(TOTAL_AI_MAGNATES / (1 + netWorth / 120000))));
         setTxt('hudWorldRank', `#${rank.toLocaleString('fr-FR')} / ${(TOTAL_AI_MAGNATES + 1).toLocaleString('fr-FR')}`);
-        setTxt('mapButlerBadge', `Majordome (${remainingButler}/${b.maxPerDay})`);
-
-        const radar = this.getActiveRadarCoords();
-        setTxt('radarSourceLabel', radar.isButler
-          ? `🎩 Majordome : ${radar.label} (≤ 1 km)`
-          : `📡 Radar GPS : ${radar.label} (≤ 1 km)`
-        );
 
         const xpBar = document.getElementById('hudXpBar');
         if (xpBar) xpBar.style.width = `${Math.min(100, (this.state.xp / xpNext) * 100)}%`;
@@ -1494,6 +1832,10 @@
         setTxt('hudCoins', String(this.state.coins));
         setTxt('hudEmpireValue', fmtMoney(netWorth));
         setTxt('hudNetPerHour', `${fin.netHour >= 0 ? '+' : ''}${fmtMoney(fin.netHour)} / h`);
+        setTxt('mapButlerBadge', b.activeMission ? `Majordome : ${b.activeMission.label.slice(0, 18)}` : `Majordome (${rem}/${b.maxPerDay})`);
+
+        const radar = this.getActiveRadarCoords();
+        setTxt('radarSourceLabel', radar.isButler ? `🎩 Majordome (${radar.label}) : ≤ 1,0 km` : '📡 Radar GPS : ≤ 1,0 km');
 
         const flashBanner = document.getElementById('flashDropBanner');
         if (flashBanner) {
@@ -2071,54 +2413,6 @@
         `;
       }
 
-      renderButlerView() {
-        const card = document.getElementById('butlerDashboardCard');
-        const grid = document.getElementById('butlerPresetsGrid');
-        const b = this.getButlerStatus();
-        const rem = Math.max(0, b.maxPerDay - b.usedToday);
-
-        if (card) {
-          card.innerHTML = `
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div>
-                <div class="flex items-center gap-2">
-                  <span class="px-2.5 py-0.5 rounded-md text-xs font-black bg-amber-400 text-slate-950">🎩 MAJORDOME PERSONNEL</span>
-                  <span class="text-xs font-black text-emerald-400 tabular-nums">${rem} / ${b.maxPerDay} expéditions restantes aujourd'hui</span>
-                </div>
-                <h2 class="text-base sm:text-lg font-black text-white mt-1.5">Exploration à distance limitée à 4 fois par jour</h2>
-                <p class="text-xs text-slate-400 mt-0.5">En dehors de votre position GPS réelle, seul votre Majordome peut prospecter et acheter des biens ailleurs dans le monde (4 missions / 24h).</p>
-              </div>
-              ${b.activeMission ? `
-                <button onclick="game.recallButler()" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-black text-xs cursor-pointer shrink-0">
-                  ↩️ Rappeler sur mon GPS
-                </button>
-              ` : ''}
-            </div>
-            ${b.activeMission ? `
-              <div class="rounded-xl bg-amber-400/15 border border-amber-400/40 p-3 flex items-center justify-between text-xs">
-                <span class="font-extrabold text-amber-300">📍 Mission en cours : <strong>${b.activeMission.label}</strong></span>
-                <span class="text-slate-300">Expire dans ${Math.max(1, Math.ceil((b.activeMission.expiresAt - Date.now()) / 60000))} min</span>
-              </div>
-            ` : ''}
-          `;
-        }
-
-        if (grid) {
-          grid.innerHTML = MAJOR_HUBS.map((hub) => `
-            <div class="glass-card rounded-2xl p-3.5 flex items-center justify-between gap-2">
-              <div>
-                <div class="text-xs font-black text-white">${hub.flag} ${hub.name}</div>
-                <div class="text-[11px] text-slate-400">${hub.country}</div>
-              </div>
-              <button ${rem <= 0 ? 'disabled' : ''} onclick="game.dispatchButler('${hub.name}', ${hub.lat}, ${hub.lon})"
-                class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-40 text-slate-950 font-black text-xs cursor-pointer">
-                Envoyer
-              </button>
-            </div>
-          `).join('');
-        }
-      }
-
       renderPortfolio() {
         const container = document.getElementById('portfolioListContainer');
         if (!container) return;
@@ -2218,6 +2512,25 @@
             </div>`;
           }).join('');
         }
+        const offersList = document.getElementById('incomingOffersList');
+        const offersCount = document.getElementById('incomingOffersCount');
+        if (offersCount) offersCount.textContent = String((this.state.incomingOffers || []).length);
+        if (offersList) {
+          offersList.innerHTML = (this.state.incomingOffers || []).map((off) => {
+            const asset = this.getAsset(off.assetId);
+            const ai = resolveAI(off.buyerId);
+            return `<div class="glass-card rounded-2xl p-3 flex items-center justify-between gap-2 text-xs">
+              <div>
+                <div class="font-black text-white">${ai.flag} ${ai.name} veut ${fmtPct(off.shares)} de ${asset.name}</div>
+                <div class="text-emerald-400 font-bold">Offre : ${fmtMoney(off.offerPrice)}</div>
+              </div>
+              <div class="flex gap-1.5">
+                <button onclick="game.acceptIncomingOffer('${off.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-black cursor-pointer">Accepter</button>
+                <button onclick="game.declineIncomingOffer('${off.id}')" class="px-2.5 py-1.5 rounded-lg bg-white/10 text-slate-300 font-bold cursor-pointer">Refuser</button>
+              </div>
+            </div>`;
+          }).join('') || '<div class="text-xs text-slate-400">Aucune offre privée en attente.</div>';
+        }
         this.renderRivalsLeaderboardOnly();
       }
 
@@ -2241,7 +2554,7 @@
         const backdrop = document.getElementById('aiInspectorBackdrop');
         if (!card || !backdrop) return;
         card.innerHTML = `<div class="p-5 space-y-3 text-xs">
-          <div class="flex items-center justify-between"><h3 class="text-base font-black text-white">${ai.avatar} ${ai.flag} ${ai.name}</h3><button onclick="document.getElementById('aiInspectorBackdrop').classList.add('hidden')" class="px-2.5 py-1 rounded bg-white/10">✕</button></div>
+          <div class="flex items-center justify-between"><h3 class="text-base font-black text-white">${ai.avatar} ${ai.flag} ${ai.name}</h3><button onclick="document.getElementById('aiInspectorBackdrop').classList.add('hidden')" class="px-2.5 py-1 rounded bg-white/10 text-white cursor-pointer">✕</button></div>
           <button onclick="game.toggleCartelMember('${ai.id}'); document.getElementById('aiInspectorBackdrop').classList.add('hidden');" class="w-full py-2.5 rounded-xl bg-purple-600 text-white font-black cursor-pointer">🤝 Inviter / Retirer du Cartel</button>
         </div>`;
         backdrop.classList.remove('hidden');
@@ -2268,11 +2581,20 @@
     }
 
     const game = new LandlordPrestigeGame();
+    window.addEventListener('error', (event) => {
+      console.error('Erreur globale:', event.error || event.message);
+      if (game && typeof game.showToast === 'function') {
+        game.showToast(`⚠️ ${event.message || 'Erreur détectée'}`, 'warn');
+      }
+    });
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', () => game.init(), { once: true });
     } else {
       game.init();
     }
+    window.addEventListener('load', () => {
+      if (!game._tickInterval) game.init();
+    });
   </script>
 </body>
 </html>
