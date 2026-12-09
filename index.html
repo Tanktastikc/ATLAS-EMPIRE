@@ -16,9 +16,18 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     * { font-family: 'Inter', sans-serif; box-sizing: border-box; }
-    body { background: #050811; color: #F8FAFC; overflow: hidden; }
-    .glass-panel { background: rgba(10, 16, 30, 0.88); backdrop-filter: blur(14px); }
-    .glass-card { background: rgba(15, 23, 42, 0.82); border: 1px solid rgba(255, 255, 255, 0.09); backdrop-filter: blur(10px); }
+    html, body {
+      background: #050811;
+      color: #F8FAFC;
+      overflow: hidden;
+      height: 100%;
+      height: 100dvh;
+      margin: 0;
+      padding: 0;
+    }
+    .safe-bottom-nav { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
+    .glass-panel { background: rgba(10, 16, 30, 0.92); backdrop-filter: blur(14px); }
+    .glass-card { background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px); }
     .gold-border { border-color: rgba(251, 191, 36, 0.42); }
     .tab-active { background: linear-gradient(135deg, #F59E0B, #D97706); color: #090D16; font-weight: 900; }
     .flash-banner-glow { background: linear-gradient(90deg, #450A0A, #7F1D1D, #450A0A); border-bottom: 1px solid rgba(251, 191, 36, 0.5); }
@@ -26,23 +35,25 @@
     .animate-urgent { animation: pulseUrgent 1s infinite; }
     @keyframes modalPop { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
     .animate-modal { animation: modalPop 0.16s ease-out; }
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); }
     ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.3); border-radius: 9999px; }
   </style>
 </head>
-<body class="h-screen w-screen flex flex-col select-none">
+<body class="h-[100dvh] w-screen flex flex-col select-none overflow-hidden">
 
   <!-- COCKPIT FINANCIER & STATUT DU MAGNAT -->
-  <header class="glass-panel border-b border-white/10 px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5 z-30 shrink-0">
-    <div class="flex items-center gap-2.5">
+  <header class="glass-panel border-b border-white/10 px-2.5 sm:px-5 py-2 flex items-center justify-between gap-1.5 sm:gap-2.5 z-30 shrink-0">
+    <div class="flex items-center gap-2 shrink-0">
       <div class="relative">
-        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-amber-400 via-yellow-500 to-amber-700 p-[2px] shadow-lg">
-          <div class="w-full h-full rounded-[14px] bg-slate-950 flex items-center justify-center text-lg">♛</div>
+        <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-gradient-to-br from-amber-400 via-yellow-500 to-amber-700 p-[2px] shadow-lg">
+          <div class="w-full h-full rounded-[10px] sm:rounded-[14px] bg-slate-950 flex items-center justify-center text-base sm:text-lg">♛</div>
         </div>
-        <span id="hudLevelBadge" class="absolute -bottom-1 -right-1 px-1.5 py-0.2 text-[10px] font-black rounded-md bg-amber-400 text-slate-950 shadow">N.1</span>
+        <span id="hudLevelBadge" class="absolute -bottom-1 -right-1 px-1 py-0.2 text-[9px] sm:text-[10px] font-black rounded-md bg-amber-400 text-slate-950 shadow">N.1</span>
       </div>
-      <div>
+      <div class="hidden md:block">
         <div class="flex items-center gap-2">
           <span class="font-extrabold text-xs sm:text-sm tracking-wide text-white">THIBAUT</span>
           <span id="hudRankTitle" class="text-[10px] sm:text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/30">Investisseur Privé</span>
@@ -57,45 +68,45 @@
       </div>
     </div>
 
-    <div class="flex items-center gap-2 sm:gap-3 flex-1 justify-center max-w-2xl">
-      <div class="glass-card rounded-2xl px-3 py-1.5 flex-1 min-w-[140px]">
-        <div class="flex items-center justify-between text-[10px] uppercase tracking-wider text-slate-400 font-bold">
-          <span>Cash Disponible</span>
-          <span id="cashLimitWarn" class="hidden text-rose-400 font-extrabold">PLAFOND</span>
+    <div class="flex items-center gap-1.5 sm:gap-3 flex-1 justify-center min-w-0 max-w-2xl">
+      <div class="glass-card rounded-xl sm:rounded-2xl px-2.5 sm:px-3 py-1 sm:py-1.5 flex-1 min-w-0">
+        <div class="flex items-center justify-between text-[9px] sm:text-[10px] uppercase tracking-wider text-slate-400 font-bold">
+          <span>Cash</span>
+          <span id="cashLimitWarn" class="hidden text-rose-400 font-extrabold">MAX</span>
         </div>
         <div class="flex items-baseline justify-between gap-1 mt-0.5">
-          <span id="hudCash" class="text-sm sm:text-base font-black text-white tabular-nums">120 000 €</span>
-          <span id="hudCashLimit" class="text-[10px] text-slate-400 tabular-nums">/ 200 000 €</span>
+          <span id="hudCash" class="text-xs sm:text-base font-black text-white tabular-nums truncate">120 000 €</span>
+          <span id="hudCashLimit" class="hidden sm:inline text-[10px] text-slate-400 tabular-nums">/ 200 000 €</span>
         </div>
         <div class="w-full h-1 bg-slate-800 rounded-full overflow-hidden mt-1">
           <div id="hudCashLimitBar" class="h-full bg-emerald-400 transition-all duration-300" style="width: 60%"></div>
         </div>
-        <div id="hudEscrowRow" class="hidden text-[10px] text-amber-300 font-bold mt-0.5 tabular-nums">
-          🔒 Enchères bloquées : <span id="hudEscrowAmount">0 €</span>
+        <div id="hudEscrowRow" class="hidden text-[9px] text-amber-300 font-bold mt-0.5 tabular-nums truncate">
+          🔒 Bloquées : <span id="hudEscrowAmount">0 €</span>
         </div>
       </div>
 
       <button onclick="game.collectAccruedRent()"
-        class="group relative rounded-2xl px-3 sm:px-4 py-2 bg-gradient-to-br from-emerald-500 to-emerald-700 hover:from-emerald-400 hover:to-emerald-600 text-slate-950 font-black shadow-lg active:scale-95 transition flex items-center gap-2 cursor-pointer shrink-0">
-        <span class="text-base sm:text-lg">💵</span>
+        class="group relative rounded-xl sm:rounded-2xl px-2.5 sm:px-4 py-1.5 sm:py-2 bg-gradient-to-br from-emerald-500 to-emerald-700 hover:from-emerald-400 hover:to-emerald-600 text-slate-950 font-black shadow-lg active:scale-95 transition flex items-center gap-1.5 cursor-pointer shrink-0">
+        <span class="text-sm sm:text-lg">💵</span>
         <div class="text-left">
-          <div class="text-[9px] uppercase tracking-wider font-extrabold text-emerald-950/80">Loyers à collecter</div>
-          <div id="hudPendingRent" class="text-xs sm:text-sm font-black text-white tabular-nums">+1 850 €</div>
+          <div class="text-[8px] sm:text-[9px] uppercase tracking-wider font-extrabold text-emerald-950/80">Loyers</div>
+          <div id="hudPendingRent" class="text-[11px] sm:text-sm font-black text-white tabular-nums">+1 850 €</div>
         </div>
       </button>
 
-      <div class="glass-card gold-border rounded-2xl px-3 py-1.5 flex items-center gap-2 shrink-0">
-        <span class="text-base sm:text-lg">🪙</span>
+      <div class="glass-card gold-border rounded-xl sm:rounded-2xl px-2 sm:px-3 py-1 sm:py-1.5 flex items-center gap-1.5 shrink-0">
+        <span class="text-sm sm:text-lg">🪙</span>
         <div>
-          <div class="text-[9px] uppercase tracking-wider text-amber-300/80 font-bold">Pièces d'Or</div>
+          <div class="hidden sm:block text-[9px] uppercase tracking-wider text-amber-300/80 font-bold">Or</div>
           <div id="hudCoins" class="text-xs sm:text-sm font-black text-amber-300 tabular-nums">220</div>
         </div>
       </div>
 
       <button id="installAppBtn" onclick="game.promptInstallApp()"
-        class="px-2.5 sm:px-3 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-slate-950 font-black text-xs shadow-lg cursor-pointer flex items-center gap-1.5 shrink-0"
-        title="Installer l'application sur cet appareil">
-        <span>📲</span><span class="hidden sm:inline">Installer</span>
+        class="px-2.5 sm:px-3 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-slate-950 font-black text-[11px] sm:text-xs shadow-lg cursor-pointer flex items-center gap-1 shrink-0"
+        title="Installer l'application pour garantir le GPS et sauvegarder votre progression">
+        <span>📲</span><span>Installer</span>
       </button>
     </div>
 
@@ -108,6 +119,22 @@
       <button id="muteBtn" onclick="sound.toggleMute()" class="w-9 h-9 rounded-xl glass-card flex items-center justify-center text-sm hover:border-amber-400/50 cursor-pointer" title="Activer/Couper le son">🔊</button>
     </div>
   </header>
+
+  <!-- BANDEAU AVERTISSEMENT INSTALLATION & GPS -->
+  <div id="installLocationBanner" class="bg-amber-500/15 border-b border-amber-400/35 px-3 sm:px-5 py-1.5 flex items-center justify-between gap-2 text-[11px] sm:text-xs z-20 shrink-0">
+    <div class="flex items-center gap-2 min-w-0">
+      <span class="shrink-0">⚠️</span>
+      <span class="text-amber-200 font-semibold truncate">
+        <strong>Info GPS :</strong> Si vous n'installez pas l'application, la géolocalisation peut ne pas marcher selon votre navigateur.
+      </span>
+    </div>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button onclick="game.promptInstallApp()" class="px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-[10px] sm:text-[11px] cursor-pointer">
+        📲 Installer
+      </button>
+      <button onclick="document.getElementById('installLocationBanner').classList.add('hidden')" class="px-1.5 py-0.5 text-amber-300/80 hover:text-white font-bold cursor-pointer" title="Fermer">✕</button>
+    </div>
+  </div>
 
   <!-- BANDEAU ÉVÉNEMENT FLASH EN DIRECT -->
   <div id="flashDropBanner" class="hidden flash-banner-glow px-3 sm:px-5 py-1.5 flex items-center justify-between gap-2 text-xs z-20 shrink-0">
@@ -128,46 +155,46 @@
 
     <!-- VUE 1 : PLANISPHÈRE MONDIAL CONTINU & EXPLORATEUR D'ACTIFS -->
     <section id="view-map" class="w-full h-full flex flex-col lg:flex-row overflow-hidden">
-      <div class="relative flex-1 min-h-[45%] lg:h-full bg-[#040916]">
+      <div class="relative flex-1 min-h-[42%] lg:h-full bg-[#040916]">
         <canvas id="cityCanvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
 
-        <div class="absolute top-3 left-3 flex flex-wrap items-center gap-1.5 z-10">
+        <div class="absolute top-2 left-2 right-2 flex flex-wrap items-center gap-1.5 z-10 pointer-events-auto">
           <button onclick="game.detectRealGPS(false)"
-            class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs shadow-lg cursor-pointer flex items-center gap-1.5">
-            <span>📡</span><span>Ma Position GPS</span>
+            class="px-2.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-[11px] sm:text-xs shadow-lg cursor-pointer flex items-center gap-1 shrink-0">
+            <span>📡</span><span>GPS</span>
           </button>
           <button onclick="game.switchTab('butler')"
-            class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs shadow-lg cursor-pointer flex items-center gap-1.5">
+            class="px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-[11px] sm:text-xs shadow-lg cursor-pointer flex items-center gap-1 shrink-0">
             <span>🎩</span><span id="mapButlerBadge">Majordome (4/4)</span>
           </button>
           <button onclick="game.resetWorldOverview()"
-            class="px-3 py-1.5 rounded-xl glass-card hover:border-amber-400/50 text-white font-extrabold text-xs shadow-lg cursor-pointer">
-            🌍 Vue Planisphère
+            class="hidden sm:inline-flex px-2.5 py-1.5 rounded-xl glass-card hover:border-amber-400/50 text-white font-extrabold text-xs shadow-lg cursor-pointer shrink-0">
+            🌍 Monde
           </button>
           <button id="mapStyleToggleBtn" onclick="game.toggleMapTileStyle()"
-            class="px-3 py-1.5 rounded-xl glass-card hover:border-amber-400/50 text-amber-300 font-extrabold text-xs shadow-lg cursor-pointer">
-            🛰️ Vue Satellite
+            class="px-2.5 py-1.5 rounded-xl glass-card hover:border-amber-400/50 text-amber-300 font-extrabold text-[11px] sm:text-xs shadow-lg cursor-pointer shrink-0">
+            🛰️ Satellite
           </button>
-          <div class="relative w-64 sm:w-80">
-            <div class="flex items-center glass-card border-white/15 rounded-xl px-3 py-1.5 shadow-lg focus-within:border-amber-400">
-              <span class="text-xs mr-2">📍</span>
+          <div class="relative flex-1 min-w-[180px] sm:max-w-xs">
+            <div class="flex items-center glass-card border-white/15 rounded-xl px-2.5 py-1.5 shadow-lg focus-within:border-amber-400">
+              <span class="text-xs mr-1.5">📍</span>
               <input id="mapSearchInput" type="text" autocomplete="off"
                 oninput="game.onPlaceAutocompleteInput(this.value, 'map')"
                 onfocus="game.onPlaceAutocompleteInput(this.value, 'map')"
-                placeholder="Rechercher une adresse (ex: 12 Rue Dailly, Saint-Cloud)..."
-                class="w-full bg-transparent text-xs text-white placeholder-slate-400 focus:outline-none" />
+                placeholder="Adresse de rue (ex: 12 Rue Dailly)..."
+                class="w-full bg-transparent text-xs text-white placeholder-slate-400 focus:outline-none min-w-0" />
               <button id="mapSearchClearBtn" onclick="game.clearPlaceAutocomplete('map')"
                 class="hidden text-slate-400 hover:text-white text-xs ml-1 cursor-pointer">✕</button>
             </div>
             <div id="mapAutocompleteList"
-              class="hidden absolute left-0 right-0 mt-1.5 rounded-2xl bg-slate-950/95 border border-white/15 shadow-2xl overflow-hidden z-30 max-h-72 overflow-y-auto backdrop-blur-xl">
+              class="hidden absolute left-0 right-0 mt-1.5 rounded-2xl bg-slate-950/95 border border-white/15 shadow-2xl overflow-hidden z-30 max-h-64 overflow-y-auto backdrop-blur-xl">
             </div>
           </div>
         </div>
 
-        <div class="absolute bottom-3 left-3 flex flex-col gap-1.5 z-10">
-          <button onclick="game.zoomMap(1.35)" class="w-9 h-9 rounded-xl glass-card hover:border-amber-400 text-white font-black text-base cursor-pointer">+</button>
-          <button onclick="game.zoomMap(0.74)" class="w-9 h-9 rounded-xl glass-card hover:border-amber-400 text-white font-black text-base cursor-pointer">−</button>
+        <div class="absolute bottom-2.5 left-2.5 flex flex-col gap-1.5 z-10">
+          <button onclick="game.zoomMap(1.35)" class="w-9 h-9 rounded-xl glass-card hover:border-amber-400 text-white font-black text-base cursor-pointer shadow-lg">+</button>
+          <button onclick="game.zoomMap(0.74)" class="w-9 h-9 rounded-xl glass-card hover:border-amber-400 text-white font-black text-base cursor-pointer shadow-lg">−</button>
         </div>
 
         <div class="absolute bottom-3 right-3 hidden sm:block px-3 py-1 rounded-xl bg-slate-950/80 border border-white/10 text-[11px] text-slate-300">
@@ -175,18 +202,18 @@
         </div>
       </div>
 
-      <aside class="w-full lg:w-[410px] h-[55%] lg:h-full glass-panel border-t lg:border-t-0 lg:border-l border-white/10 flex flex-col shrink-0">
-        <div class="p-3 border-b border-white/10 space-y-2">
-          <div class="flex items-center justify-between text-[11px] px-1">
-            <span id="radarSourceLabel" class="font-extrabold text-emerald-400">📡 Radar GPS : ≤ 1,0 km</span>
-            <span id="nearbyRadiusCount" class="text-slate-400 font-bold tabular-nums">0 actifs à proximité</span>
+      <aside class="w-full lg:w-[410px] h-[58%] lg:h-full glass-panel border-t lg:border-t-0 lg:border-l border-white/10 flex flex-col shrink-0 min-h-0">
+        <div class="p-2.5 sm:p-3 border-b border-white/10 space-y-1.5 sm:space-y-2 shrink-0">
+          <div class="flex items-center justify-between text-[11px] px-0.5">
+            <span id="radarSourceLabel" class="font-extrabold text-emerald-400 truncate">📡 Radar GPS : ≤ 1,0 km</span>
+            <span id="nearbyRadiusCount" class="text-slate-400 font-bold tabular-nums shrink-0">Chargement...</span>
           </div>
           <input id="assetSearchInput" oninput="game.onSearchOrFilterChange()" type="text"
-            placeholder="Rechercher un commerce, rue, commune, pays..."
-            class="w-full bg-slate-950 border border-white/15 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+            placeholder="Rechercher un vrai lieu, rue, commerce..."
+            class="w-full bg-slate-950 border border-white/15 rounded-xl px-3 py-1.5 sm:py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
           <div class="grid grid-cols-2 gap-1.5">
             <select id="assetCatFilter" onchange="game.onSearchOrFilterChange()"
-              class="bg-slate-950 border border-white/15 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-200 focus:outline-none focus:border-amber-400 cursor-pointer">
+              class="bg-slate-950 border border-white/15 rounded-xl px-2 py-1.5 text-xs font-bold text-slate-200 focus:outline-none focus:border-amber-400 cursor-pointer">
               <option value="all">🌐 Tous les actifs</option>
               <option value="auctions">🔨 Enchères IA (1/20e)</option>
               <option value="country">🌍 195 Pays</option>
@@ -197,7 +224,7 @@
               <option value="owned">♛ Mes Biens</option>
             </select>
             <select id="assetSortSelect" onchange="game.onSearchOrFilterChange()"
-              class="bg-slate-950 border border-white/15 rounded-xl px-2.5 py-1.5 text-xs font-bold text-amber-300 focus:outline-none focus:border-amber-400 cursor-pointer">
+              class="bg-slate-950 border border-white/15 rounded-xl px-2 py-1.5 text-xs font-bold text-amber-300 focus:outline-none focus:border-amber-400 cursor-pointer">
               <option value="distance">📍 Plus proche</option>
               <option value="price_desc">💎 Plus cher</option>
               <option value="price_asc">🏷️ Moins cher</option>
@@ -206,45 +233,45 @@
             </select>
           </div>
         </div>
-        <div id="assetListContainer" class="flex-1 overflow-y-auto p-3 space-y-2.5"></div>
+        <div id="assetListContainer" class="flex-1 overflow-y-auto p-2.5 sm:p-3 space-y-2 pb-4"></div>
       </aside>
     </section>
 
     <!-- VUE 2 : MON PORTEFEUILLE IMMOBILIER -->
-    <section id="view-portfolio" class="hidden w-full h-full overflow-y-auto p-4 sm:p-6 bg-[#060912]">
-      <div class="max-w-6xl mx-auto space-y-5">
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <div class="glass-card rounded-2xl p-4">
-            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Valeur Portefeuille</div>
-            <div id="portTotalValue" class="text-lg sm:text-2xl font-black text-white mt-1 tabular-nums">0 €</div>
+    <section id="view-portfolio" class="hidden w-full h-full overflow-y-auto p-3 sm:p-6 pb-20 bg-[#060912]">
+      <div class="max-w-6xl mx-auto space-y-4 sm:space-y-5">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+          <div class="glass-card rounded-2xl p-3 sm:p-4">
+            <div class="text-[10px] sm:text-[11px] uppercase tracking-wider text-slate-400 font-bold">Valeur Portefeuille</div>
+            <div id="portTotalValue" class="text-base sm:text-2xl font-black text-white mt-1 tabular-nums">0 €</div>
             <div id="portGainLoss" class="text-xs font-bold text-emerald-400 mt-1 tabular-nums">+0.0 %</div>
           </div>
-          <div class="glass-card rounded-2xl p-4">
-            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Revenus Bruts / h</div>
-            <div id="portGrossHour" class="text-lg sm:text-2xl font-black text-emerald-400 mt-1 tabular-nums">+0 € / h</div>
-            <div class="text-xs text-slate-400 mt-1">Boosté par Collections & Landlord</div>
+          <div class="glass-card rounded-2xl p-3 sm:p-4">
+            <div class="text-[10px] sm:text-[11px] uppercase tracking-wider text-slate-400 font-bold">Revenus Bruts / h</div>
+            <div id="portGrossHour" class="text-base sm:text-2xl font-black text-emerald-400 mt-1 tabular-nums">+0 € / h</div>
+            <div class="text-[11px] text-slate-400 mt-1">Boosté par Collections & Landlord</div>
           </div>
-          <div class="glass-card rounded-2xl p-4">
-            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Charges & Dividendes / h</div>
-            <div id="portCostHour" class="text-lg sm:text-2xl font-black text-rose-400 mt-1 tabular-nums">-0 € / h</div>
-            <div id="portDividendSub" class="text-xs text-slate-400 mt-1">Réduit par Innovateur</div>
+          <div class="glass-card rounded-2xl p-3 sm:p-4">
+            <div class="text-[10px] sm:text-[11px] uppercase tracking-wider text-slate-400 font-bold">Charges & Dividendes / h</div>
+            <div id="portCostHour" class="text-base sm:text-2xl font-black text-rose-400 mt-1 tabular-nums">-0 € / h</div>
+            <div id="portDividendSub" class="text-[11px] text-slate-400 mt-1">Réduit par Innovateur</div>
           </div>
-          <div class="glass-card rounded-2xl p-4">
-            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Emplacements Biens</div>
-            <div id="portSlotsSummary" class="text-lg sm:text-2xl font-black text-amber-300 mt-1 tabular-nums">0 / 15</div>
-            <div class="text-xs text-slate-400 mt-1">Compétence Magnat (+5/niv)</div>
+          <div class="glass-card rounded-2xl p-3 sm:p-4">
+            <div class="text-[10px] sm:text-[11px] uppercase tracking-wider text-slate-400 font-bold">Emplacements Biens</div>
+            <div id="portSlotsSummary" class="text-base sm:text-2xl font-black text-amber-300 mt-1 tabular-nums">0 / 15</div>
+            <div class="text-[11px] text-slate-400 mt-1">Compétence Magnat (+5/niv)</div>
           </div>
         </div>
-        <div id="portfolioListContainer" class="space-y-3"></div>
+        <div id="portfolioListContainer" class="space-y-2.5"></div>
       </div>
     </section>
 
     <!-- VUE 3 : MAJORDOME & EXPÉDITIONS MONDIALES (4/JOUR) -->
-    <section id="view-butler" class="hidden w-full h-full overflow-y-auto p-4 sm:p-6 bg-[#060912]">
+    <section id="view-butler" class="hidden w-full h-full overflow-y-auto p-3 sm:p-6 pb-20 bg-[#060912]">
       <div class="max-w-4xl mx-auto space-y-4">
-        <div id="butlerDashboardCard" class="glass-card gold-border rounded-2xl p-5 space-y-4"></div>
+        <div id="butlerDashboardCard" class="glass-card gold-border rounded-2xl p-4 sm:p-5 space-y-4"></div>
 
-        <div class="glass-card rounded-2xl p-5 space-y-3">
+        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
           <h3 class="text-sm sm:text-base font-black text-white">🧭 Envoyer le Majordome à une adresse précise</h3>
           <form onsubmit="event.preventDefault(); game.dispatchButlerFromInput();" class="flex flex-col sm:flex-row gap-2">
             <div class="relative flex-1">
@@ -263,43 +290,16 @@
           </form>
         </div>
 
-        <div class="glass-card rounded-2xl p-5 space-y-3">
+        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
           <h3 class="text-sm sm:text-base font-black text-white">✈️ Destinations Express du Majordome</h3>
-          <p class="text-xs text-slate-400">Envoyez instantanément votre Majordome dans une métropole mondiale pour acheter des biens sur place pendant 30 minutes (max 4 expéditions / jour).</p>
+          <p class="text-xs text-slate-400">Envoyez instantanément votre Majordome dans une métropole mondiale pour acheter des vrais biens sur place pendant 30 minutes (max 4 expéditions / jour).</p>
           <div id="butlerPresetsGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
         </div>
       </div>
     </section>
 
     <!-- VUE 4 : DIPLOMATIE, CARTELS & IPO -->
-    <section id="view-diplomacy" class="hidden w-full h-full overflow-y-auto p-4 sm:p-6 bg-[#060912]">
-      <div class="max-w-6xl mx-auto space-y-6">
-        <div id="ipoDashboardCard" class="glass-card gold-border rounded-2xl p-5 space-y-4"></div>
-
-        <div class="glass-card rounded-2xl p-5 space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <div class="flex items-center gap-2">
-                <span class="px-2.5 py-0.5 rounded-md text-xs font-black bg-purple-500 text-white">🤝 CARTELS & OPA CONJOINTES</span>
-                <span id="cartelCountBadge" class="text-xs font-extrabold text-purple-300">0 / 3 alliés actifs</span>
-              </div>
-              <h3 class="text-base sm:text-lg font-black text-white mt-1">Co-investissez avec jusqu'à 3 Magnats IA sur des pays et monuments 5★</h3>
-              <p class="text-xs text-slate-400 mt-0.5">
-                Vos alliés financent jusqu'à <strong class="text-emerald-400">75 % de chaque OPA Conjointe</strong> (selon le nombre d'alliés recrutés) avec un rabais de prime de cartel.
-              </p>
-            </div>
-            <button onclick="game.refreshDiplomacyCandidates()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-amber-400 hover:text-slate-950 border border-white/10 text-white font-black text-xs cursor-pointer shrink-0 transition">
-              🔄 Nouveaux candidats IA
-            </button>
-          </div>
-
-          <div id="activeCartelMembersGrid" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
-
-          <div class="pt-3 border-t border-white/10 space-y-2.5">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div class="text-xs font-extrabold text-amber-300">🌐 Magnats IA disponibles pour rejoindre votre Cartel</div>
-              <input id="cartelSearchInput" oninput="game.renderDiplomacyView()" type="text"
-                placeholder="Rechercher parmi 500 000 magnats IA..."
+    <section id="view-diplomacy" class="hidden w-full h-full overflow-y-auto p-3 sm:p-6 pb-20 bg-[#060912]">
                 class="w-full sm:w-64 bg-slate-950 border border-white/15 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
             </div>
             <div id="cartelCandidatesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
@@ -309,7 +309,7 @@
     </section>
 
     <!-- VUE 5 : SALLE DES ENCHÈRES RÉALISTES IA & 500 000 MAGNATS -->
-    <section id="view-rivals" class="hidden w-full h-full overflow-y-auto p-4 sm:p-6 bg-[#060912]">
+    <section id="view-rivals" class="hidden w-full h-full overflow-y-auto p-3 sm:p-6 pb-20 bg-[#060912]">
       <div class="max-w-6xl mx-auto space-y-6">
         <div class="glass-card gold-border rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
@@ -394,7 +394,7 @@
     </section>
 
     <!-- VUE 6 : COMPÉTENCES & AMÉLIORATIONS DU MAGNAT -->
-    <section id="view-skills" class="hidden w-full h-full overflow-y-auto p-4 sm:p-6 bg-[#060912]">
+    <section id="view-skills" class="hidden w-full h-full overflow-y-auto p-3 sm:p-6 pb-20 bg-[#060912]">
       <div class="max-w-4xl mx-auto space-y-4">
         <div class="glass-card gold-border rounded-2xl p-4 sm:p-5">
           <h2 class="text-base sm:text-lg font-black text-white">⚡ Compétences & Avantages Stratégiques</h2>
@@ -405,31 +405,31 @@
     </section>
   </main>
 
-  <!-- BARRE DE NAVIGATION INFÉRIEURE -->
-  <nav class="glass-panel border-t border-white/10 px-2 sm:px-5 py-2 flex items-center justify-around gap-1.5 z-30 shrink-0">
-    <button id="tab-btn-map" onclick="game.switchTab('map')" class="tab-active flex-1 max-w-[160px] py-2 px-2 rounded-xl text-xs font-extrabold transition cursor-pointer flex items-center justify-center gap-1.5">
-      <span>🌍</span><span>Carte</span>
+  <!-- BARRE DE NAVIGATION INFÉRIEURE (ADAPTÉE MOBILE & DESKTOP) -->
+  <nav class="glass-panel border-t border-white/15 px-1.5 sm:px-5 pt-1.5 safe-bottom-nav flex items-center justify-between sm:justify-around gap-1 z-30 shrink-0 overflow-x-auto no-scrollbar">
+    <button id="tab-btn-map" onclick="game.switchTab('map')" class="tab-active flex-1 min-w-[54px] max-w-[160px] py-2 px-1 sm:px-2 rounded-xl text-[10px] sm:text-xs font-extrabold transition cursor-pointer flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5">
+      <span class="text-sm sm:text-base leading-none">🌍</span><span>Carte</span>
     </button>
-    <button id="tab-btn-portfolio" onclick="game.switchTab('portfolio')" class="flex-1 max-w-[160px] py-2 px-2 rounded-xl text-xs font-extrabold text-slate-300 hover:bg-white/5 transition cursor-pointer flex items-center justify-center gap-1.5">
-      <span>🏢</span><span>Portefeuille</span>
+    <button id="tab-btn-portfolio" onclick="game.switchTab('portfolio')" class="flex-1 min-w-[54px] max-w-[160px] py-2 px-1 sm:px-2 rounded-xl text-[10px] sm:text-xs font-extrabold text-slate-300 hover:bg-white/5 transition cursor-pointer flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5">
+      <span class="text-sm sm:text-base leading-none">🏢</span><span>Biens</span>
     </button>
-    <button id="tab-btn-butler" onclick="game.switchTab('butler')" class="flex-1 max-w-[160px] py-2 px-2 rounded-xl text-xs font-extrabold text-slate-300 hover:bg-white/5 transition cursor-pointer flex items-center justify-center gap-1.5">
-      <span>🎩</span><span>Majordome</span>
+    <button id="tab-btn-butler" onclick="game.switchTab('butler')" class="flex-1 min-w-[58px] max-w-[160px] py-2 px-1 sm:px-2 rounded-xl text-[10px] sm:text-xs font-extrabold text-slate-300 hover:bg-white/5 transition cursor-pointer flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5">
+      <span class="text-sm sm:text-base leading-none">🎩</span><span>Majordome</span>
     </button>
-    <button id="tab-btn-diplomacy" onclick="game.switchTab('diplomacy')" class="flex-1 max-w-[160px] py-2 px-2 rounded-xl text-xs font-extrabold text-slate-300 hover:bg-white/5 transition cursor-pointer flex items-center justify-center gap-1.5">
-      <span>🤝</span><span>Cartels</span>
+    <button id="tab-btn-diplomacy" onclick="game.switchTab('diplomacy')" class="flex-1 min-w-[54px] max-w-[160px] py-2 px-1 sm:px-2 rounded-xl text-[10px] sm:text-xs font-extrabold text-slate-300 hover:bg-white/5 transition cursor-pointer flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5">
+      <span class="text-sm sm:text-base leading-none">🤝</span><span>Cartels</span>
     </button>
-    <button id="tab-btn-rivals" onclick="game.switchTab('rivals')" class="flex-1 max-w-[160px] py-2 px-2 rounded-xl text-xs font-extrabold text-slate-300 hover:bg-white/5 transition cursor-pointer flex items-center justify-center gap-1.5">
-      <span>🔨</span><span>Enchères</span>
+    <button id="tab-btn-rivals" onclick="game.switchTab('rivals')" class="flex-1 min-w-[54px] max-w-[160px] py-2 px-1 sm:px-2 rounded-xl text-[10px] sm:text-xs font-extrabold text-slate-300 hover:bg-white/5 transition cursor-pointer flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5">
+      <span class="text-sm sm:text-base leading-none">🔨</span><span>Enchères</span>
     </button>
-    <button id="tab-btn-skills" onclick="game.switchTab('skills')" class="flex-1 max-w-[160px] py-2 px-2 rounded-xl text-xs font-extrabold text-slate-300 hover:bg-white/5 transition cursor-pointer flex items-center justify-center gap-1.5">
-      <span>⚡</span><span>Talents</span>
+    <button id="tab-btn-skills" onclick="game.switchTab('skills')" class="flex-1 min-w-[54px] max-w-[160px] py-2 px-1 sm:px-2 rounded-xl text-[10px] sm:text-xs font-extrabold text-slate-300 hover:bg-white/5 transition cursor-pointer flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5">
+      <span class="text-sm sm:text-base leading-none">⚡</span><span>Talents</span>
     </button>
   </nav>
 
   <!-- MODALE DÉTAILLÉE D'UN ACTIF -->
-  <div id="propertyModalBackdrop" class="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-40 flex items-center justify-center p-3 sm:p-5">
-    <div id="propertyModalCard" class="animate-modal glass-card gold-border w-full max-w-2xl rounded-3xl overflow-hidden max-h-[90vh] flex flex-col"></div>
+  <div id="propertyModalBackdrop" class="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-40 flex items-end sm:items-center justify-center p-0 sm:p-5">
+    <div id="propertyModalCard" class="animate-modal glass-card gold-border w-full max-w-2xl rounded-t-3xl sm:rounded-3xl overflow-hidden max-h-[88dvh] flex flex-col safe-bottom-nav"></div>
   </div>
 
   <!-- MODALE INSPECTEUR DE MAGNAT IA -->
@@ -1201,38 +1201,41 @@
           }
         }
 
-        const nearest = this.findNearestHub(centerLat, centerLon);
-        const cosLat = Math.max(0.25, Math.cos(centerLat * Math.PI / 180));
-        for (let i = 0; i < 24; i++) {
-          const seed = hash32(Math.round((centerLat + 90) * 1000) * 9973 + Math.round((centerLon + 180) * 1000) + i * 79);
-          const baseSlot = seed % LOCAL_TOTAL;
-          const alignedOffset = (i % 3 === 0) ? (3 - (baseSlot % 3)) % 3 : 0;
-          const id = LOCAL_START_ID + ((baseSlot + alignedOffset) % LOCAL_TOTAL);
-          if (seen.has(id)) continue;
+        // Compléter uniquement pendant le chargement initial si aucun vrai lieu OSM n'est encore arrivé
+        if (out.length === 0) {
+          const nearest = this.findNearestHub(centerLat, centerLon);
+          const cosLat = Math.max(0.25, Math.cos(centerLat * Math.PI / 180));
+          for (let i = 0; i < 12; i++) {
+            const seed = hash32(Math.round((centerLat + 90) * 1000) * 9973 + Math.round((centerLon + 180) * 1000) + i * 79);
+            const baseSlot = seed % LOCAL_TOTAL;
+            const alignedOffset = (i % 3 === 0) ? (3 - (baseSlot % 3)) % 3 : 0;
+            const id = LOCAL_START_ID + ((baseSlot + alignedOffset) % LOCAL_TOTAL);
+            if (seen.has(id)) continue;
 
-          const radiusKm = 0.07 + ((seed % 850) / 1000) * 0.86;
-          const ang = ((seed >>> 10) % 3600) * (Math.PI / 1800);
-          const lat = centerLat + (Math.sin(ang) * radiusKm) / 111.32;
-          const lon = centerLon + (Math.cos(ang) * radiusKm) / (111.32 * cosLat);
-          const rt = RETAIL_TYPES[seed % RETAIL_TYPES.length];
-          const st = STREET_NAMES[(seed >>> 4) % STREET_NAMES.length];
+            const radiusKm = 0.08 + ((seed % 850) / 1000) * 0.85;
+            const ang = ((seed >>> 10) % 3600) * (Math.PI / 1800);
+            const lat = centerLat + (Math.sin(ang) * radiusKm) / 111.32;
+            const lon = centerLon + (Math.cos(ang) * radiusKm) / (111.32 * cosLat);
+            const rt = RETAIL_TYPES[seed % RETAIL_TYPES.length];
+            const st = nearest.distKm < 25 ? nearest.hub.streets[seed % nearest.hub.streets.length] : STREET_NAMES[(seed >>> 4) % STREET_NAMES.length];
 
-          const item = {
-            id,
-            name: `${rt.prefix} — ${st}`,
-            category: rt.cat,
-            stars: rt.stars,
-            baseValue: rt.base,
-            lat,
-            lon,
-            subtitle: `${nearest.distKm < 45 ? nearest.hub.name : 'Zone Locale'} • Proximité`
-          };
-          this.realOsmById.set(id, item);
-          const a = this.getAsset(id);
-          a.distKm = haversineKm(centerLat, centerLon, a.lat, a.lon);
-          if (a.distKm <= GPS_RADIUS_KM) {
-            seen.add(id);
-            out.push(a);
+            const item = {
+              id,
+              name: `${rt.prefix} — ${st}`,
+              category: rt.cat,
+              stars: rt.stars,
+              baseValue: rt.base,
+              lat,
+              lon,
+              subtitle: `${nearest.distKm < 45 ? nearest.hub.name : 'Quartier Local'} • En attente GPS/OSM`
+            };
+            this.realOsmById.set(id, item);
+            const a = this.getAsset(id);
+            a.distKm = haversineKm(centerLat, centerLon, a.lat, a.lon);
+            if (a.distKm <= GPS_RADIUS_KM) {
+              seen.add(id);
+              out.push(a);
+            }
           }
         }
         return out;
@@ -1240,60 +1243,110 @@
 
       async fetchRealNearbyOSM(lat, lon, cacheKey) {
         this.realOsmFetchingKey = cacheKey;
-        const delta = 0.0085;
-        const viewbox = `${lon - delta},${lat + delta},${lon + delta},${lat - delta}`;
-        const queries = [
-          { q: 'boulangerie', cat: 'retail', stars: 2, base: 75000 },
-          { q: 'pharmacie', cat: 'retail', stars: 3, base: 145000 },
-          { q: 'supermarche', cat: 'retail', stars: 3, base: 240000 },
-          { q: 'restaurant', cat: 'retail', stars: 3, base: 115000 },
-          { q: 'gare', cat: 'landmark', stars: 4, base: 780000 },
-          { q: 'parc', cat: 'landmark', stars: 4, base: 920000 }
-        ];
+        const radiusMeters = 1000;
+        const overpassQuery = `
+          [out:json][timeout:12];
+          (
+            node["shop"]["name"](around:${radiusMeters},${lat},${lon});
+            way["shop"]["name"](around:${radiusMeters},${lat},${lon});
+            node["amenity"~"restaurant|cafe|bar|fast_food|pharmacy|bank|cinema|theatre|hospital|school|university|marketplace|post_office"]["name"](around:${radiusMeters},${lat},${lon});
+            way["amenity"~"restaurant|cafe|bar|fast_food|pharmacy|bank|cinema|theatre|hospital|school|university|marketplace|post_office"]["name"](around:${radiusMeters},${lat},${lon});
+            node["tourism"~"hotel|museum|attraction|monument|viewpoint"]["name"](around:${radiusMeters},${lat},${lon});
+            way["tourism"~"hotel|museum|attraction|monument|viewpoint"]["name"](around:${radiusMeters},${lat},${lon});
+            node["railway"="station"]["name"](around:${radiusMeters},${lat},${lon});
+            way["leisure"~"park|stadium|garden"]["name"](around:${radiusMeters},${lat},${lon});
+            way["highway"~"primary|secondary|tertiary|residential|pedestrian"]["name"](around:650,${lat},${lon});
+          );
+          out center 90;
+        `;
 
         try {
+          const res = await fetch('https://overpass-api.de/api/interpreter', {
+            method: 'POST',
+            body: `data=${encodeURIComponent(overpassQuery)}`
+          });
+          if (!res.ok) throw new Error('Overpass indisponible');
+          const data = await res.json();
+          const elements = Array.isArray(data?.elements) ? data.elements : [];
           const parsed = [];
-          for (const c of queries) {
-            const url = `https://nominatim.openstreetmap.org/search?format=json&limit=6&bounded=1&viewbox=${encodeURIComponent(viewbox)}&q=${encodeURIComponent(c.q)}`;
-            try {
-              const res = await fetch(url, { headers: { 'Accept-Language': 'fr' } });
-              if (!res.ok) continue;
-              const rows = await res.json();
-              if (!Array.isArray(rows)) continue;
-              for (const r of rows) {
-                const eLat = parseFloat(r.lat);
-                const eLon = parseFloat(r.lon);
-                if (!Number.isFinite(eLat) || !Number.isFinite(eLon)) continue;
-                const distKm = haversineKm(lat, lon, eLat, eLon);
-                if (distKm > GPS_RADIUS_KM) continue;
-                const parts = String(r.display_name || '').split(',').map((s) => s.trim());
-                const shortName = parts[0] || c.q;
-                const normName = shortName.toLowerCase();
-                if (parsed.some((ex) => ex.name.toLowerCase() === normName || haversineKm(ex.lat, ex.lon, eLat, eLon) < 0.045)) continue;
-                const baseSlot = hash32(Math.round((eLat + 90) * 1e5) ^ Math.round((eLon + 180) * 1e5)) % LOCAL_TOTAL;
-                const alignedOffset = (parsed.length % 3 === 0) ? (3 - (baseSlot % 3)) % 3 : 0;
-                const stableId = LOCAL_START_ID + ((baseSlot + alignedOffset) % LOCAL_TOTAL);
-                const item = {
-                  id: stableId,
-                  name: shortName,
-                  category: c.cat,
-                  stars: c.stars,
-                  baseValue: c.base,
-                  lat: eLat,
-                  lon: eLon,
-                  distKm,
-                  subtitle: `${parts.slice(1, 2).join(', ') || CATEGORY_META[c.cat].label} • Réel`
-                };
-                parsed.push(item);
-                this.realOsmById.set(stableId, item);
-              }
-            } catch (err) {}
+
+          for (const el of elements) {
+            const tags = el.tags || {};
+            const rawName = (tags.name || '').trim();
+            if (!rawName || rawName.length < 2) continue;
+            const eLat = el.lat ?? el.center?.lat;
+            const eLon = el.lon ?? el.center?.lon;
+            if (!Number.isFinite(eLat) || !Number.isFinite(eLon)) continue;
+
+            const distKm = haversineKm(lat, lon, eLat, eLon);
+            if (distKm > GPS_RADIUS_KM) continue;
+
+            const normName = rawName.toLowerCase();
+            if (parsed.some((ex) => ex.name.toLowerCase() === normName || haversineKm(ex.lat, ex.lon, eLat, eLon) < 0.025)) continue;
+
+            let cat = 'retail';
+            let stars = 2;
+            let base = 95000;
+            let typeLabel = 'Commerce';
+
+            if (tags.highway) {
+              cat = 'street';
+              stars = 3;
+              base = 340000;
+              typeLabel = 'Rue / Avenue';
+            } else if (tags.railway === 'station' || tags.tourism === 'museum' || tags.tourism === 'monument' || tags.tourism === 'attraction' || tags.leisure === 'park' || tags.leisure === 'stadium') {
+              cat = 'landmark';
+              stars = 4;
+              base = 880000;
+              typeLabel = tags.railway ? 'Gare' : (tags.leisure ? 'Parc / Stade' : 'Monument');
+            } else if (tags.tourism === 'hotel') {
+              cat = 'retail';
+              stars = 4;
+              base = 520000;
+              typeLabel = 'Hôtel';
+            } else if (tags.amenity === 'pharmacy' || tags.amenity === 'bank' || tags.shop === 'supermarket') {
+              cat = 'retail';
+              stars = 3;
+              base = 210000;
+              typeLabel = tags.amenity === 'pharmacy' ? 'Pharmacie' : (tags.amenity === 'bank' ? 'Banque' : 'Supermarché');
+            } else if (tags.shop === 'bakery') {
+              typeLabel = 'Boulangerie';
+              base = 85000;
+            } else if (tags.amenity === 'restaurant' || tags.amenity === 'cafe' || tags.amenity === 'bar') {
+              typeLabel = tags.amenity === 'cafe' ? 'Café' : (tags.amenity === 'bar' ? 'Bar' : 'Restaurant');
+              base = 115000;
+            }
+
+            const streetAddr = [tags['addr:housenumber'], tags['addr:street']].filter(Boolean).join(' ');
+            const cityAddr = tags['addr:city'] || '';
+            const subtitle = [typeLabel, streetAddr || cityAddr].filter(Boolean).join(' • ');
+
+            const baseSlot = hash32((el.id || 1) * 2654435761) % LOCAL_TOTAL;
+            const alignedOffset = (parsed.length % 3 === 0) ? (3 - (baseSlot % 3)) % 3 : 0;
+            const stableId = LOCAL_START_ID + ((baseSlot + alignedOffset) % LOCAL_TOTAL);
+
+            const item = {
+              id: stableId,
+              name: rawName,
+              category: cat,
+              stars,
+              baseValue: base,
+              lat: eLat,
+              lon: eLon,
+              distKm,
+              subtitle
+            };
+            parsed.push(item);
+            this.realOsmById.set(stableId, item);
           }
+
           parsed.sort((a, b) => a.distKm - b.distKm);
           if (parsed.length > 0) {
             this.realOsmCache.set(cacheKey, parsed);
             this.renderAssetList();
           }
+        } catch (err) {
+          // Fallback silencieux si Overpass est temporairement saturé
         } finally {
           if (this.realOsmFetchingKey === cacheKey) this.realOsmFetchingKey = null;
         }
