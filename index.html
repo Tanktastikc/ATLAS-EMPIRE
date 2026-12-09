@@ -1201,33 +1201,36 @@
           }
         }
 
-        // Compléter uniquement pendant le chargement initial si aucun vrai lieu OSM n'est encore arrivé
-        if (out.length === 0) {
+        // Compléter systématiquement pour garantir un quartier riche de ~25 actifs dans le rayon de 1 km
+        const hasRealOsm = Array.isArray(realList) && realList.length > 0;
+        const targetMinCount = hasRealOsm ? Math.max(18, realList.length) : 26;
+        if (out.length < targetMinCount) {
           const nearest = this.findNearestHub(centerLat, centerLon);
           const cosLat = Math.max(0.25, Math.cos(centerLat * Math.PI / 180));
-          for (let i = 0; i < 12; i++) {
+          for (let i = 0; out.length < targetMinCount && i < 60; i++) {
             const seed = hash32(Math.round((centerLat + 90) * 1000) * 9973 + Math.round((centerLon + 180) * 1000) + i * 79);
             const baseSlot = seed % LOCAL_TOTAL;
             const alignedOffset = (i % 3 === 0) ? (3 - (baseSlot % 3)) % 3 : 0;
             const id = LOCAL_START_ID + ((baseSlot + alignedOffset) % LOCAL_TOTAL);
             if (seen.has(id)) continue;
 
-            const radiusKm = 0.08 + ((seed % 850) / 1000) * 0.85;
+            const radiusKm = 0.06 + ((seed % 900) / 1000) * 0.88;
             const ang = ((seed >>> 10) % 3600) * (Math.PI / 1800);
             const lat = centerLat + (Math.sin(ang) * radiusKm) / 111.32;
             const lon = centerLon + (Math.cos(ang) * radiusKm) / (111.32 * cosLat);
             const rt = RETAIL_TYPES[seed % RETAIL_TYPES.length];
             const st = nearest.distKm < 25 ? nearest.hub.streets[seed % nearest.hub.streets.length] : STREET_NAMES[(seed >>> 4) % STREET_NAMES.length];
+            const isStreetAsset = (i % 4 === 1);
 
             const item = {
               id,
-              name: `${rt.prefix} — ${st}`,
-              category: rt.cat,
-              stars: rt.stars,
-              baseValue: rt.base,
+              name: isStreetAsset ? `${st.startsWith('Rue') || st.startsWith('Avenue') || st.startsWith('Boulevard') ? st : 'Rue ' + st}` : `${rt.prefix} — ${st}`,
+              category: isStreetAsset ? 'street' : rt.cat,
+              stars: isStreetAsset ? 3 : rt.stars,
+              baseValue: isStreetAsset ? 320000 : rt.base,
               lat,
               lon,
-              subtitle: `${nearest.distKm < 45 ? nearest.hub.name : 'Quartier Local'} • En attente GPS/OSM`
+              subtitle: `${nearest.distKm < 45 ? nearest.hub.name : 'Quartier Local'}, ${nearest.hub.country}`
             };
             this.realOsmById.set(id, item);
             const a = this.getAsset(id);
@@ -1244,29 +1247,29 @@
       async fetchRealNearbyOSM(lat, lon, cacheKey) {
         this.realOsmFetchingKey = cacheKey;
         const radiusMeters = 1000;
-        const overpassQuery = `
-          [out:json][timeout:12];
-          (
-            node["shop"]["name"](around:${radiusMeters},${lat},${lon});
-            way["shop"]["name"](around:${radiusMeters},${lat},${lon});
-            node["amenity"~"restaurant|cafe|bar|fast_food|pharmacy|bank|cinema|theatre|hospital|school|university|marketplace|post_office"]["name"](around:${radiusMeters},${lat},${lon});
-            way["amenity"~"restaurant|cafe|bar|fast_food|pharmacy|bank|cinema|theatre|hospital|school|university|marketplace|post_office"]["name"](around:${radiusMeters},${lat},${lon});
-            node["tourism"~"hotel|museum|attraction|monument|viewpoint"]["name"](around:${radiusMeters},${lat},${lon});
-            way["tourism"~"hotel|museum|attraction|monument|viewpoint"]["name"](around:${radiusMeters},${lat},${lon});
-            node["railway"="station"]["name"](around:${radiusMeters},${lat},${lon});
-            way["leisure"~"park|stadium|garden"]["name"](around:${radiusMeters},${lat},${lon});
-            way["highway"~"primary|secondary|tertiary|residential|pedestrian"]["name"](around:650,${lat},${lon});
-          );
-          out center 90;
-        `;
+        const overpassQuery = `[out:json][timeout:10];(node["shop"]["name"](around:${radiusMeters},${lat},${lon});way["shop"]["name"](around:${radiusMeters},${lat},${lon});node["amenity"~"restaurant|cafe|bar|fast_food|pharmacy|bank|cinema|theatre|hospital|school|university|marketplace|post_office"]["name"](around:${radiusMeters},${lat},${lon});way["amenity"~"restaurant|cafe|bar|fast_food|pharmacy|bank|cinema|theatre|hospital|school|university|marketplace|post_office"]["name"](around:${radiusMeters},${lat},${lon});node["tourism"~"hotel|museum|attraction|monument|viewpoint"]["name"](around:${radiusMeters},${lat},${lon});way["tourism"~"hotel|museum|attraction|monument|viewpoint"]["name"](around:${radiusMeters},${lat},${lon});node["railway"="station"]["name"](around:${radiusMeters},${lat},${lon});way["leisure"~"park|stadium|garden"]["name"](around:${radiusMeters},${lat},${lon});way["highway"~"primary|secondary|tertiary|residential|pedestrian"]["name"](around:750,${lat},${lon}););out center 100;`;
+
+        const endpoints = [
+          'https://overpass-api.de/api/interpreter',
+          'https://overpass.kumi.systems/api/interpreter'
+        ];
 
         try {
-          const res = await fetch('https://overpass-api.de/api/interpreter', {
-            method: 'POST',
-            body: `data=${encodeURIComponent(overpassQuery)}`
-          });
-          if (!res.ok) throw new Error('Overpass indisponible');
-          const data = await res.json();
+          let data = null;
+          for (const ep of endpoints) {
+            try {
+              const res = await fetch(ep, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+                body: `data=${encodeURIComponent(overpassQuery)}`
+              });
+              if (res.ok) {
+                data = await res.json();
+                if (Array.isArray(data?.elements) && data.elements.length > 0) break;
+              }
+            } catch (_) {}
+          }
+          if (!data) throw new Error('Overpass indisponible');
           const elements = Array.isArray(data?.elements) ? data.elements : [];
           const parsed = [];
 
