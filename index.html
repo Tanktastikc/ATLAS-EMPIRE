@@ -71,8 +71,8 @@
     <div class="flex items-center gap-1.5 sm:gap-3 flex-1 justify-center min-w-0 max-w-2xl">
       <div class="glass-card rounded-xl sm:rounded-2xl px-2.5 sm:px-3 py-1 sm:py-1.5 flex-1 min-w-0">
         <div class="flex items-center justify-between text-[9px] sm:text-[10px] uppercase tracking-wider text-slate-400 font-bold">
-          <span>Cash</span>
-          <span id="cashLimitWarn" class="hidden text-rose-400 font-extrabold">MAX</span>
+          <span>Cash (Coffre Loyers)</span>
+          <span id="cashLimitWarn" class="hidden text-rose-400 font-extrabold">COFFRE PLEIN</span>
         </div>
         <div class="flex items-baseline justify-between gap-1 mt-0.5">
           <span id="hudCash" class="text-xs sm:text-base font-black text-white tabular-nums truncate">120 000 €</span>
@@ -198,29 +198,35 @@
         </div>
 
         <div class="absolute bottom-3 right-3 hidden sm:block px-3 py-1 rounded-xl bg-slate-950/80 border border-white/10 text-[11px] text-slate-300">
-          Cliquez sur un marqueur pour ouvrir l'actif • 1 actif sur 3 est 100 % libre
+          Cliquez sur un marqueur pour ouvrir l'actif • Pays/Région/Dép. : strictement dedans • Communes alentour
         </div>
       </div>
 
       <aside class="w-full lg:w-[410px] h-[58%] lg:h-full glass-panel border-t lg:border-t-0 lg:border-l border-white/10 flex flex-col shrink-0 min-h-0">
         <div class="p-2.5 sm:p-3 border-b border-white/10 space-y-1.5 sm:space-y-2 shrink-0">
-          <div class="flex items-center justify-between text-[11px] px-0.5">
+          <div class="flex items-center justify-between text-[11px] px-0.5 gap-2">
             <span id="radarSourceLabel" class="font-extrabold text-emerald-400 truncate">📡 Radar GPS : ≤ 1,0 km</span>
             <span id="nearbyRadiusCount" class="text-slate-400 font-bold tabular-nums shrink-0">Chargement...</span>
           </div>
+          <div id="territorialZoneBadge" class="text-[10px] text-amber-300/90 font-semibold truncate px-0.5">
+            🌍 Zone actuelle : France • Île-de-France • Hauts-de-Seine
+          </div>
           <input id="assetSearchInput" oninput="game.onSearchOrFilterChange()" type="text"
-            placeholder="Rechercher un vrai lieu, rue, commerce..."
+            placeholder="Rechercher un vrai lieu, commune, région, pays..."
             class="w-full bg-slate-950 border border-white/15 rounded-xl px-3 py-1.5 sm:py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
           <div class="grid grid-cols-2 gap-1.5">
             <select id="assetCatFilter" onchange="game.onSearchOrFilterChange()"
               class="bg-slate-950 border border-white/15 rounded-xl px-2 py-1.5 text-xs font-bold text-slate-200 focus:outline-none focus:border-amber-400 cursor-pointer">
-              <option value="all">🌐 Tous les actifs</option>
-              <option value="auctions">🔨 Enchères IA (1/20e)</option>
-              <option value="country">🌍 195 Pays</option>
-              <option value="city">🏘️ 1,2M Communes</option>
-              <option value="landmark">🏛️ Monuments</option>
-              <option value="street">🛣️ Rues & Avenues</option>
-              <option value="retail">🛍️ Commerces</option>
+              <option value="all">🌐 Tous accessibles ici</option>
+              <option value="territory">🗺️ Pays, Région & Dép. (Dedans)</option>
+              <option value="city">🏘️ Communes alentour</option>
+              <option value="country">🌍 Pays (Strictement dedans)</option>
+              <option value="region">🧭 Région (Strictement dedans)</option>
+              <option value="department">🏛️ Département (Strictement dedans)</option>
+              <option value="landmark">🗿 Monuments (≤ 1 km)</option>
+              <option value="street">🛣️ Rues & Avenues (≤ 1 km)</option>
+              <option value="retail">🛍️ Commerces (≤ 1 km)</option>
+              <option value="auctions">🔨 Enchères IA</option>
               <option value="owned">♛ Mes Biens</option>
             </select>
             <select id="assetSortSelect" onchange="game.onSearchOrFilterChange()"
@@ -249,17 +255,17 @@
           <div class="glass-card rounded-2xl p-3 sm:p-4">
             <div class="text-[10px] sm:text-[11px] uppercase tracking-wider text-slate-400 font-bold">Revenus Bruts / h</div>
             <div id="portGrossHour" class="text-base sm:text-2xl font-black text-emerald-400 mt-1 tabular-nums">+0 € / h</div>
-            <div class="text-[11px] text-slate-400 mt-1">Boosté par Collections & Landlord</div>
+            <div class="text-xs text-slate-400 mt-1">Boosté par Collections & Landlord</div>
           </div>
           <div class="glass-card rounded-2xl p-3 sm:p-4">
             <div class="text-[10px] sm:text-[11px] uppercase tracking-wider text-slate-400 font-bold">Charges & Dividendes / h</div>
             <div id="portCostHour" class="text-base sm:text-2xl font-black text-rose-400 mt-1 tabular-nums">-0 € / h</div>
-            <div id="portDividendSub" class="text-[11px] text-slate-400 mt-1">Réduit par Innovateur</div>
+            <div id="portDividendSub" class="text-xs text-slate-400 mt-1">Réduit par Innovateur</div>
           </div>
           <div class="glass-card rounded-2xl p-3 sm:p-4">
             <div class="text-[10px] sm:text-[11px] uppercase tracking-wider text-slate-400 font-bold">Emplacements Biens</div>
             <div id="portSlotsSummary" class="text-base sm:text-2xl font-black text-amber-300 mt-1 tabular-nums">0 / 15</div>
-            <div class="text-[11px] text-slate-400 mt-1">Compétence Magnat (+5/niv)</div>
+            <div class="text-xs text-slate-400 mt-1">Compétence Magnat (+5/niv)</div>
           </div>
         </div>
         <div id="portfolioListContainer" class="space-y-2.5"></div>
@@ -292,7 +298,7 @@
 
         <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
           <h3 class="text-sm sm:text-base font-black text-white">✈️ Destinations Express du Majordome</h3>
-          <p class="text-xs text-slate-400">Envoyez instantanément votre Majordome dans une métropole mondiale pour acheter des vrais biens sur place pendant 30 minutes (max 4 expéditions / jour).</p>
+          <p class="text-xs text-slate-400">Envoyez instantanément votre Majordome dans une métropole mondiale pour acheter des vrais biens, la commune, le département, la région et le pays sur place pendant 30 minutes (max 4 expéditions / jour).</p>
           <div id="butlerPresetsGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
         </div>
       </div>
@@ -306,7 +312,7 @@
           <div class="flex items-center justify-between">
             <div>
               <h3 class="text-sm sm:text-base font-black text-white">🤝 Cartel Immobilier (Max 3 Alliés)</h3>
-              <p class="text-xs text-slate-400">Partagez le coût des OPA conjointes sur les monuments et pays.</p>
+              <p class="text-xs text-slate-400">Partagez le coût des OPA conjointes sur les monuments, communes, départements, régions et pays.</p>
             </div>
             <span id="cartelCountBadge" class="px-2.5 py-1 rounded-full bg-purple-500/20 text-purple-300 font-black text-xs">0 / 3 alliés actifs</span>
           </div>
@@ -346,7 +352,7 @@
         </div>
 
         <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
-          <h3 class="text-sm sm:text-base font-black text-amber-300">🔨 Lots aux Enchères en Direct</h3>
+          <h3 class="text-sm sm:text-base font-black text-amber-300">🔨 Lots aux Enchères en Direct (les IA surenchérissent en temps réel)</h3>
           <div id="auctionRoomGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
         </div>
 
@@ -414,12 +420,15 @@
   <div id="toastContainer" class="fixed top-20 right-3 left-3 sm:left-auto sm:w-96 flex flex-col gap-2 z-50 pointer-events-none"></div>
 
   <script>
-    const STORAGE_KEY = 'landlord_tycoon_world_50m_v2';
+    const STORAGE_KEY = 'landlord_tycoon_world_50m_v3';
     const TOTAL_SHARES = 1000;
     const GPS_RADIUS_KM = 1.0;
+    const SURROUNDING_CITY_RADIUS_KM = 12.0;
     const COUNTRY_COUNT = 195;
-    const CITY_COUNT = 1200000;
-    const LOCAL_START_ID = COUNTRY_COUNT + CITY_COUNT;
+    const REGION_START_ID = 195;
+    const DEPT_START_ID = 15000;
+    const CITY_START_ID = 100000;
+    const LOCAL_START_ID = 1400000;
     const TOTAL_WORLD_ASSETS = 50000000;
     const LOCAL_TOTAL = TOTAL_WORLD_ASSETS - LOCAL_START_ID;
     const TOTAL_AI_MAGNATES = 500000;
@@ -476,6 +485,16 @@
       return (x ^ (x >>> 16)) >>> 0;
     }
 
+    function hashString(str) {
+      let h = 2166136261 >>> 0;
+      const s = String(str || '');
+      for (let i = 0; i < s.length; i++) {
+        h ^= s.charCodeAt(i);
+        h = Math.imul(h, 16777619) >>> 0;
+      }
+      return h >>> 0;
+    }
+
     function fmtMoney(v) {
       const val = Math.round(v || 0);
       const abs = Math.abs(val);
@@ -507,11 +526,13 @@
     }
 
     const CATEGORY_META = {
-      country:  { label: 'Pays',     icon: '🌍', color: '#F59E0B' },
-      city:     { label: 'Commune',  icon: '🏘️', color: '#38BDF8' },
-      landmark: { label: 'Monument', icon: '🏛️', color: '#A855F7' },
-      street:   { label: 'Rue',      icon: '🛣️', color: '#64748B' },
-      retail:   { label: 'Commerce', icon: '🛍️', color: '#10B981' }
+      country:    { label: 'Pays',        icon: '🌍', color: '#F59E0B' },
+      region:     { label: 'Région',      icon: '🧭', color: '#F97316' },
+      department: { label: 'Département', icon: '🏛️', color: '#EC4899' },
+      city:       { label: 'Commune',     icon: '🏘️', color: '#38BDF8' },
+      landmark:   { label: 'Monument',    icon: '🗿', color: '#A855F7' },
+      street:     { label: 'Rue',         icon: '🛣️', color: '#64748B' },
+      retail:     { label: 'Commerce',    icon: '🛍️', color: '#10B981' }
     };
 
     const WORLD_CONTINENT_POLYS = [
@@ -531,7 +552,27 @@
     ];
 
     const MAJOR_HUBS = [
-      { name: 'Saint-Cloud', country: 'France', flag: '🇫🇷', lat: 48.8436, lon: 2.2145, pop: 30000,
+      {
+        name: 'Saint-Cloud',
+        department: 'Hauts-de-Seine (92)',
+        region: 'Île-de-France',
+        country: 'France',
+        countryCode: 'FR',
+        flag: '🇫🇷',
+        lat: 48.8436,
+        lon: 2.2145,
+        pop: 30000,
+        surroundingCities: [
+          { name: 'Saint-Cloud', lat: 48.8436, lon: 2.2145, pop: 30000, isCurrent: true },
+          { name: 'Boulogne-Billancourt', lat: 48.8397, lon: 2.2399, pop: 121000 },
+          { name: 'Suresnes', lat: 48.8711, lon: 2.2292, pop: 49000 },
+          { name: 'Garches', lat: 48.8458, lon: 2.1872, pop: 17800 },
+          { name: 'Sèvres', lat: 48.8239, lon: 2.2114, pop: 23500 },
+          { name: 'Ville-d’Avray', lat: 48.8264, lon: 2.1886, pop: 11200 },
+          { name: 'Rueil-Malmaison', lat: 48.8769, lon: 2.1893, pop: 78500 },
+          { name: 'Marnes-la-Coquette', lat: 48.8303, lon: 2.1767, pop: 1800 },
+          { name: 'Puteaux', lat: 48.8847, lon: 2.2396, pop: 44800 }
+        ],
         landmarks: [
           { name: 'Domaine National de Saint-Cloud', cat: 'landmark', stars: 5, lat: 48.8385, lon: 2.2175, base: 1850000 },
           { name: 'Gare de Saint-Cloud (SNCF)', cat: 'landmark', stars: 4, lat: 48.8446, lon: 2.2178, base: 680000 },
@@ -539,7 +580,25 @@
         ],
         streets: ['Boulevard de la République', 'Rue Dailly', 'Avenue du Palais', 'Rue Gounod', 'Avenue de Longchamp', 'Rue Tahère', 'Boulevard Henri Sellier', 'Rue Royale']
       },
-      { name: 'Paris', country: 'France', flag: '🇫🇷', lat: 48.8566, lon: 2.3522, pop: 2140000,
+      {
+        name: 'Paris',
+        department: 'Paris (75)',
+        region: 'Île-de-France',
+        country: 'France',
+        countryCode: 'FR',
+        flag: '🇫🇷',
+        lat: 48.8566,
+        lon: 2.3522,
+        pop: 2140000,
+        surroundingCities: [
+          { name: 'Paris', lat: 48.8566, lon: 2.3522, pop: 2140000, isCurrent: true },
+          { name: 'Neuilly-sur-Seine', lat: 48.8848, lon: 2.2685, pop: 59500 },
+          { name: 'Levallois-Perret', lat: 48.8932, lon: 2.2879, pop: 67000 },
+          { name: 'Issy-les-Moulineaux', lat: 48.8245, lon: 2.2743, pop: 68000 },
+          { name: 'Vincennes', lat: 48.8473, lon: 2.4392, pop: 49800 },
+          { name: 'Montreuil', lat: 48.8638, lon: 2.4485, pop: 111000 },
+          { name: 'Saint-Denis', lat: 48.9362, lon: 2.3574, pop: 113000 }
+        ],
         landmarks: [
           { name: 'Tour Eiffel', cat: 'landmark', stars: 5, lat: 48.8584, lon: 2.2945, base: 4500000 },
           { name: 'Musée du Louvre', cat: 'landmark', stars: 5, lat: 48.8606, lon: 2.3376, base: 4200000 },
@@ -547,48 +606,106 @@
         ],
         streets: ['Avenue des Champs-Élysées', 'Rue de Rivoli', 'Boulevard Saint-Germain', 'Boulevard Haussmann']
       },
-      { name: 'Londres', country: 'Royaume-Uni', flag: '🇬🇧', lat: 51.5074, lon: -0.1278, pop: 8980000,
+      {
+        name: 'Londres',
+        department: 'City of Westminster',
+        region: 'Grand Londres',
+        country: 'Royaume-Uni',
+        countryCode: 'GB',
+        flag: '🇬🇧',
+        lat: 51.5074,
+        lon: -0.1278,
+        pop: 8980000,
+        surroundingCities: [
+          { name: 'Westminster', lat: 51.4975, lon: -0.1357, pop: 261000, isCurrent: true },
+          { name: 'Kensington & Chelsea', lat: 51.4991, lon: -0.1938, pop: 156000 },
+          { name: 'Camden', lat: 51.5390, lon: -0.1426, pop: 270000 },
+          { name: 'Southwark', lat: 51.5036, lon: -0.0880, pop: 318000 }
+        ],
         landmarks: [{ name: 'Big Ben & Palais de Westminster', cat: 'landmark', stars: 5, lat: 51.5007, lon: -0.1246, base: 4300000 }],
         streets: ['Oxford Street', 'Regent Street', 'Piccadilly', 'Baker Street']
       },
-      { name: 'New York', country: 'États-Unis', flag: '🇺🇸', lat: 40.7128, lon: -74.0060, pop: 8336000,
+      {
+        name: 'New York',
+        department: 'New York County (Manhattan)',
+        region: 'État de New York',
+        country: 'États-Unis',
+        countryCode: 'US',
+        flag: '🇺🇸',
+        lat: 40.7128,
+        lon: -74.0060,
+        pop: 8336000,
+        surroundingCities: [
+          { name: 'New York City', lat: 40.7128, lon: -74.0060, pop: 8336000, isCurrent: true },
+          { name: 'Jersey City', lat: 40.7178, lon: -74.0431, pop: 292000 },
+          { name: 'Hoboken', lat: 40.7440, lon: -74.0324, pop: 60000 },
+          { name: 'Weehawken', lat: 40.7695, lon: -74.0204, pop: 17000 }
+        ],
         landmarks: [
           { name: 'Empire State Building', cat: 'landmark', stars: 5, lat: 40.7484, lon: -73.9857, base: 4800000 },
           { name: 'Times Square (Manhattan)', cat: 'landmark', stars: 5, lat: 40.7580, lon: -73.9855, base: 4500000 }
         ],
         streets: ['5th Avenue', 'Broadway', 'Wall Street', 'Madison Avenue']
       },
-      { name: 'Tokyo', country: 'Japon', flag: '🇯🇵', lat: 35.6762, lon: 139.6503, pop: 13960000,
+      {
+        name: 'Tokyo',
+        department: 'Arrondissement de Chiyoda',
+        region: 'Préfecture de Tokyo',
+        country: 'Japon',
+        countryCode: 'JP',
+        flag: '🇯🇵',
+        lat: 35.6762,
+        lon: 139.6503,
+        pop: 13960000,
+        surroundingCities: [
+          { name: 'Chiyoda-ku', lat: 35.6940, lon: 139.7536, pop: 67000, isCurrent: true },
+          { name: 'Minato-ku', lat: 35.6581, lon: 139.7514, pop: 260000 },
+          { name: 'Shinjuku-ku', lat: 35.6938, lon: 139.7034, pop: 349000 },
+          { name: 'Shibuya-ku', lat: 35.6618, lon: 139.7041, pop: 243000 }
+        ],
         landmarks: [{ name: 'Tour de Tokyo (Minato)', cat: 'landmark', stars: 5, lat: 35.6586, lon: 139.7454, base: 3800000 }],
         streets: ['Chuo-dori (Ginza)', 'Omotesando', 'Shinjuku-dori']
       },
-      { name: 'Dubaï', country: 'Émirats Arabes Unis', flag: '🇦🇪', lat: 25.2048, lon: 55.2708, pop: 3331000,
+      {
+        name: 'Dubaï',
+        department: 'Secteur Downtown Dubai',
+        region: 'Émirat de Dubaï',
+        country: 'Émirats Arabes Unis',
+        countryCode: 'AE',
+        flag: '🇦🇪',
+        lat: 25.2048,
+        lon: 55.2708,
+        pop: 3331000,
+        surroundingCities: [
+          { name: 'Dubaï', lat: 25.2048, lon: 55.2708, pop: 3331000, isCurrent: true },
+          { name: 'Charjah (Sharjah)', lat: 25.3463, lon: 55.4209, pop: 1800000 }
+        ],
         landmarks: [{ name: 'Burj Khalifa (Dubaï)', cat: 'landmark', stars: 5, lat: 25.1972, lon: 55.2744, base: 4950000 }],
         streets: ['Sheikh Zayed Road', 'Jumeirah Beach Road']
       }
     ];
 
     const ALL_195_COUNTRIES = [
-      { name: 'France', flag: '🇫🇷', lat: 46.6034, lon: 1.8883, val: 95000000 },
-      { name: 'États-Unis', flag: '🇺🇸', lat: 39.8283, lon: -98.5795, val: 145000000 },
-      { name: 'Japon', flag: '🇯🇵', lat: 36.2048, lon: 138.2529, val: 110000000 },
-      { name: 'Royaume-Uni', flag: '🇬🇧', lat: 54.0036, lon: -2.5478, val: 98000000 },
-      { name: 'Allemagne', flag: '🇩🇪', lat: 51.1657, lon: 10.4515, val: 105000000 },
-      { name: 'Italie', flag: '🇮🇹', lat: 41.8719, lon: 12.5674, val: 88000000 },
-      { name: 'Espagne', flag: '🇪🇸', lat: 40.4637, lon: -3.7492, val: 82000000 },
-      { name: 'Suisse', flag: '🇨🇭', lat: 46.8182, lon: 8.2275, val: 92000000 },
-      { name: 'Canada', flag: '🇨🇦', lat: 56.1304, lon: -106.3468, val: 89000000 },
-      { name: 'Brésil', flag: '🇧🇷', lat: -14.2350, lon: -51.9253, val: 78000000 },
-      { name: 'Émirats Arabes Unis', flag: '🇦🇪', lat: 23.4241, lon: 53.8478, val: 94000000 },
-      { name: 'Singapour', flag: '🇸🇬', lat: 1.3521, lon: 103.8198, val: 86000000 },
-      { name: 'Australie', flag: '🇦🇺', lat: -25.2744, lon: 133.7751, val: 85000000 },
-      { name: 'Maroc', flag: '🇲🇦', lat: 31.7917, lon: -7.0926, val: 52000000 },
-      { name: 'Égypte', flag: '🇪🇬', lat: 26.8206, lon: 30.8025, val: 56000000 },
-      { name: 'Argentine', flag: '🇦🇷', lat: -38.4161, lon: -63.6167, val: 58000000 },
-      { name: 'Afrique du Sud', flag: '🇿🇦', lat: -30.5595, lon: 22.9375, val: 54000000 },
-      { name: 'Belgique', flag: '🇧🇪', lat: 50.5039, lon: 4.4699, val: 68000000 },
-      { name: 'Pays-Bas', flag: '🇳🇱', lat: 52.1326, lon: 5.2913, val: 74000000 },
-      { name: 'Portugal', flag: '🇵🇹', lat: 39.3999, lon: -8.2245, val: 62000000 }
+      { code: 'FR', name: 'France', flag: '🇫🇷', lat: 46.6034, lon: 1.8883, val: 95000000 },
+      { code: 'US', name: 'États-Unis', flag: '🇺🇸', lat: 39.8283, lon: -98.5795, val: 145000000 },
+      { code: 'JP', name: 'Japon', flag: '🇯🇵', lat: 36.2048, lon: 138.2529, val: 110000000 },
+      { code: 'GB', name: 'Royaume-Uni', flag: '🇬🇧', lat: 54.0036, lon: -2.5478, val: 98000000 },
+      { code: 'DE', name: 'Allemagne', flag: '🇩🇪', lat: 51.1657, lon: 10.4515, val: 105000000 },
+      { code: 'IT', name: 'Italie', flag: '🇮🇹', lat: 41.8719, lon: 12.5674, val: 88000000 },
+      { code: 'ES', name: 'Espagne', flag: '🇪🇸', lat: 40.4637, lon: -3.7492, val: 82000000 },
+      { code: 'CH', name: 'Suisse', flag: '🇨🇭', lat: 46.8182, lon: 8.2275, val: 92000000 },
+      { code: 'CA', name: 'Canada', flag: '🇨🇦', lat: 56.1304, lon: -106.3468, val: 89000000 },
+      { code: 'BR', name: 'Brésil', flag: '🇧🇷', lat: -14.2350, lon: -51.9253, val: 78000000 },
+      { code: 'AE', name: 'Émirats Arabes Unis', flag: '🇦🇪', lat: 23.4241, lon: 53.8478, val: 94000000 },
+      { code: 'SG', name: 'Singapour', flag: '🇸🇬', lat: 1.3521, lon: 103.8198, val: 86000000 },
+      { code: 'AU', name: 'Australie', flag: '🇦🇺', lat: -25.2744, lon: 133.7751, val: 85000000 },
+      { code: 'MA', name: 'Maroc', flag: '🇲🇦', lat: 31.7917, lon: -7.0926, val: 52000000 },
+      { code: 'EG', name: 'Égypte', flag: '🇪🇬', lat: 26.8206, lon: 30.8025, val: 56000000 },
+      { code: 'AR', name: 'Argentine', flag: '🇦🇷', lat: -38.4161, lon: -63.6167, val: 58000000 },
+      { code: 'ZA', name: 'Afrique du Sud', flag: '🇿🇦', lat: -30.5595, lon: 22.9375, val: 54000000 },
+      { code: 'BE', name: 'Belgique', flag: '🇧🇪', lat: 50.5039, lon: 4.4699, val: 68000000 },
+      { code: 'NL', name: 'Pays-Bas', flag: '🇳🇱', lat: 52.1326, lon: 5.2913, val: 74000000 },
+      { code: 'PT', name: 'Portugal', flag: '🇵🇹', lat: 39.3999, lon: -8.2245, val: 62000000 }
     ];
 
     const STREET_NAMES = ['de la République', 'Victor Hugo', 'des Champs', 'Saint-Honoré', 'du Général de Gaulle', 'Jean Jaurès', 'Pasteur', 'de la Gare'];
@@ -614,7 +731,7 @@
     const AI_LAST_NAMES = ['Laurent', 'Mercier', 'Fontaine', 'Rousseau', 'Gauthier', 'Perrin', 'Morin', 'Blanc', 'Garnier', 'Chevalier'];
     const AI_AVATARS = ['👨‍💼', '👩‍💼', '🧔‍♂️', '👩‍🎨', '👨‍💻', '👩‍🔬', '🧑‍🚀', '🤵'];
     const AI_COLORS = ['#38BDF8', '#34D399', '#FBBF24', '#A855F7', '#F43F5E', '#FB923C'];
-    const ALL_CATS = ['country', 'city', 'landmark', 'street', 'retail'];
+    const ALL_CATS = ['country', 'region', 'department', 'city', 'landmark', 'street', 'retail'];
 
     function getAIMagnateByIndex(index) {
       const idx = ((index % TOTAL_AI_MAGNATES) + TOTAL_AI_MAGNATES) % TOTAL_AI_MAGNATES;
@@ -646,6 +763,12 @@
       return getAIMagnateByIndex(Number.isFinite(num) ? num : 0);
     }
 
+    function countryCodeToFlag(code) {
+      const cc = String(code || '').trim().toUpperCase();
+      if (cc.length !== 2) return '🌍';
+      return String.fromCodePoint(...[...cc].map((c) => 127397 + c.charCodeAt(0)));
+    }
+
     class LandlordPrestigeGame {
       constructor() {
         this.canvas = document.getElementById('cityCanvas');
@@ -658,6 +781,7 @@
         this.screenPins = [];
         this.selectedAssetId = null;
         this.modalDirectShares = 100;
+        this.modalSellShares = 10;
         this.isDraggingShare = false;
         this.diplomacyOffset = 0;
         this.gpsWatchId = null;
@@ -666,6 +790,8 @@
         this.realOsmCache = new Map();
         this.realOsmById = new Map();
         this.realOsmFetchingKey = null;
+        this.territorialCache = new Map();
+        this.territorialFetchingKey = null;
         this._autocompleteTimer = null;
         this._autocompleteCache = new Map();
         this._lastSuggestions = { map: [], butler: [] };
@@ -701,7 +827,7 @@
 
         if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
           const swCode = `
-            const CACHE_NAME = 'landlord-tycoon-v1';
+            const CACHE_NAME = 'landlord-tycoon-v3';
             self.addEventListener('install', (e) => self.skipWaiting());
             self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
             self.addEventListener('fetch', (e) => {
@@ -1018,6 +1144,20 @@
       getXpForNextLevel() { return Math.round(600 * Math.pow(1.38, this.state.level - 1)); }
       getMaxSlots() { return 15 + (this.state.skills.tycoon || 0) * 5; }
 
+      getUsedSlotsCount() {
+        let count = 0;
+        for (const h of Object.values(this.state.holdings)) {
+          if (h && h.shares > 0) count += 1;
+        }
+        return count;
+      }
+
+      canAcquireAssetSlot(assetId) {
+        const existing = this.state.holdings[assetId];
+        if (existing && existing.shares > 0) return true;
+        return this.getUsedSlotsCount() < this.getMaxSlots();
+      }
+
       getEscrowTotal() {
         let total = 0;
         for (const auc of Object.values(this.state.activeAuctions)) {
@@ -1061,6 +1201,276 @@
         return { hub: best, distKm: bestDist };
       }
 
+      // Détermine les frontières administratives exactes (Pays, Région, Département) dans lesquelles le joueur / Majordome se trouve,
+      // ainsi que la commune actuelle + les communes alentour.
+      getTerritorialContext(lat, lon) {
+        const key = `${lat.toFixed(3)}_${lon.toFixed(3)}`;
+        const cached = this.territorialCache.get(key);
+        if (cached) return cached;
+
+        if (this.territorialFetchingKey !== key) {
+          this.fetchTerritorialContext(lat, lon, key);
+        }
+
+        const nearest = this.findNearestHub(lat, lon);
+        const hub = nearest.hub;
+        const countryObj = ALL_195_COUNTRIES.find((c) => c.code === hub.countryCode) || ALL_195_COUNTRIES[0];
+        const countryIdx = Math.max(0, ALL_195_COUNTRIES.indexOf(countryObj));
+
+        const regName = hub.region;
+        const deptName = hub.department;
+        const regId = REGION_START_ID + (hashString(`${countryObj.code}_${regName}`) % (DEPT_START_ID - REGION_START_ID));
+        const deptId = DEPT_START_ID + (hashString(`${countryObj.code}_${regName}_${deptName}`) % (CITY_START_ID - DEPT_START_ID));
+
+        const items = [];
+        const registerItem = (spec) => {
+          this.realOsmById.set(spec.id, spec);
+          items.push(this.getAsset(spec.id));
+        };
+
+        // 1. Pays (strictement dedans)
+        registerItem({
+          id: countryIdx,
+          category: 'country',
+          name: `${countryObj.flag} ${countryObj.name}`,
+          subtitle: 'Pays • Vous êtes sur ce territoire',
+          lat: countryObj.lat,
+          lon: countryObj.lon,
+          stars: 5,
+          baseValue: countryObj.val,
+          isInsideTerritory: true,
+          accessRule: 'strict_inside'
+        });
+
+        // 2. Région (strictement dedans)
+        registerItem({
+          id: regId,
+          category: 'region',
+          name: `${countryObj.flag} Région ${regName}`,
+          subtitle: `Région (${countryObj.name}) • Vous êtes dedans`,
+          lat: hub.lat + 0.03,
+          lon: hub.lon + 0.03,
+          stars: 5,
+          baseValue: 28000000,
+          isInsideTerritory: true,
+          accessRule: 'strict_inside'
+        });
+
+        // 3. Département (strictement dedans)
+        registerItem({
+          id: deptId,
+          category: 'department',
+          name: `${countryObj.flag} ${deptName}`,
+          subtitle: `Département (${regName}) • Vous êtes dedans`,
+          lat: hub.lat + 0.012,
+          lon: hub.lon - 0.012,
+          stars: 4,
+          baseValue: 9500000,
+          isInsideTerritory: true,
+          accessRule: 'strict_inside'
+        });
+
+        // 4. Commune actuelle + Communes alentour
+        const cities = hub.surroundingCities || [{ name: hub.name, lat: hub.lat, lon: hub.lon, pop: hub.pop, isCurrent: true }];
+        cities.forEach((c, idx) => {
+          const dist = haversineKm(lat, lon, c.lat, c.lon);
+          if (dist <= SURROUNDING_CITY_RADIUS_KM || idx === 0) {
+            const cid = CITY_START_ID + (hashString(`${countryObj.code}_${c.name}`) % (LOCAL_START_ID - CITY_START_ID));
+            const val = Math.max(950000, Math.min(8500000, Math.round((c.pop || 25000) * 65)));
+            registerItem({
+              id: cid,
+              category: 'city',
+              name: `${countryObj.flag} Commune de ${c.name}`,
+              subtitle: idx === 0
+                ? `Votre commune actuelle • ${deptName}`
+                : `Commune limitrophe (${dist.toFixed(1)} km) • ${deptName}`,
+              lat: c.lat,
+              lon: c.lon,
+              stars: (c.pop || 0) > 100000 ? 4 : 3,
+              baseValue: val,
+              isInsideTerritory: idx === 0,
+              accessRule: 'surrounding_city'
+            });
+          }
+        });
+
+        return {
+          countryName: countryObj.name,
+          countryFlag: countryObj.flag,
+          regionName: regName,
+          departmentName: deptName,
+          cityName: cities[0]?.name || hub.name,
+          assets: items
+        };
+      }
+
+      async fetchTerritorialContext(lat, lon, key) {
+        this.territorialFetchingKey = key;
+        try {
+          // 1. Reverse geocoding Nominatim pour identifier le vrai Pays, Région, Département et Commune où se trouve le radar
+          const revUrl = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&zoom=10&addressdetails=1&accept-language=fr`;
+          const revRes = await fetch(revUrl);
+          if (!revRes.ok) throw new Error('Reverse geocode indisponible');
+          const rev = await revRes.json();
+          const addr = rev.address || {};
+
+          const cc = String(addr.country_code || 'fr').toUpperCase();
+          const flag = countryCodeToFlag(cc);
+          const countryName = addr.country || 'France';
+          const regionName = addr.state || addr.region || 'Région locale';
+          const deptName = addr.county || addr.state_district || addr.city_district || 'Département local';
+          const currentCity = addr.city || addr.town || addr.village || addr.municipality || 'Commune actuelle';
+
+          this.state.gpsCity = currentCity;
+          this.state.gpsFlag = flag;
+
+          const knownCountryIdx = ALL_195_COUNTRIES.findIndex((c) => c.code === cc);
+          const countryId = knownCountryIdx >= 0
+            ? knownCountryIdx
+            : (hashString(`country_${cc}`) % COUNTRY_COUNT);
+          const countryVal = knownCountryIdx >= 0 ? ALL_195_COUNTRIES[knownCountryIdx].val : 65000000;
+
+          const regId = REGION_START_ID + (hashString(`${cc}_${regionName}`) % (DEPT_START_ID - REGION_START_ID));
+          const deptId = DEPT_START_ID + (hashString(`${cc}_${regionName}_${deptName}`) % (CITY_START_ID - DEPT_START_ID));
+
+          const items = [];
+          const registerItem = (spec) => {
+            this.realOsmById.set(spec.id, spec);
+            items.push(this.getAsset(spec.id));
+          };
+
+          registerItem({
+            id: countryId,
+            category: 'country',
+            name: `${flag} ${countryName}`,
+            subtitle: 'Pays • Vous êtes strictement à l’intérieur',
+            lat,
+            lon,
+            stars: 5,
+            baseValue: countryVal,
+            isInsideTerritory: true,
+            accessRule: 'strict_inside'
+          });
+
+          registerItem({
+            id: regId,
+            category: 'region',
+            name: `${flag} ${regionName}`,
+            subtitle: `Région (${countryName}) • Vous êtes dedans`,
+            lat: lat + 0.015,
+            lon: lon + 0.015,
+            stars: 5,
+            baseValue: 26000000,
+            isInsideTerritory: true,
+            accessRule: 'strict_inside'
+          });
+
+          registerItem({
+            id: deptId,
+            category: 'department',
+            name: `${flag} ${deptName}`,
+            subtitle: `Département (${regionName}) • Vous êtes dedans`,
+            lat: lat - 0.012,
+            lon: lon + 0.012,
+            stars: 4,
+            baseValue: 9200000,
+            isInsideTerritory: true,
+            accessRule: 'strict_inside'
+          });
+
+          // Commune actuelle
+          const curCityId = CITY_START_ID + (hashString(`${cc}_${currentCity}`) % (LOCAL_START_ID - CITY_START_ID));
+          registerItem({
+            id: curCityId,
+            category: 'city',
+            name: `${flag} ${currentCity}`,
+            subtitle: `Votre commune actuelle • ${deptName}`,
+            lat,
+            lon,
+            stars: 4,
+            baseValue: 2900000,
+            isInsideTerritory: true,
+            accessRule: 'surrounding_city'
+          });
+
+          // 2. Recherche Photon des communes alentour (dans un rayon de 12 km)
+          const seenCities = new Set([currentCity.toLowerCase()]);
+          try {
+            const pUrl = `https://photon.komoot.io/api/?q=${encodeURIComponent(deptName)}&lat=${lat.toFixed(4)}&lon=${lon.toFixed(4)}&limit=15&lang=fr`;
+            const pRes = await fetch(pUrl);
+            if (pRes.ok) {
+              const pData = await pRes.json();
+              for (const f of (pData.features || [])) {
+                const p = f.properties || {};
+                const [cLon, cLat] = f.geometry?.coordinates || [0, 0];
+                const dist = haversineKm(lat, lon, cLat, cLon);
+                if (dist > SURROUNDING_CITY_RADIUS_KM) continue;
+                const cName = p.city || p.town || p.village || p.municipality || (p.osm_key === 'place' ? p.name : '');
+                if (!cName) continue;
+                const norm = cName.toLowerCase();
+                if (seenCities.has(norm)) continue;
+                seenCities.add(norm);
+
+                const cid = CITY_START_ID + (hashString(`${cc}_${cName}`) % (LOCAL_START_ID - CITY_START_ID));
+                registerItem({
+                  id: cid,
+                  category: 'city',
+                  name: `${flag} ${cName}`,
+                  subtitle: `Commune alentour (${dist.toFixed(1)} km) • ${deptName}`,
+                  lat: cLat,
+                  lon: cLon,
+                  stars: 3,
+                  baseValue: 1850000,
+                  isInsideTerritory: false,
+                  accessRule: 'surrounding_city'
+                });
+              }
+            }
+          } catch (_) {}
+
+          // Compléter avec les communes alentour connues du hub proche si Photon en renvoie peu
+          const nearest = this.findNearestHub(lat, lon);
+          if (nearest.distKm < 25 && Array.isArray(nearest.hub.surroundingCities)) {
+            for (const sc of nearest.hub.surroundingCities) {
+              const dist = haversineKm(lat, lon, sc.lat, sc.lon);
+              if (dist > SURROUNDING_CITY_RADIUS_KM) continue;
+              const norm = sc.name.toLowerCase();
+              if (seenCities.has(norm)) continue;
+              seenCities.add(norm);
+              const cid = CITY_START_ID + (hashString(`${cc}_${sc.name}`) % (LOCAL_START_ID - CITY_START_ID));
+              registerItem({
+                id: cid,
+                category: 'city',
+                name: `${flag} ${sc.name}`,
+                subtitle: `Commune alentour (${dist.toFixed(1)} km) • ${deptName}`,
+                lat: sc.lat,
+                lon: sc.lon,
+                stars: (sc.pop || 0) > 80000 ? 4 : 3,
+                baseValue: Math.max(950000, Math.min(8500000, Math.round((sc.pop || 25000) * 65))),
+                isInsideTerritory: false,
+                accessRule: 'surrounding_city'
+              });
+            }
+          }
+
+          this.territorialCache.set(key, {
+            countryName,
+            countryFlag: flag,
+            regionName,
+            departmentName: deptName,
+            cityName: currentCity,
+            assets: items
+          });
+
+          this.updateHUD();
+          this.renderAssetList();
+        } catch (_) {
+          // Fallback silencieux sur getTerritorialContext local
+        } finally {
+          if (this.territorialFetchingKey === key) this.territorialFetchingKey = null;
+        }
+      }
+
       getAsset(id) {
         const assetId = Math.max(0, Math.min(TOTAL_WORLD_ASSETS - 1, Math.floor(id)));
         const h = hash32(assetId * 1103515245 + 12345);
@@ -1075,9 +1485,11 @@
         let lon = hub.lon + ((((h >>> 8) % 200) - 100) * 0.00008);
         let stars = rt.stars;
         let baseValue = rt.base;
+        let isInsideTerritory = false;
+        let accessRule = 'local_1km';
 
-        if (assetId < COUNTRY_COUNT && assetId < ALL_195_COUNTRIES.length) {
-          const c = ALL_195_COUNTRIES[assetId];
+        if (assetId < COUNTRY_COUNT) {
+          const c = ALL_195_COUNTRIES[assetId % ALL_195_COUNTRIES.length];
           category = 'country';
           name = `${c.flag} ${c.name}`;
           subtitle = 'État Souverain';
@@ -1085,6 +1497,34 @@
           lon = c.lon;
           stars = 5;
           baseValue = c.val;
+          accessRule = 'strict_inside';
+        } else if (assetId < DEPT_START_ID) {
+          category = 'region';
+          name = `${hub.flag} Région ${hub.region}`;
+          subtitle = `Région • ${hub.country}`;
+          lat = hub.lat;
+          lon = hub.lon;
+          stars = 5;
+          baseValue = 26000000;
+          accessRule = 'strict_inside';
+        } else if (assetId < CITY_START_ID) {
+          category = 'department';
+          name = `${hub.flag} ${hub.department}`;
+          subtitle = `Département • ${hub.region}`;
+          lat = hub.lat;
+          lon = hub.lon;
+          stars = 4;
+          baseValue = 9200000;
+          accessRule = 'strict_inside';
+        } else if (assetId < LOCAL_START_ID) {
+          category = 'city';
+          name = `${hub.flag} Commune de ${hub.name}`;
+          subtitle = `Commune • ${hub.department}`;
+          lat = hub.lat;
+          lon = hub.lon;
+          stars = 4;
+          baseValue = 2500000;
+          accessRule = 'surrounding_city';
         }
 
         const realOverride = this.realOsmById.get(assetId);
@@ -1096,6 +1536,8 @@
           lon = realOverride.lon;
           stars = realOverride.stars;
           baseValue = realOverride.baseValue;
+          if (realOverride.isInsideTerritory !== undefined) isInsideTerritory = realOverride.isInsideTerritory;
+          if (realOverride.accessRule) accessRule = realOverride.accessRule;
         }
 
         const isOneThirdFree = (assetId % 3) === 0;
@@ -1131,7 +1573,48 @@
         return {
           id: assetId, category, name, subtitle, lat, lon, stars, baseValue,
           grossRentPerHour, costPerHour, playerShares, cartelShares, aiHolders,
-          freeShares, distKm, isAuctionCandidate: this.isSecondaryAuctionId(assetId)
+          freeShares, distKm, isInsideTerritory, accessRule,
+          isAuctionCandidate: this.isSecondaryAuctionId(assetId)
+        };
+      }
+
+      // Vérifie la règle territoriale stricte :
+      // - Pays / Région / Département : il faut STRICTEMENT être à l'intérieur du territoire actif (GPS ou Majordome)
+      // - Commune : commune actuelle ou communes alentour (<= 12 km)
+      // - Commerces / Rues / Monuments : dans le rayon radar de 1 km
+      checkTerritorialEligibility(asset) {
+        const radar = this.getActiveRadarCoords();
+        const terr = this.getTerritorialContext(radar.lat, radar.lon);
+        const allowedTerrIds = new Set(terr.assets.map((x) => x.id));
+
+        if (asset.category === 'country' || asset.category === 'region' || asset.category === 'department') {
+          if (allowedTerrIds.has(asset.id) || asset.isInsideTerritory) {
+            return { allowed: true, reason: `Vous êtes à l’intérieur de ${asset.name}` };
+          }
+          return {
+            allowed: false,
+            reason: `Accès refusé : vous devez être strictement à l’intérieur de ${asset.name} (ou y envoyer votre Majordome).`
+          };
+        }
+
+        if (asset.category === 'city') {
+          const d = haversineKm(radar.lat, radar.lon, asset.lat, asset.lon);
+          if (allowedTerrIds.has(asset.id) || d <= SURROUNDING_CITY_RADIUS_KM) {
+            return { allowed: true, reason: 'Commune accessible depuis votre position' };
+          }
+          return {
+            allowed: false,
+            reason: `Accès refusé : ${asset.name} ne fait pas partie des communes qui entourent votre position (${terr.cityName}).`
+          };
+        }
+
+        const d = haversineKm(radar.lat, radar.lon, asset.lat, asset.lon);
+        if (d <= GPS_RADIUS_KM + 0.05) {
+          return { allowed: true, reason: 'Dans le rayon radar de 1 km' };
+        }
+        return {
+          allowed: false,
+          reason: `Hors de portée (${d.toFixed(1)} km > 1,0 km). Déplacez-vous ou envoyez le Majordome.`
         };
       }
 
@@ -1141,16 +1624,20 @@
         if (!realList && this.realOsmFetchingKey !== cacheKey) {
           this.fetchRealNearbyOSM(centerLat, centerLon, cacheKey);
         }
-        if (!this._photonFallbackKeys) this._photonFallbackKeys = new Set();
-        if (!this._photonFallbackKeys.has(cacheKey)) {
-          this._photonFallbackKeys.add(cacheKey);
-          this.fetchRealNamesViaPhoton(centerLat, centerLon, cacheKey);
-        }
 
         const out = [];
         const seen = new Set();
 
-        // 1. Vrais lieux OpenStreetMap (commerces, restaurants, gares, parcs, monuments, vraies rues)
+        // 0. Territoires administratifs strictement englobants (Pays, Région, Département) + Communes alentour
+        const terr = this.getTerritorialContext(centerLat, centerLon);
+        for (const ta of terr.assets) {
+          if (!seen.has(ta.id)) {
+            seen.add(ta.id);
+            out.push(ta);
+          }
+        }
+
+        // 1. Vrais lieux OpenStreetMap dans le rayon de 1 km
         if (Array.isArray(realList) && realList.length > 0) {
           for (const item of realList) {
             this.realOsmById.set(item.id, item);
@@ -1190,12 +1677,13 @@
           }
         }
 
-        // 3. Compléter uniquement avec au plus 3 grands axes réels si l'API charge encore
-        if (out.length === 0 && this.realOsmFetchingKey === cacheKey) {
+        // 3. Compléter avec quelques axes locaux si Overpass n'a pas encore répondu
+        const localCount = out.filter((x) => ['retail', 'street', 'landmark'].includes(x.category)).length;
+        if (localCount === 0) {
           const nearest = this.findNearestHub(centerLat, centerLon);
           const cosLat = Math.max(0.25, Math.cos(centerLat * Math.PI / 180));
-          const realStreets = nearest.distKm < 25 ? nearest.hub.streets : [];
-          for (let i = 0; i < realStreets.length && out.length < 3; i++) {
+          const realStreets = nearest.distKm < 25 ? nearest.hub.streets : STREET_NAMES.map((s) => `Rue ${s}`);
+          for (let i = 0; i < realStreets.length && out.filter((x) => x.category === 'street').length < 4; i++) {
             const st = realStreets[i];
             const seed = hash32(Math.round((centerLat + 90) * 1000) * 9973 + i * 131);
             const id = LOCAL_START_ID + (seed % LOCAL_TOTAL);
@@ -1212,7 +1700,7 @@
               baseValue: 340000,
               lat,
               lon,
-              subtitle: `Chargement des commerces... • ${nearest.hub.name}`
+              subtitle: `Axe local • ${terr.cityName}`
             });
             const a = this.getAsset(id);
             a.distKm = haversineKm(centerLat, centerLon, a.lat, a.lon);
@@ -1223,87 +1711,6 @@
           }
         }
         return out;
-      }
-
-      async fetchRealNamesViaPhoton(lat, lon, cacheKey) {
-        try {
-          const dLat = 0.0095;
-          const dLon = 0.0095 / Math.max(0.25, Math.cos(lat * Math.PI / 180));
-          const viewbox = `${(lon - dLon).toFixed(5)},${(lat + dLat).toFixed(5)},${(lon + dLon).toFixed(5)},${(lat - dLat).toFixed(5)}`;
-          const queries = [
-            { q: 'boulangerie', label: 'Boulangerie', cat: 'retail', stars: 2, base: 85000 },
-            { q: 'restaurant', label: 'Restaurant', cat: 'retail', stars: 2, base: 115000 },
-            { q: 'cafe', label: 'Café', cat: 'retail', stars: 2, base: 95000 },
-            { q: 'pharmacie', label: 'Pharmacie', cat: 'retail', stars: 3, base: 195000 },
-            { q: 'supermarche', label: 'Supermarché', cat: 'retail', stars: 3, base: 260000 },
-            { q: 'banque', label: 'Banque', cat: 'retail', stars: 3, base: 240000 },
-            { q: 'hotel', label: 'Hôtel', cat: 'retail', stars: 4, base: 520000 },
-            { q: 'gare', label: 'Gare / Station', cat: 'landmark', stars: 4, base: 780000 },
-            { q: 'parc', label: 'Parc / Jardin', cat: 'landmark', stars: 4, base: 690000 },
-            { q: 'ecole', label: 'Établissement', cat: 'landmark', stars: 3, base: 420000 }
-          ];
-
-          const existing = this.realOsmCache.get(cacheKey) || [];
-          const parsed = existing.filter((x) => x.category !== 'street');
-          const seenNames = new Set(parsed.map((x) => x.name.toLowerCase()));
-
-          for (const spec of queries) {
-            try {
-              const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&q=${encodeURIComponent(spec.q)}&viewbox=${viewbox}&bounded=1&limit=25&addressdetails=1&accept-language=fr`;
-              const res = await fetch(url);
-              if (!res.ok) continue;
-              const rows = await res.json();
-              if (!Array.isArray(rows)) continue;
-
-              for (const r of rows) {
-                const eLat = parseFloat(r.lat);
-                const eLon = parseFloat(r.lon);
-                if (!Number.isFinite(eLat) || !Number.isFinite(eLon)) continue;
-                const distKm = haversineKm(lat, lon, eLat, eLon);
-                if (distKm > GPS_RADIUS_KM) continue;
-
-                const rawName = (r.name || (r.display_name || '').split(',')[0] || '').trim();
-                if (!rawName || rawName.length < 2) continue;
-                if (r.category === 'highway' || r.category === 'boundary' || r.category === 'place') continue;
-                if (/^(rue|avenue|boulevard|place|allée|impasse|chemin|route|quai|passage|voie|sentier|square)\b/i.test(rawName)) continue;
-
-                const norm = rawName.toLowerCase();
-                if (seenNames.has(norm)) continue;
-                seenNames.add(norm);
-
-                const addr = r.address || {};
-                const streetLine = [addr.house_number, addr.road].filter(Boolean).join(' ');
-                const cityLine = addr.city || addr.town || addr.village || addr.suburb || '';
-                const subtitle = [spec.label, streetLine || cityLine].filter(Boolean).join(' • ');
-
-                const baseSlot = hash32((r.osm_id || r.place_id || parsed.length + 1) * 2654435761) % LOCAL_TOTAL;
-                const alignedOffset = (parsed.length % 3 === 0) ? (3 - (baseSlot % 3)) % 3 : 0;
-                const stableId = LOCAL_START_ID + ((baseSlot + alignedOffset) % LOCAL_TOTAL);
-
-                const item = {
-                  id: stableId,
-                  name: rawName,
-                  category: spec.cat,
-                  stars: spec.stars,
-                  baseValue: spec.base,
-                  lat: eLat,
-                  lon: eLon,
-                  distKm,
-                  subtitle
-                };
-                parsed.push(item);
-                this.realOsmById.set(stableId, item);
-              }
-
-              if (parsed.length > 0) {
-                parsed.sort((a, b) => a.distKm - b.distKm);
-                this.realOsmCache.set(cacheKey, [...parsed]);
-                this.renderAssetList();
-              }
-            } catch (_) {}
-            await new Promise((r) => setTimeout(r, 250));
-          }
-        } catch (_) {}
       }
 
       async fetchRealNearbyOSM(lat, lon, cacheKey) {
@@ -1328,11 +1735,13 @@
               }
             } catch (_) {}
           }
-          if (!data) throw new Error('Overpass indisponible');
+          if (!data) {
+            await this.fetchFallbackPlacesViaPhoton(lat, lon, cacheKey);
+            return;
+          }
           const elements = Array.isArray(data?.elements) ? data.elements : [];
-          const existing = this.realOsmCache.get(cacheKey) || [];
-          const parsed = existing.filter((x) => x.category !== 'street');
-          const seenNames = new Set(parsed.map((x) => x.name.toLowerCase()));
+          const parsed = [];
+          const seenNames = new Set();
 
           for (const el of elements) {
             const tags = el.tags || {};
@@ -1407,12 +1816,56 @@
           if (parsed.length > 0) {
             this.realOsmCache.set(cacheKey, parsed);
             this.renderAssetList();
+          } else {
+            await this.fetchFallbackPlacesViaPhoton(lat, lon, cacheKey);
           }
         } catch (err) {
-          // Fallback silencieux si Overpass est temporairement saturé
+          await this.fetchFallbackPlacesViaPhoton(lat, lon, cacheKey);
         } finally {
           if (this.realOsmFetchingKey === cacheKey) this.realOsmFetchingKey = null;
         }
+      }
+
+      // Fallback léger (2 requêtes Photon rapides au lieu de 10 requêtes Nominatim bloquantes)
+      async fetchFallbackPlacesViaPhoton(lat, lon, cacheKey) {
+        try {
+          const parsed = [];
+          const seen = new Set();
+          for (const term of ['restaurant', 'commerce']) {
+            const url = `https://photon.komoot.io/api/?q=${term}&lat=${lat.toFixed(4)}&lon=${lon.toFixed(4)}&limit=20&lang=fr`;
+            const res = await fetch(url);
+            if (!res.ok) continue;
+            const data = await res.json();
+            for (const f of (data.features || [])) {
+              const p = f.properties || {};
+              const [eLon, eLat] = f.geometry?.coordinates || [0, 0];
+              const distKm = haversineKm(lat, lon, eLat, eLon);
+              if (distKm > GPS_RADIUS_KM) continue;
+              const rawName = (p.name || '').trim();
+              if (!rawName || seen.has(rawName.toLowerCase())) continue;
+              seen.add(rawName.toLowerCase());
+              const stableId = LOCAL_START_ID + (hashString(`${rawName}_${eLat.toFixed(4)}`) % LOCAL_TOTAL);
+              const item = {
+                id: stableId,
+                name: rawName,
+                category: 'retail',
+                stars: 2,
+                baseValue: 110000,
+                lat: eLat,
+                lon: eLon,
+                distKm,
+                subtitle: [p.street, p.city].filter(Boolean).join(' • ') || 'Commerce local'
+              };
+              parsed.push(item);
+              this.realOsmById.set(stableId, item);
+            }
+          }
+          if (parsed.length > 0) {
+            parsed.sort((a, b) => a.distKm - b.distKm);
+            this.realOsmCache.set(cacheKey, parsed);
+            this.renderAssetList();
+          }
+        } catch (_) {}
       }
 
       init() {
@@ -1566,10 +2019,12 @@
         this._canvasBound = true;
         const getPos = (e) => {
           const rect = this.canvas.getBoundingClientRect();
-          const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-          const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+          const clientX = e.touches ? evX(e) : e.clientX;
+          const clientY = e.touches ? evY(e) : e.clientY;
           return { x: clientX - rect.left, y: clientY - rect.top };
         };
+        const evX = (e) => e.touches[0].clientX;
+        const evY = (e) => e.touches[0].clientY;
         const onDown = (e) => {
           const p = getPos(e);
           this.cam.dragging = true;
@@ -1631,26 +2086,45 @@
       }
 
       detectRealGPS(silent = false) {
-        if (!navigator.geolocation) {
-          if (!silent) this.showToast('Géolocalisation non supportée.', 'warn');
-          return;
-        }
-        const applyPosition = (pos, forceCenter = false) => {
-          const { latitude, longitude, accuracy } = pos.coords;
+        const applyPosition = (latitude, longitude, labelSource = 'GPS') => {
           const movedMeters = haversineKm(this.state.gpsLat, this.state.gpsLon, latitude, longitude) * 1000;
           this.hasLiveGpsFix = true;
           this.state.gpsLat = latitude;
           this.state.gpsLon = longitude;
           const radar = this.getActiveRadarCoords();
-          if (!radar.isButler && (forceCenter || (!this.cam.dragging && movedMeters >= 8))) {
+          if (!radar.isButler && (!silent || (!this.cam.dragging && movedMeters >= 8))) {
             this.cam.lat = latitude;
             this.cam.lon = longitude;
             this.cam.zoom = Math.max(this.cam.zoom, 15.5);
           }
           this.saveState();
+          this.updateHUD();
           this.renderAssetList();
-          if (forceCenter && !silent) {
-            this.showToast(`📡 Centré sur votre GPS (±${Math.round(accuracy)} m)`, 'success');
+          if (!silent) {
+            this.showToast(`📡 Position mise à jour (${labelSource})`, 'success');
+          }
+        };
+
+        const fallbackViaIP = async (reasonMsg) => {
+          try {
+            const res = await fetch('https://ipwho.is/');
+            if (res.ok) {
+              const data = await res.json();
+              if (data && data.success !== false && Number.isFinite(data.latitude) && Number.isFinite(data.longitude)) {
+                this.state.gpsCity = data.city || this.state.gpsCity;
+                applyPosition(data.latitude, data.longitude, `Réseau • ${data.city || 'Ville détectée'}`);
+                if (!silent && reasonMsg) {
+                  this.showToast(`${reasonMsg} — Position approximative activée (${data.city || 'IP'}).`, 'info');
+                }
+                return;
+              }
+            }
+          } catch (_) {}
+          if (!silent) {
+            this.showToast(
+              reasonMsg || 'GPS bloqué : hébergez le fichier en HTTPS ou utilisez 🎩 Majordome.',
+              'warn'
+            );
           }
         };
 
@@ -1662,27 +2136,39 @@
           this.renderAssetList();
         }
 
+        if (!window.isSecureContext && window.location.hostname !== 'localhost') {
+          fallbackViaIP('⚠️ Fichier ouvert hors HTTPS (GPS bloqué par le téléphone)');
+          return;
+        }
+
+        if (!navigator.geolocation) {
+          fallbackViaIP('Géolocalisation non supportée sur cet appareil');
+          return;
+        }
+
         navigator.geolocation.getCurrentPosition(
-          (pos) => applyPosition(pos, !silent),
-          () => {
+          (pos) => applyPosition(pos.coords.latitude, pos.coords.longitude, `GPS ±${Math.round(pos.coords.accuracy)} m`),
+          (err) => {
             navigator.geolocation.getCurrentPosition(
-              (pos) => applyPosition(pos, !silent),
-              () => {
-                if (!silent && !this.hasLiveGpsFix) {
-                  this.showToast('GPS indisponible : utilisez l’onglet 🎩 Majordome pour explorer une adresse.', 'warn');
-                }
+              (pos) => applyPosition(pos.coords.latitude, pos.coords.longitude, `GPS ±${Math.round(pos.coords.accuracy)} m`),
+              (err2) => {
+                const code = err2?.code || err?.code;
+                const reason = code === 1
+                  ? '🔒 Permission GPS refusée dans les réglages du navigateur'
+                  : '📡 Signal GPS indisponible';
+                fallbackViaIP(reason);
               },
-              { enableHighAccuracy: false, maximumAge: 30000, timeout: 8000 }
+              { enableHighAccuracy: false, maximumAge: 60000, timeout: 10000 }
             );
           },
-          { enableHighAccuracy: true, maximumAge: 5000, timeout: 6000 }
+          { enableHighAccuracy: true, maximumAge: 10000, timeout: 8000 }
         );
 
         if (this.gpsWatchId === null) {
           this.gpsWatchId = navigator.geolocation.watchPosition(
-            (pos) => applyPosition(pos, false),
+            (pos) => applyPosition(pos.coords.latitude, pos.coords.longitude, 'GPS'),
             () => {},
-            { enableHighAccuracy: true, maximumAge: 5000, timeout: 10000 }
+            { enableHighAccuracy: false, maximumAge: 15000, timeout: 15000 }
           );
         }
       }
@@ -1776,15 +2262,16 @@
 
         this.screenPins = [];
         const nearby = this.getLocalClusterAssets(radar.lat, radar.lon);
-        for (const asset of nearby.slice(0, 60)) {
+        for (const asset of nearby.slice(0, 75)) {
           const ap = this.latLonToWorldPx(asset.lat, asset.lon, this.cam.zoom);
           const sx = w / 2 + (ap.x - camWorldExact.x);
           const sy = h / 2 + (ap.y - camWorldExact.y);
           if (sx < -24 || sx > w + 24 || sy < -24 || sy > h + 24) continue;
           this.screenPins.push({ id: asset.id, x: sx, y: sy });
           const meta = CATEGORY_META[asset.category];
+          const isTerr = ['country', 'region', 'department', 'city'].includes(asset.category);
           ctx.beginPath();
-          ctx.arc(sx, sy, asset.playerShares > 0 ? 9 : 7, 0, Math.PI * 2);
+          ctx.arc(sx, sy, asset.playerShares > 0 ? 10 : (isTerr ? 8.5 : 7), 0, Math.PI * 2);
           ctx.fillStyle = asset.playerShares > 0 ? '#F59E0B' : meta.color;
           ctx.fill();
           ctx.lineWidth = 2;
@@ -1817,8 +2304,8 @@
           if (view) view.classList.toggle('hidden', t !== tab);
           if (btn) {
             btn.className = t === tab
-              ? 'tab-active flex-1 max-w-[160px] py-2 px-2 rounded-xl text-xs font-extrabold transition cursor-pointer flex items-center justify-center gap-1.5'
-              : 'flex-1 max-w-[160px] py-2 px-2 rounded-xl text-xs font-extrabold text-slate-300 hover:bg-white/5 transition cursor-pointer flex items-center justify-center gap-1.5';
+              ? 'tab-active flex-1 min-w-[54px] max-w-[160px] py-2 px-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold transition cursor-pointer flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5'
+              : 'flex-1 min-w-[54px] max-w-[160px] py-2 px-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold text-slate-300 hover:bg-white/5 transition cursor-pointer flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5';
           }
         }
         if (tab === 'portfolio') this.renderPortfolio();
@@ -1845,7 +2332,7 @@
                 </div>
                 <h2 class="text-base sm:text-lg font-black text-white mt-1.5">Expéditions Immobilières à Distance</h2>
                 <p class="text-xs text-slate-400 mt-0.5">
-                  Votre Majordome peut se rendre à n'importe quelle adresse dans le monde (<strong>4 fois par jour maximum</strong>) pour vous permettre d'acheter des biens sur place pendant 30 minutes.
+                  Votre Majordome peut se rendre à n'importe quelle adresse dans le monde (<strong>4 fois par jour maximum</strong>) pour vous permettre d'acheter les biens locaux, les communes alentour, le département, la région et le pays sur place pendant 30 minutes.
                 </p>
               </div>
               ${b.activeMission ? `
@@ -1955,7 +2442,9 @@
         setTxt('mapButlerBadge', b.activeMission ? `Majordome : ${b.activeMission.label.slice(0, 18)}` : `Majordome (${rem}/${b.maxPerDay})`);
 
         const radar = this.getActiveRadarCoords();
+        const terr = this.getTerritorialContext(radar.lat, radar.lon);
         setTxt('radarSourceLabel', radar.isButler ? `🎩 Majordome (${radar.label}) : ≤ 1,0 km` : '📡 Radar GPS : ≤ 1,0 km');
+        setTxt('territorialZoneBadge', `${terr.countryFlag} Dedans : ${terr.countryName} • ${terr.regionName} • ${terr.departmentName}`);
 
         const flashBanner = document.getElementById('flashDropBanner');
         if (flashBanner) {
@@ -1968,6 +2457,7 @@
         }
       }
 
+      // Le plafond de Cash s'applique UNIQUEMENT à la collecte des loyers
       collectAccruedRent() {
         const amount = Math.floor(this.state.pendingRent);
         if (amount <= 0) {
@@ -1978,7 +2468,7 @@
         const space = Math.max(0, limit - this.state.cash);
         const collected = Math.min(amount, space);
         if (collected <= 0) {
-          this.showToast('Plafond de cash atteint !', 'warn');
+          this.showToast(`Coffre loyers plein (${fmtMoney(limit)}) ! Investissez ou montez de niveau pour collecter davantage.`, 'warn');
           sound.warn();
           return;
         }
@@ -1991,12 +2481,62 @@
         this.showToast(`💵 +${fmtMoney(collected)} de loyers collectés !`, 'success');
       }
 
+      // Intelligence des magnats IA sur les enchères en direct
+      simulateAIBiddingTick(now) {
+        let uiNeedsRefresh = false;
+        for (const [idStr, auc] of Object.entries(this.state.activeAuctions)) {
+          if (!auc || now >= auc.endsAt) continue;
+          const remSec = (auc.endsAt - now) / 1000;
+          // Plus la fin approche, plus les IA sont actives
+          const prob = remSec <= 12 ? 0.48 : 0.24;
+          if (Math.random() > prob) continue;
+
+          const step = Math.max(250, Math.round(auc.currentBid * (0.02 + Math.random() * 0.03)));
+          const nextBid = auc.currentBid + step;
+          if (nextBid > auc.aiCeiling) continue;
+
+          // Choisir un magnat IA différent du leader actuel
+          const assetId = Number(idStr);
+          const aiIdx = (hash32(assetId + Math.floor(now / 1000)) % TOTAL_AI_MAGNATES);
+          const challengerId = `ai_${aiIdx}`;
+          if (auc.leaderId === challengerId) continue;
+
+          // Si le joueur a mis un Auto-Max supérieur, son proxy riposte automatiquement
+          if (auc.playerMaxBid >= nextBid + 250) {
+            const autoReply = Math.min(auc.playerMaxBid, nextBid + Math.max(250, Math.round(nextBid * 0.02)));
+            auc.currentBid = autoReply;
+            auc.leaderId = 'player';
+            if (auc.endsAt - now < 5000) auc.endsAt += 5000;
+            uiNeedsRefresh = true;
+          } else {
+            // L'IA prend la tête de l'enchère (et libère l'escrow du joueur s'il était en tête)
+            if (auc.leaderId === 'player') {
+              const refund = Math.max(auc.currentBid, auc.playerMaxBid || 0);
+              this.state.cash += refund;
+              auc.playerMaxBid = 0;
+              const asset = this.getAsset(assetId);
+              const ai = resolveAI(challengerId);
+              this.showToast(`⚠️ ${ai.name} vous a surenchéri sur ${asset.name} (${fmtMoney(nextBid)}) !`, 'warn');
+              sound.warn();
+            }
+            auc.currentBid = nextBid;
+            auc.leaderId = challengerId;
+            if (auc.endsAt - now < 5000) auc.endsAt += 5000;
+            uiNeedsRefresh = true;
+          }
+        }
+        return uiNeedsRefresh;
+      }
+
       gameSecondTick() {
         const now = Date.now();
         const fin = this.getHourlyFinancials();
         if (fin.netHour !== 0) {
           this.state.pendingRent = Math.max(0, this.state.pendingRent + fin.netHour / 3600);
         }
+
+        const aiBidMoved = this.simulateAIBiddingTick(now);
+        let auctionClosed = false;
 
         for (const [idStr, auc] of Object.entries(this.state.activeAuctions)) {
           if (!auc) continue;
@@ -2007,24 +2547,46 @@
           if (now >= auc.endsAt) {
             const asset = this.getAsset(Number(idStr));
             if (auc.leaderId === 'player') {
-              const h = this.state.holdings[asset.id] || { shares: 0, costBasis: 0 };
-              h.shares = Math.min(TOTAL_SHARES, h.shares + auc.shares);
-              h.costBasis += auc.currentBid;
-              this.state.holdings[asset.id] = h;
-              this.addXP(120);
-              sound.gavel();
-              this.showToast(`🏆 Enchère remportée : +${fmtPct(auc.shares)} de ${asset.name} !`, 'success');
+              if (!this.canAcquireAssetSlot(asset.id)) {
+                this.state.cash += auc.currentBid;
+                this.showToast(`⚠️ Emplacements pleins (${this.getMaxSlots()}/${this.getMaxSlots()}) : mise de ${fmtMoney(auc.currentBid)} remboursée.`, 'warn');
+              } else {
+                const h = this.state.holdings[asset.id] || { shares: 0, costBasis: 0 };
+                h.shares = Math.min(TOTAL_SHARES, h.shares + auc.shares);
+                h.costBasis += auc.currentBid;
+                this.state.holdings[asset.id] = h;
+                this.addXP(120);
+                sound.gavel();
+                this.showToast(`🏆 Enchère remportée : +${fmtPct(auc.shares)} de ${asset.name} !`, 'success');
+              }
             } else if (auc.playerMaxBid > 0) {
               this.state.cash += auc.playerMaxBid;
             }
             delete this.state.activeAuctions[idStr];
+            auctionClosed = true;
           }
         }
 
         if (this.state.flashDrop && now >= this.state.flashDrop.endsAt) {
           this.state.flashDrop = null;
         }
+
         this.updateHUD();
+        if (aiBidMoved || auctionClosed) {
+          if (this.selectedAssetId !== null && this.activeAuctionsHas(this.selectedAssetId)) {
+            this.renderAssetModal();
+          } else if (auctionClosed && this.selectedAssetId !== null) {
+            this.renderAssetModal();
+          }
+          const rivalsView = document.getElementById('view-rivals');
+          if (rivalsView && !rivalsView.classList.contains('hidden')) {
+            this.renderRivalsView();
+          }
+        }
+      }
+
+      activeAuctionsHas(assetId) {
+        return Boolean(this.state.activeAuctions[assetId]);
       }
 
       startShareDrag(e) {
@@ -2063,6 +2625,17 @@
 
       buyDirectShares(assetId, shares) {
         const asset = this.getAsset(assetId);
+        const check = this.checkTerritorialEligibility(asset);
+        if (!check.allowed) {
+          this.showToast(check.reason, 'warn');
+          sound.warn();
+          return;
+        }
+        if (!this.canAcquireAssetSlot(assetId)) {
+          this.showToast(`Limite de ${this.getMaxSlots()} emplacements atteinte ! Améliorez « Empire Magnat » dans Talents.`, 'warn');
+          sound.warn();
+          return;
+        }
         const qty = Math.min(asset.freeShares, Math.max(10, shares));
         if (qty <= 0) return;
         const cost = Math.round(asset.baseValue * (qty / TOTAL_SHARES));
@@ -2085,6 +2658,28 @@
         this.showToast(`✅ +${fmtPct(qty)} de ${asset.name} acquis !`, 'success');
       }
 
+      sellDirectSharesToMarket(assetId, shares) {
+        const h = this.state.holdings[assetId];
+        if (!h || h.shares <= 0) return;
+        const qty = Math.min(h.shares, Math.max(10, shares));
+        const asset = this.getAsset(assetId);
+        // Rachat immédiat par la banque / marché secondaire à 92 % de la valeur de marché (sans plafond de coffre loyers)
+        const payout = Math.round(asset.baseValue * (qty / TOTAL_SHARES) * 0.92);
+        const ratioSold = qty / h.shares;
+        h.costBasis = Math.max(0, Math.round((h.costBasis || 0) * (1 - ratioSold)));
+        h.shares -= qty;
+        if (h.shares <= 0) delete this.state.holdings[assetId];
+        this.state.cash += payout;
+        this.modalSellShares = Math.min(h?.shares || 0, this.modalSellShares) || 10;
+        sound.coin();
+        this.saveState();
+        this.updateHUD();
+        this.renderAssetList();
+        this.renderPortfolio();
+        this.renderAssetModal();
+        this.showToast(`💱 ${fmtPct(qty)} de ${asset.name} revendus au marché pour +${fmtMoney(payout)} !`, 'success');
+      }
+
       launchCartelJointOPA(assetId) {
         const members = this.state.cartelMembers || [];
         if (members.length === 0) {
@@ -2092,6 +2687,17 @@
           return;
         }
         const asset = this.getAsset(assetId);
+        const check = this.checkTerritorialEligibility(asset);
+        if (!check.allowed) {
+          this.showToast(check.reason, 'warn');
+          sound.warn();
+          return;
+        }
+        if (!this.canAcquireAssetSlot(assetId)) {
+          this.showToast(`Limite de ${this.getMaxSlots()} emplacements atteinte !`, 'warn');
+          sound.warn();
+          return;
+        }
         const targetShares = Math.min(asset.freeShares, 250);
         if (targetShares <= 0) return;
         const playerRatio = Math.max(0.25, 1 - members.length * 0.25);
@@ -2115,6 +2721,17 @@
 
       buyoutAIHolderShares(assetId, aiId, reqShares) {
         const asset = this.getAsset(assetId);
+        const check = this.checkTerritorialEligibility(asset);
+        if (!check.allowed) {
+          this.showToast(check.reason, 'warn');
+          sound.warn();
+          return;
+        }
+        if (!this.canAcquireAssetSlot(assetId)) {
+          this.showToast(`Limite de ${this.getMaxSlots()} emplacements atteinte !`, 'warn');
+          sound.warn();
+          return;
+        }
         const holder = asset.aiHolders.find((x) => x.aiId === aiId);
         if (!holder || holder.shares <= 0) return;
         const qty = Math.min(holder.shares, reqShares);
@@ -2150,7 +2767,7 @@
         const aiIdx = hash32(assetId * 13 + 7) % TOTAL_AI_MAGNATES;
         const auc = {
           assetId, shares, marketChunkVal, currentBid: startBid,
-          aiCeiling: Math.round(marketChunkVal * 1.16),
+          aiCeiling: Math.round(marketChunkVal * 1.18),
           buyoutPrice: Math.round(marketChunkVal * 1.25),
           leaderId: `ai_${aiIdx}`, playerMaxBid: 0, createdAt: Date.now(),
           endsAt: Date.now() + (45 + (assetId % 75)) * 1000
@@ -2160,11 +2777,15 @@
       }
 
       placeBid(assetId, customBid = null, autoMax = 0) {
+        if (!this.canAcquireAssetSlot(assetId)) {
+          this.showToast(`Limite de ${this.getMaxSlots()} emplacements atteinte !`, 'warn');
+          return;
+        }
         const auc = this.ensureAuctionForAsset(assetId);
         const minNext = Math.max(auc.currentBid + 250, Math.round(auc.currentBid * 1.02));
         const bid = customBid ? Math.max(minNext, customBid) : minNext;
         const reserve = Math.max(bid, autoMax);
-        const alreadyLocked = auc.leaderId === 'player' ? auc.currentBid : 0;
+        const alreadyLocked = auc.leaderId === 'player' ? Math.max(auc.currentBid, auc.playerMaxBid || 0) : 0;
         const needed = reserve - alreadyLocked;
         if (this.state.cash < needed) {
           this.showToast('Cash insuffisant.', 'warn');
@@ -2180,12 +2801,16 @@
         this.updateHUD();
         this.renderAssetModal();
         this.renderRivalsView();
-        this.showToast(`🔨 Enchère placée : ${fmtMoney(bid)} !`, 'success');
+        this.showToast(`🔨 Enchère placée : ${fmtMoney(bid)}${autoMax > 0 ? ` (Auto-Max ${fmtMoney(autoMax)})` : ''} !`, 'success');
       }
 
       buyoutAuction(assetId) {
+        if (!this.canAcquireAssetSlot(assetId)) {
+          this.showToast(`Limite de ${this.getMaxSlots()} emplacements atteinte !`, 'warn');
+          return;
+        }
         const auc = this.ensureAuctionForAsset(assetId);
-        const alreadyLocked = auc.leaderId === 'player' ? auc.currentBid : 0;
+        const alreadyLocked = auc.leaderId === 'player' ? Math.max(auc.currentBid, auc.playerMaxBid || 0) : 0;
         const needed = auc.buyoutPrice - alreadyLocked;
         if (this.state.cash < needed) {
           this.showToast('Cash insuffisant pour le rachat immédiat.', 'warn');
@@ -2208,8 +2833,8 @@
       refreshAuctionRoomShowcase(silent = false) {
         const ids = [];
         for (let i = 0; i < 12; i++) {
-          const randId = Math.floor(Math.random() * TOTAL_WORLD_ASSETS);
-          ids.push(Math.max(0, randId - (randId % 20)));
+          const randId = LOCAL_START_ID + Math.floor(Math.random() * LOCAL_TOTAL);
+          ids.push(Math.max(LOCAL_START_ID, randId - (randId % 20)));
         }
         this.auctionShowcaseIds = ids;
         if (!silent) this.renderRivalsView();
@@ -2261,13 +2886,17 @@
         if (!ipo || ipo.publicShares <= 0) return;
         const pct = Math.min(10, ipo.publicShares);
         const cost = Math.round(this.getEmpireTotalValue() * 1.55 * (pct / 100));
-        if (this.state.cash < cost) return;
+        if (this.state.cash < cost) {
+          this.showToast(`Il faut ${fmtMoney(cost)} pour racheter ${pct} % du flottant.`, 'warn');
+          return;
+        }
         this.state.cash -= cost;
         ipo.publicShares -= pct;
         sound.buy();
         this.saveState();
         this.updateHUD();
         this.renderDiplomacyView();
+        this.showToast(`🏦 Rachat d'actions : ${pct} % du capital repris !`, 'success');
       }
 
       toggleCartelMember(aiId) {
@@ -2372,8 +3001,10 @@
         const radar = this.getActiveRadarCoords();
 
         let items = this.getLocalClusterAssets(radar.lat, radar.lon).filter((a) => {
-          if (a.distKm > GPS_RADIUS_KM) return false;
+          const check = this.checkTerritorialEligibility(a);
+          if (!check.allowed) return false;
           if (query && !a.name.toLowerCase().includes(query) && !a.subtitle.toLowerCase().includes(query)) return false;
+          if (cat === 'territory') return ['country', 'region', 'department'].includes(a.category);
           if (cat === 'auctions') return a.isAuctionCandidate || Boolean(this.state.activeAuctions[a.id]);
           if (cat === 'owned') return a.playerShares > 0;
           if (cat !== 'all') return a.category === cat;
@@ -2381,20 +3012,26 @@
         });
 
         const countBadge = document.getElementById('nearbyRadiusCount');
-        if (countBadge) countBadge.textContent = `${items.length} actif${items.length > 1 ? 's' : ''} ≤ 1 km`;
+        if (countBadge) countBadge.textContent = `${items.length} actif${items.length > 1 ? 's' : ''} accessibles`;
 
         items.sort((a, b) => {
           if (sort === 'price_desc') return b.baseValue - a.baseValue;
           if (sort === 'price_asc') return a.baseValue - b.baseValue;
           if (sort === 'recent') return b.id - a.id;
           if (sort === 'yield_desc') return (b.grossRentPerHour / b.baseValue) - (a.grossRentPerHour / a.baseValue);
+          const aTerr = ['country', 'region', 'department'].includes(a.category) ? -1 : 0;
+          const bTerr = ['country', 'region', 'department'].includes(b.category) ? -1 : 0;
+          if (aTerr !== bTerr) return aTerr - bTerr;
           return a.distKm - b.distKm;
         });
 
-        container.innerHTML = items.slice(0, 40).map((a) => {
+        container.innerHTML = items.slice(0, 50).map((a) => {
           const meta = CATEGORY_META[a.category];
           const isAuc = a.isAuctionCandidate || Boolean(this.state.activeAuctions[a.id]);
-          const distLabel = a.distKm < 1 ? `${Math.round(a.distKm * 1000)} m` : `${a.distKm.toFixed(2)} km`;
+          const isStrictInside = ['country', 'region', 'department'].includes(a.category);
+          const distLabel = isStrictInside
+            ? '📍 Dedans'
+            : (a.distKm < 1 ? `${Math.round(a.distKm * 1000)} m` : `${a.distKm.toFixed(1)} km`);
           return `
             <div onclick="game.openAssetModal(${a.id})" class="glass-card hover:border-amber-400/50 rounded-2xl p-3 cursor-pointer transition space-y-1.5">
               <div class="flex items-start justify-between gap-2">
@@ -2403,7 +3040,7 @@
                     <span class="text-sm">${meta.icon}</span>
                     <span class="text-xs font-black text-white truncate">${a.name}</span>
                   </div>
-                  <div class="text-[11px] text-slate-400 truncate">${a.subtitle} • <strong class="text-emerald-400">${distLabel}</strong></div>
+                  <div class="text-[11px] text-slate-400 truncate">${a.subtitle} • <strong class="${isStrictInside ? 'text-amber-300' : 'text-emerald-400'}">${distLabel}</strong></div>
                 </div>
                 <div class="text-right shrink-0">
                   <div class="text-xs font-black text-amber-300 tabular-nums">${fmtMoney(a.baseValue)}</div>
@@ -2416,13 +3053,14 @@
               </div>
             </div>
           `;
-        }).join('') || '<div class="text-xs text-slate-400 text-center py-8">Aucun actif correspondant dans ce rayon de 1 km.</div>';
+        }).join('') || '<div class="text-xs text-slate-400 text-center py-8">Aucun actif correspondant dans cette zone.</div>';
       }
 
       openAssetModal(assetId) {
         this.selectedAssetId = assetId;
         const asset = this.getAsset(assetId);
         this.modalDirectShares = Math.min(asset.freeShares, 100) || 10;
+        this.modalSellShares = Math.min(asset.playerShares, 50) || 10;
         if (asset.isAuctionCandidate) this.ensureAuctionForAsset(assetId);
         document.getElementById('propertyModalBackdrop')?.classList.remove('hidden');
         this.renderAssetModal();
@@ -2440,6 +3078,7 @@
         const meta = CATEGORY_META[asset.category];
         const auc = this.state.activeAuctions[asset.id];
         const remSec = auc ? Math.max(0, Math.ceil((auc.endsAt - Date.now()) / 1000)) : 0;
+        const check = this.checkTerritorialEligibility(asset);
 
         card.innerHTML = `
           <div class="p-4 sm:p-5 border-b border-white/10 flex items-start justify-between gap-3 bg-slate-950/70">
@@ -2454,6 +3093,11 @@
             <button onclick="game.closeModal()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-rose-500 text-white font-black cursor-pointer">✕</button>
           </div>
           <div class="p-4 sm:p-5 overflow-y-auto space-y-4">
+            ${!check.allowed ? `
+              <div class="rounded-2xl border border-rose-500/40 bg-rose-950/30 p-3.5 text-xs text-rose-200 font-bold">
+                🔒 ${check.reason}
+              </div>
+            ` : ''}
             <div class="grid grid-cols-3 gap-2 text-center">
               <div class="glass-card rounded-xl p-2.5">
                 <div class="text-[10px] text-slate-400 uppercase font-bold">Vos Parts</div>
@@ -2486,12 +3130,12 @@
                 </div>
                 <div class="grid grid-cols-3 gap-2">
                   <button onclick="game.placeBid(${asset.id})" class="py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs cursor-pointer">Enchérir +2 %</button>
-                  <button onclick="game.placeBid(${asset.id}, ${Math.round(auc.currentBid * 1.05)}, ${Math.round(auc.marketChunkVal * 1.08)})" class="py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs cursor-pointer">🤖 Auto-Max</button>
+                  <button onclick="game.placeBid(${asset.id}, ${Math.round(auc.currentBid * 1.05)}, ${Math.round(auc.marketChunkVal * 1.12)})" class="py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs cursor-pointer">🤖 Auto-Max</button>
                   <button onclick="game.buyoutAuction(${asset.id})" class="py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs cursor-pointer">⚡ Buyout ${fmtMoney(auc.buyoutPrice)}</button>
                 </div>
               </div>
             ` : ''}
-            ${asset.freeShares > 0 ? `
+            ${asset.freeShares > 0 && check.allowed ? `
               <div class="glass-card rounded-2xl p-4 space-y-3">
                 <div class="flex items-center justify-between">
                   <span class="text-xs font-black text-emerald-300">🏷️ Achat Direct de Parts Libres</span>
@@ -2511,6 +3155,22 @@
                 </div>
               </div>
             ` : ''}
+            ${asset.playerShares > 0 ? `
+              <div class="glass-card border-amber-400/30 rounded-2xl p-4 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-black text-amber-300">💱 Revendre vos parts au marché (92 %)</span>
+                  <span class="text-xs font-bold text-slate-300">Détenues : ${fmtPct(asset.playerShares)}</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <button onclick="game.sellDirectSharesToMarket(${asset.id}, ${Math.max(10, Math.min(asset.playerShares, Math.round(asset.playerShares / 2 / 10) * 10 || 10))})" class="py-2 rounded-xl bg-white/10 hover:bg-amber-400 hover:text-slate-950 text-white font-black text-xs cursor-pointer">
+                    Vendre 50 % (${fmtMoney(asset.baseValue * ((Math.max(10, Math.min(asset.playerShares, Math.round(asset.playerShares / 2 / 10) * 10 || 10))) / TOTAL_SHARES) * 0.92)})
+                  </button>
+                  <button onclick="game.sellDirectSharesToMarket(${asset.id}, ${asset.playerShares})" class="py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500 text-rose-200 hover:text-white font-black text-xs cursor-pointer">
+                    Tout vendre (${fmtMoney(asset.baseValue * (asset.playerShares / TOTAL_SHARES) * 0.92)})
+                  </button>
+                </div>
+              </div>
+            ` : ''}
             <div class="space-y-2">
               <div class="text-xs font-black text-slate-300">👥 Actionnaires IA sur cet actif</div>
               ${asset.aiHolders.map((h) => {
@@ -2524,7 +3184,7 @@
                         <div class="text-[10px] text-slate-400">Détient ${fmtPct(h.shares)}</div>
                       </div>
                     </div>
-                    <button onclick="game.buyoutAIHolderShares(${asset.id}, '${ai.id}', 50)" class="px-3 py-1.5 rounded-lg bg-amber-400/20 hover:bg-amber-400 hover:text-slate-950 text-amber-300 font-black text-[11px] cursor-pointer">Racheter +5 %</button>
+                    <button ${!check.allowed ? 'disabled' : ''} onclick="game.buyoutAIHolderShares(${asset.id}, '${ai.id}', 50)" class="px-3 py-1.5 rounded-lg bg-amber-400/20 disabled:opacity-40 hover:bg-amber-400 hover:text-slate-950 text-amber-300 font-black text-[11px] cursor-pointer">Racheter +5 %</button>
                   </div>
                 `;
               }).join('') || '<div class="text-xs text-slate-500">100 % libre — aucun actionnaire IA.</div>'}
@@ -2578,11 +3238,12 @@
               <div>
                 <span class="px-2.5 py-0.5 rounded-md text-xs font-black bg-amber-400 text-slate-950">📈 INTRODUCTION EN BOURSE (IPO)</span>
                 <h2 class="text-base sm:text-lg font-black text-white mt-1">THIBAUT GLOBAL HOLDINGS</h2>
-                <p class="text-xs text-slate-400">${canIPO ? `Capital flottant : <strong>${ipo.publicShares} %</strong>` : `Seuil IPO : ${fmtMoney(IPO_THRESHOLD)} (actuel : ${fmtMoney(netWorth)}).`}</p>
+                <p class="text-xs text-slate-400">${canIPO ? `Capital flottant : <strong>${ipo.publicShares} %</strong> (dividende versé aux actionnaires)` : `Seuil IPO : ${fmtMoney(IPO_THRESHOLD)} (actuel : ${fmtMoney(netWorth)}).`}</p>
               </div>
-              <div class="flex gap-2">
-                <button ${!canIPO ? 'disabled' : ''} onclick="game.executeIPO(10)" class="px-3.5 py-2 rounded-xl bg-emerald-500 disabled:opacity-40 text-slate-950 font-black text-xs cursor-pointer">Céder 10 %</button>
-                <button ${!canIPO ? 'disabled' : ''} onclick="game.executeIPO(25)" class="px-3.5 py-2 rounded-xl bg-amber-400 disabled:opacity-40 text-slate-950 font-black text-xs cursor-pointer">Céder 25 %</button>
+              <div class="flex flex-wrap gap-2">
+                <button ${!canIPO || ipo.publicShares + 10 > 60 ? 'disabled' : ''} onclick="game.executeIPO(10)" class="px-3.5 py-2 rounded-xl bg-emerald-500 disabled:opacity-40 text-slate-950 font-black text-xs cursor-pointer">Céder 10 %</button>
+                <button ${!canIPO || ipo.publicShares + 25 > 60 ? 'disabled' : ''} onclick="game.executeIPO(25)" class="px-3.5 py-2 rounded-xl bg-amber-400 disabled:opacity-40 text-slate-950 font-black text-xs cursor-pointer">Céder 25 %</button>
+                ${ipo.publicShares > 0 ? `<button onclick="game.buybackIPOShares()" class="px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs cursor-pointer">🏦 Racheter 10 %</button>` : ''}
               </div>
             </div>
           `;
@@ -2626,9 +3287,11 @@
           const list = this.auctionShowcaseIds.map((id) => ({ asset: this.getAsset(id), auc: this.ensureAuctionForAsset(id) }));
           roomGrid.innerHTML = list.map(({ asset, auc }) => {
             const rem = Math.max(0, Math.ceil((auc.endsAt - Date.now()) / 1000));
+            const leaderName = auc.leaderId === 'player' ? '♛ VOUS' : resolveAI(auc.leaderId).name;
             return `<div class="glass-card rounded-2xl p-3.5 space-y-2">
-              <div class="flex items-center justify-between"><span class="text-xs font-black text-white truncate">${asset.name}</span><span data-auction-timer="${asset.id}" class="text-xs font-black text-amber-300 tabular-nums">⏱️ ${fmtTime(rem)}</span></div>
-              <div class="flex items-center justify-between"><span class="text-sm font-black text-white">${fmtMoney(auc.currentBid)}</span><button onclick="game.placeBid(${asset.id})" class="px-3 py-1.5 rounded-xl bg-amber-400 text-slate-950 font-black text-xs cursor-pointer">+2 %</button></div>
+              <div class="flex items-center justify-between gap-2"><span class="text-xs font-black text-white truncate">${asset.name}</span><span data-auction-timer="${asset.id}" class="text-xs font-black text-amber-300 tabular-nums shrink-0">⏱️ ${fmtTime(rem)}</span></div>
+              <div class="text-[11px] text-slate-400 truncate">En tête : <strong class="${auc.leaderId === 'player' ? 'text-emerald-400' : 'text-amber-300'}">${leaderName}</strong></div>
+              <div class="flex items-center justify-between"><span class="text-sm font-black text-white">${fmtMoney(auc.currentBid)}</span><button onclick="game.placeBid(${asset.id})" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs cursor-pointer">+2 %</button></div>
             </div>`;
           }).join('');
         }
