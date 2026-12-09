@@ -300,7 +300,21 @@
 
     <!-- VUE 4 : DIPLOMATIE, CARTELS & IPO -->
     <section id="view-diplomacy" class="hidden w-full h-full overflow-y-auto p-3 sm:p-6 pb-20 bg-[#060912]">
-                class="w-full sm:w-64 bg-slate-950 border border-white/15 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+      <div class="max-w-5xl mx-auto space-y-5">
+        <div id="ipoDashboardCard" class="glass-card gold-border rounded-2xl p-4 sm:p-5"></div>
+        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-sm sm:text-base font-black text-white">🤝 Cartel Immobilier (Max 3 Alliés)</h3>
+              <p class="text-xs text-slate-400">Partagez le coût des OPA conjointes sur les monuments et pays.</p>
+            </div>
+            <span id="cartelCountBadge" class="px-2.5 py-1 rounded-full bg-purple-500/20 text-purple-300 font-black text-xs">0 / 3 alliés actifs</span>
+          </div>
+          <div id="activeCartelMembersGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+          <div class="pt-2 border-t border-white/10 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-black text-slate-300">Magnats disponibles</span>
+              <button onclick="game.refreshDiplomacyCandidates()" class="px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold text-white cursor-pointer">🔄 Autres candidats</button>
             </div>
             <div id="cartelCandidatesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
           </div>
@@ -318,11 +332,8 @@
               <span class="text-xs font-extrabold text-emerald-400 tabular-nums">Marché secondaire : 2 500 000 / 50 000 000 (1/20e exact)</span>
             </div>
             <h2 class="text-base sm:text-lg font-black text-white mt-1.5">
-              Enchères réalistes en temps réel contre les 500 000 Magnats IA (Ratio 100:1)
+              Enchères réalistes en temps réel contre les 500 000 Magnats IA
             </h2>
-            <p class="text-xs text-slate-400 mt-0.5">
-              Mise à prix sous la cote, enchérisseurs IA à plafond budgétaire et règle anti-snipe <strong class="text-rose-300">+5s</strong> dans les 4 dernières secondes.
-            </p>
           </div>
           <div class="flex items-center gap-2 shrink-0">
             <button onclick="game.triggerFlashDrop(true)" class="px-3.5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-black text-xs cursor-pointer">
@@ -335,129 +346,94 @@
         </div>
 
         <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <h3 class="text-sm sm:text-base font-black text-amber-300">🔨 Lots aux Enchères en Direct (1/20e du marché mondial)</h3>
-              <span class="text-[11px] text-slate-400">Compte à rebours en direct sur chaque lot</span>
-            </div>
-            <div class="flex flex-wrap items-center gap-1.5">
-              <select id="auctionCatFilter" onchange="game.onAuctionFilterOrSortChange()"
-                class="bg-slate-950 border border-white/15 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-200 focus:outline-none focus:border-amber-400 cursor-pointer">
-                <option value="all">🌐 Toutes catégories</option>
-                <option value="country">🌍 Pays Souverains</option>
-                <option value="city">🏘️ Communes & Villes</option>
-                <option value="landmark">🏛️ Monuments</option>
-                <option value="street">🛣️ Rues & Avenues</option>
-                <option value="retail">🛍️ Commerces & Cafés</option>
-                <option value="leading">♛ Mes offres en tête</option>
-              </select>
-              <select id="auctionSortSelect" onchange="game.onAuctionFilterOrSortChange()"
-                class="bg-slate-950 border border-white/15 rounded-xl px-2.5 py-1.5 text-xs font-bold text-amber-300 focus:outline-none focus:border-amber-400 cursor-pointer">
-                <option value="ending_soon">⏱️ Fin imminente</option>
-                <option value="recent">🆕 Plus récent</option>
-                <option value="price_desc">💎 Plus cher</option>
-                <option value="price_asc">🏷️ Moins cher</option>
-                <option value="yield_desc">📈 Meilleur rendement</option>
-                <option value="shares_desc">📊 Plus gros lot (%)</option>
-              </select>
-            </div>
-          </div>
-          <div id="auctionRoomGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+          <h3 class="text-sm sm:text-base font-black text-amber-300">🔨 Lots aux Enchères en Direct</h3>
+          <div id="auctionRoomGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
         </div>
 
-        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="text-sm sm:text-base font-black text-white flex items-center gap-2">
-              <span>📩 Offres Privées des IA sur vos biens</span>
-              <span id="incomingOffersCount" class="px-2 py-0.5 rounded-full text-xs bg-amber-400 text-slate-950 font-black tabular-nums">0</span>
-            </h3>
-            <button onclick="game.generateIncomingOffer(true)" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-xs cursor-pointer">
-              Solliciter des acheteurs IA
-            </button>
-          </div>
-          <div id="incomingOffersList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
-        </div>
-
-        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <h3 class="text-sm sm:text-base font-black text-white">🏆 Classement Mondial des 500 000 Magnats IA (Ratio 100 actifs / magnat)</h3>
-              <p class="text-[11px] text-slate-400">Votre position en direct parmi 500 001 investisseurs mondiaux</p>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-black text-white">📩 Offres Privées de Rachat (<span id="incomingOffersCount">0</span>)</h3>
+              <button onclick="game.generateIncomingOffer(true)" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-bold text-amber-300 cursor-pointer">+ Simuler offre</button>
             </div>
-            <input id="rivalSearchInput" oninput="game.renderRivalsLeaderboardOnly()" type="text"
-              placeholder="Rechercher parmi 500 000 magnats, pays..."
-              class="w-full sm:w-72 bg-slate-950 border border-white/15 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+            <div id="incomingOffersList" class="space-y-2"></div>
           </div>
-          <div id="rivalsLeaderboardList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+          <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
+            <h3 class="text-sm font-black text-white">🏆 Top Magnats Mondiaux</h3>
+            <div id="rivalsLeaderboardList" class="space-y-2"></div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- VUE 6 : COMPÉTENCES & AMÉLIORATIONS DU MAGNAT -->
+    <!-- VUE 6 : COMPÉTENCES & TALENTS -->
     <section id="view-skills" class="hidden w-full h-full overflow-y-auto p-3 sm:p-6 pb-20 bg-[#060912]">
-      <div class="max-w-4xl mx-auto space-y-4">
+      <div class="max-w-3xl mx-auto space-y-4">
         <div class="glass-card gold-border rounded-2xl p-4 sm:p-5">
-          <h2 class="text-base sm:text-lg font-black text-white">⚡ Compétences & Avantages Stratégiques</h2>
-          <p class="text-xs text-slate-400 mt-0.5">Investissez vos Pièces d'Or (🪙) pour augmenter vos loyers, réduire les primes IA et étendre votre empire.</p>
+          <h2 class="text-base sm:text-lg font-black text-white">🎓 Académie des Magnats</h2>
+          <p class="text-xs text-slate-400 mt-1">Dépensez vos pièces d'or 🪙 pour augmenter vos revenus locatifs, réduire vos charges et débloquer plus d'emplacements.</p>
         </div>
-        <div id="skillsListContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        <div id="skillsListContainer" class="space-y-3"></div>
       </div>
     </section>
   </main>
 
   <!-- BARRE DE NAVIGATION INFÉRIEURE (ADAPTÉE MOBILE & DESKTOP) -->
-  <nav class="glass-panel border-t border-white/15 px-1.5 sm:px-5 pt-1.5 safe-bottom-nav flex items-center justify-between sm:justify-around gap-1 z-30 shrink-0 overflow-x-auto no-scrollbar">
-    <button id="tab-btn-map" onclick="game.switchTab('map')" class="tab-active flex-1 min-w-[54px] max-w-[160px] py-2 px-1 sm:px-2 rounded-xl text-[10px] sm:text-xs font-extrabold transition cursor-pointer flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5">
-      <span class="text-sm sm:text-base leading-none">🌍</span><span>Carte</span>
+  <nav class="glass-panel border-t border-white/10 px-1.5 sm:px-4 pt-1.5 safe-bottom-nav flex items-center justify-around gap-1 z-30 shrink-0 overflow-x-auto no-scrollbar">
+    <button id="tab-btn-map" onclick="game.switchTab('map')" class="tab-active flex-1 min-w-[54px] max-w-[160px] py-2 px-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold transition cursor-pointer flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5">
+      <span>🗺️</span><span>Carte</span>
     </button>
-    <button id="tab-btn-portfolio" onclick="game.switchTab('portfolio')" class="flex-1 min-w-[54px] max-w-[160px] py-2 px-1 sm:px-2 rounded-xl text-[10px] sm:text-xs font-extrabold text-slate-300 hover:bg-white/5 transition cursor-pointer flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5">
-      <span class="text-sm sm:text-base leading-none">🏢</span><span>Biens</span>
+    <button id="tab-btn-portfolio" onclick="game.switchTab('portfolio')" class="flex-1 min-w-[54px] max-w-[160px] py-2 px-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold text-slate-300 hover:bg-white/5 transition cursor-pointer flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5">
+      <span>🏢</span><span>Biens</span>
     </button>
-    <button id="tab-btn-butler" onclick="game.switchTab('butler')" class="flex-1 min-w-[58px] max-w-[160px] py-2 px-1 sm:px-2 rounded-xl text-[10px] sm:text-xs font-extrabold text-slate-300 hover:bg-white/5 transition cursor-pointer flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5">
-      <span class="text-sm sm:text-base leading-none">🎩</span><span>Majordome</span>
+    <button id="tab-btn-butler" onclick="game.switchTab('butler')" class="flex-1 min-w-[60px] max-w-[160px] py-2 px-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold text-slate-300 hover:bg-white/5 transition cursor-pointer flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5">
+      <span>🎩</span><span>Majordome</span>
     </button>
-    <button id="tab-btn-diplomacy" onclick="game.switchTab('diplomacy')" class="flex-1 min-w-[54px] max-w-[160px] py-2 px-1 sm:px-2 rounded-xl text-[10px] sm:text-xs font-extrabold text-slate-300 hover:bg-white/5 transition cursor-pointer flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5">
-      <span class="text-sm sm:text-base leading-none">🤝</span><span>Cartels</span>
+    <button id="tab-btn-diplomacy" onclick="game.switchTab('diplomacy')" class="flex-1 min-w-[54px] max-w-[160px] py-2 px-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold text-slate-300 hover:bg-white/5 transition cursor-pointer flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5">
+      <span>🤝</span><span>Cartels</span>
     </button>
-    <button id="tab-btn-rivals" onclick="game.switchTab('rivals')" class="flex-1 min-w-[54px] max-w-[160px] py-2 px-1 sm:px-2 rounded-xl text-[10px] sm:text-xs font-extrabold text-slate-300 hover:bg-white/5 transition cursor-pointer flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5">
-      <span class="text-sm sm:text-base leading-none">🔨</span><span>Enchères</span>
+    <button id="tab-btn-rivals" onclick="game.switchTab('rivals')" class="flex-1 min-w-[56px] max-w-[160px] py-2 px-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold text-slate-300 hover:bg-white/5 transition cursor-pointer flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5">
+      <span>🔨</span><span>Enchères</span>
     </button>
-    <button id="tab-btn-skills" onclick="game.switchTab('skills')" class="flex-1 min-w-[54px] max-w-[160px] py-2 px-1 sm:px-2 rounded-xl text-[10px] sm:text-xs font-extrabold text-slate-300 hover:bg-white/5 transition cursor-pointer flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5">
-      <span class="text-sm sm:text-base leading-none">⚡</span><span>Talents</span>
+    <button id="tab-btn-skills" onclick="game.switchTab('skills')" class="flex-1 min-w-[54px] max-w-[160px] py-2 px-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold text-slate-300 hover:bg-white/5 transition cursor-pointer flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5">
+      <span>🎓</span><span>Talents</span>
     </button>
   </nav>
 
-  <!-- MODALE DÉTAILLÉE D'UN ACTIF -->
-  <div id="propertyModalBackdrop" class="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-40 flex items-end sm:items-center justify-center p-0 sm:p-5">
-    <div id="propertyModalCard" class="animate-modal glass-card gold-border w-full max-w-2xl rounded-t-3xl sm:rounded-3xl overflow-hidden max-h-[88dvh] flex flex-col safe-bottom-nav"></div>
+  <!-- MODALE FICHE ACTIF -->
+  <div id="propertyModalBackdrop" onclick="if(event.target===this) game.closeModal()" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-40 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="propertyModalCard" class="animate-modal w-full sm:max-w-xl max-h-[88dvh] bg-slate-900 border border-white/15 rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden"></div>
   </div>
 
-  <!-- MODALE INSPECTEUR DE MAGNAT IA -->
-  <div id="aiInspectorBackdrop" class="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-5">
-    <div id="aiInspectorCard" class="animate-modal glass-card gold-border w-full max-w-2xl rounded-3xl overflow-hidden max-h-[88vh] flex flex-col"></div>
+  <!-- MODALE INSPECTEUR MAGNAT IA -->
+  <div id="aiInspectorBackdrop" onclick="if(event.target===this) this.classList.add('hidden')" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-40 flex items-center justify-center p-4">
+    <div id="aiInspectorCard" class="animate-modal w-full max-w-md bg-slate-900 border border-white/15 rounded-3xl shadow-2xl overflow-hidden"></div>
   </div>
 
-  <!-- Conteneur Notifications Toast -->
-  <div id="toastContainer" class="fixed top-20 left-1/2 -translate-x-1/2 z-[60] flex flex-col items-center gap-2 pointer-events-none w-[92vw] max-w-lg"></div>
+  <!-- NOTIFICATIONS TOAST -->
+  <div id="toastContainer" class="fixed top-20 right-3 left-3 sm:left-auto sm:w-96 flex flex-col gap-2 z-50 pointer-events-none"></div>
 
   <script>
-    const TOTAL_WORLD_ASSETS = 50000000;
+    const STORAGE_KEY = 'landlord_tycoon_world_50m_v2';
+    const TOTAL_SHARES = 1000;
+    const GPS_RADIUS_KM = 1.0;
     const COUNTRY_COUNT = 195;
     const CITY_COUNT = 1200000;
     const LOCAL_START_ID = COUNTRY_COUNT + CITY_COUNT;
+    const TOTAL_WORLD_ASSETS = 50000000;
     const LOCAL_TOTAL = TOTAL_WORLD_ASSETS - LOCAL_START_ID;
-    const TOTAL_SHARES = 1000;
-    const GPS_RADIUS_KM = 1.0;
-    const IPO_THRESHOLD = 250000;
     const TOTAL_AI_MAGNATES = 500000;
-    const STORAGE_KEY = 'landlord_tycoon_world_50m_v1';
+    const IPO_THRESHOLD = 2500000;
 
     class SoundEngine {
-      constructor() { this.ctx = null; this.muted = false; }
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
       init() {
         if (!this.ctx) {
-          const AC = window.AudioContext || window.webkitAudioContext;
-          if (AC) this.ctx = new AC();
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
         }
         if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
       }
@@ -1165,10 +1141,16 @@
         if (!realList && this.realOsmFetchingKey !== cacheKey) {
           this.fetchRealNearbyOSM(centerLat, centerLon, cacheKey);
         }
+        if (!this._photonFallbackKeys) this._photonFallbackKeys = new Set();
+        if (!this._photonFallbackKeys.has(cacheKey)) {
+          this._photonFallbackKeys.add(cacheKey);
+          this.fetchRealNamesViaPhoton(centerLat, centerLon, cacheKey);
+        }
 
         const out = [];
         const seen = new Set();
 
+        // 1. Vrais lieux OpenStreetMap (commerces, restaurants, gares, parcs, monuments, vraies rues)
         if (Array.isArray(realList) && realList.length > 0) {
           for (const item of realList) {
             this.realOsmById.set(item.id, item);
@@ -1181,6 +1163,7 @@
           }
         }
 
+        // 2. Monuments & gares emblématiques connus dans le rayon de 1 km
         for (const hub of MAJOR_HUBS) {
           for (let i = 0; i < hub.landmarks.length; i++) {
             const lm = hub.landmarks[i];
@@ -1201,38 +1184,30 @@
           }
         }
 
-        // Compléter systématiquement pour garantir un quartier riche de ~25 actifs dans le rayon de 1 km
-        const hasRealOsm = Array.isArray(realList) && realList.length > 0;
-        const targetMinCount = hasRealOsm ? Math.max(18, realList.length) : 26;
-        if (out.length < targetMinCount) {
+        // 3. Compléter uniquement avec de vraies rues / adresses réelles du quartier si l'API charge encore
+        if (out.length < 8) {
           const nearest = this.findNearestHub(centerLat, centerLon);
           const cosLat = Math.max(0.25, Math.cos(centerLat * Math.PI / 180));
-          for (let i = 0; out.length < targetMinCount && i < 60; i++) {
-            const seed = hash32(Math.round((centerLat + 90) * 1000) * 9973 + Math.round((centerLon + 180) * 1000) + i * 79);
-            const baseSlot = seed % LOCAL_TOTAL;
-            const alignedOffset = (i % 3 === 0) ? (3 - (baseSlot % 3)) % 3 : 0;
-            const id = LOCAL_START_ID + ((baseSlot + alignedOffset) % LOCAL_TOTAL);
+          const realStreets = nearest.distKm < 25 ? nearest.hub.streets : [];
+          for (let i = 0; i < realStreets.length && out.length < 12; i++) {
+            const st = realStreets[i];
+            const seed = hash32(Math.round((centerLat + 90) * 1000) * 9973 + i * 131);
+            const id = LOCAL_START_ID + (seed % LOCAL_TOTAL);
             if (seen.has(id)) continue;
-
-            const radiusKm = 0.06 + ((seed % 900) / 1000) * 0.88;
+            const radiusKm = 0.12 + ((seed % 750) / 1000) * 0.8;
             const ang = ((seed >>> 10) % 3600) * (Math.PI / 1800);
             const lat = centerLat + (Math.sin(ang) * radiusKm) / 111.32;
             const lon = centerLon + (Math.cos(ang) * radiusKm) / (111.32 * cosLat);
-            const rt = RETAIL_TYPES[seed % RETAIL_TYPES.length];
-            const st = nearest.distKm < 25 ? nearest.hub.streets[seed % nearest.hub.streets.length] : STREET_NAMES[(seed >>> 4) % STREET_NAMES.length];
-            const isStreetAsset = (i % 4 === 1);
-
-            const item = {
+            this.realOsmById.set(id, {
               id,
-              name: isStreetAsset ? `${st.startsWith('Rue') || st.startsWith('Avenue') || st.startsWith('Boulevard') ? st : 'Rue ' + st}` : `${rt.prefix} — ${st}`,
-              category: isStreetAsset ? 'street' : rt.cat,
-              stars: isStreetAsset ? 3 : rt.stars,
-              baseValue: isStreetAsset ? 320000 : rt.base,
+              name: st,
+              category: 'street',
+              stars: 3,
+              baseValue: 340000,
               lat,
               lon,
-              subtitle: `${nearest.distKm < 45 ? nearest.hub.name : 'Quartier Local'}, ${nearest.hub.country}`
-            };
-            this.realOsmById.set(id, item);
+              subtitle: `Rue • ${nearest.hub.name}, ${nearest.hub.country}`
+            });
             const a = this.getAsset(id);
             a.distKm = haversineKm(centerLat, centerLon, a.lat, a.lon);
             if (a.distKm <= GPS_RADIUS_KM) {
@@ -1242,6 +1217,72 @@
           }
         }
         return out;
+      }
+
+      async fetchRealNamesViaPhoton(lat, lon, cacheKey) {
+        try {
+          const queries = ['restaurant', 'boulangerie', 'pharmacie', 'cafe', 'supermarche', 'gare', 'parc', 'hotel', 'banque', 'ecole', 'rue', 'avenue'];
+          const existing = this.realOsmCache.get(cacheKey) || [];
+          const parsed = [...existing];
+          const seenNames = new Set(parsed.map((x) => x.name.toLowerCase()));
+
+          const responses = await Promise.all(
+            queries.map((q) =>
+              fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&lat=${lat}&lon=${lon}&limit=12&lang=fr`)
+                .then((r) => (r.ok ? r.json() : null))
+                .catch(() => null)
+            )
+          );
+
+          for (const data of responses) {
+            const features = Array.isArray(data?.features) ? data.features : [];
+            for (const f of features) {
+              const p = f.properties || {};
+              const [eLon, eLat] = f.geometry?.coordinates || [0, 0];
+              if (!Number.isFinite(eLat) || !Number.isFinite(eLon)) continue;
+              const distKm = haversineKm(lat, lon, eLat, eLon);
+              if (distKm > GPS_RADIUS_KM) continue;
+
+              const rawName = (p.name || p.street || '').trim();
+              if (!rawName || rawName.length < 2) continue;
+              const norm = rawName.toLowerCase();
+              if (seenNames.has(norm)) continue;
+              seenNames.add(norm);
+
+              const isStreet = (p.osm_key === 'highway' && !p.name) || (!p.name && Boolean(p.street));
+              const isLandmark = ['tourism', 'leisure', 'railway', 'historic'].includes(p.osm_key);
+              const cat = isStreet ? 'street' : (isLandmark ? 'landmark' : 'retail');
+              const stars = isLandmark ? 4 : (isStreet ? 3 : 2);
+              const base = isLandmark ? 850000 : (isStreet ? 340000 : 120000);
+              const streetLine = [p.housenumber, p.street].filter(Boolean).join(' ');
+              const subtitle = [p.osm_value || '', streetLine || p.city || ''].filter(Boolean).join(' • ');
+
+              const baseSlot = hash32((p.osm_id || parsed.length + 1) * 2654435761) % LOCAL_TOTAL;
+              const alignedOffset = (parsed.length % 3 === 0) ? (3 - (baseSlot % 3)) % 3 : 0;
+              const stableId = LOCAL_START_ID + ((baseSlot + alignedOffset) % LOCAL_TOTAL);
+
+              const item = {
+                id: stableId,
+                name: rawName,
+                category: cat,
+                stars,
+                baseValue: base,
+                lat: eLat,
+                lon: eLon,
+                distKm,
+                subtitle: subtitle || 'Lieu réel'
+              };
+              parsed.push(item);
+              this.realOsmById.set(stableId, item);
+            }
+          }
+
+          if (parsed.length > 0) {
+            parsed.sort((a, b) => a.distKm - b.distKm);
+            this.realOsmCache.set(cacheKey, parsed);
+            this.renderAssetList();
+          }
+        } catch (_) {}
       }
 
       async fetchRealNearbyOSM(lat, lon, cacheKey) {
