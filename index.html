@@ -52,7 +52,6 @@
   <header class="glass-panel border-b border-white/10 px-2.5 sm:px-4 py-1.5 flex items-center justify-between gap-2 z-30 shrink-0">
     <div class="flex items-center gap-2 shrink-0">
       <div class="relative">
-        <!-- Icône officielle conservée (Couronne ♛ dorée sur fond sombre) -->
         <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 via-yellow-500 to-amber-700 p-[2px] shadow">
           <div class="w-full h-full rounded-[10px] bg-slate-950 flex items-center justify-center text-base">♛</div>
         </div>
@@ -172,7 +171,7 @@
         <button onclick="game.zoomMap(-1)" class="w-10 h-10 rounded-xl glass-card hover:border-amber-400 text-white font-black text-lg cursor-pointer shadow-lg active:scale-95">−</button>
       </div>
 
-      <!-- Mini-fiche tactile glissante en bas de carte (quand on touche un bâtiment) -->
+      <!-- Mini-fiche tactile glissante en bas de carte -->
       <div id="mapQuickSheet"
         class="hidden animate-sheet absolute bottom-3 left-3 right-3 sm:left-auto sm:right-3 sm:w-[400px] rounded-2xl bg-slate-950/96 border border-amber-400/50 p-3.5 shadow-2xl backdrop-blur-xl z-20 space-y-2.5">
       </div>
@@ -228,7 +227,7 @@
       <div id="assetListContainer" class="flex-1 overflow-y-auto p-3 sm:p-4 space-y-2 pb-16 max-w-4xl w-full mx-auto"></div>
     </section>
 
-    <!-- VUE 3 : PORTEFEUILLE (MES BIENS & SYNERGIES DE QUARTIER) -->
+    <!-- VUE 3 : PORTEFEUILLE -->
     <section id="view-portfolio" class="hidden w-full h-full overflow-y-auto p-4 sm:p-6 pb-20 bg-[#060912]">
       <div class="max-w-5xl mx-auto space-y-4">
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -249,10 +248,7 @@
             <div id="portSlotsSummary" class="text-xl font-black text-amber-300 mt-1 tabular-nums">0 / 15</div>
           </div>
         </div>
-
-        <!-- Carte Synergie Monopole de Quartier -->
         <div id="portfolioMonopolyCard" class="glass-card gold-border rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3"></div>
-
         <div id="portfolioListContainer" class="space-y-2.5"></div>
       </div>
     </section>
@@ -290,10 +286,9 @@
       </div>
     </section>
 
-    <!-- VUE 5 : EMPIRE (MISSIONS QUOTIDIENNES, CONGLOMÉRAT IA & TALENTS) -->
+    <!-- VUE 5 : EMPIRE -->
     <section id="view-empire" class="hidden w-full h-full overflow-y-auto p-4 sm:p-6 pb-20 bg-[#060912]">
       <div class="max-w-5xl mx-auto space-y-5">
-        <!-- Sélecteur sous-section Empire -->
         <div class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-slate-950 border border-white/10">
           <button id="subtab-btn-quests" onclick="game.switchEmpireSubTab('quests')"
             class="tab-active py-2.5 px-2 rounded-xl text-[11px] sm:text-xs font-black cursor-pointer transition">
@@ -309,7 +304,6 @@
           </button>
         </div>
 
-        <!-- Sous-vue Missions Quotidiennes -->
         <div id="empire-sub-quests" class="space-y-4">
           <div class="glass-card gold-border rounded-2xl p-5 flex items-center justify-between gap-3">
             <div>
@@ -321,7 +315,6 @@
           <div id="dailyQuestsContainer" class="space-y-3"></div>
         </div>
 
-        <!-- Sous-vue Conglomérat -->
         <div id="empire-sub-conglomerate" class="hidden space-y-4">
           <div id="conglomerateHeaderCard" class="glass-card gold-border rounded-2xl p-5 space-y-3"></div>
 
@@ -347,7 +340,6 @@
           </div>
         </div>
 
-        <!-- Sous-vue Talents -->
         <div id="empire-sub-skills" class="hidden space-y-4">
           <div class="glass-card gold-border rounded-2xl p-5">
             <h2 class="text-lg font-black text-white">🎓 Académie des Magnats</h2>
@@ -359,7 +351,7 @@
     </section>
   </main>
 
-  <!-- BARRE DE NAVIGATION PLEINE LARGEUR (PREND TOUTE LA PLACE EN BAS) -->
+  <!-- BARRE DE NAVIGATION PLEINE LARGEUR -->
   <nav class="w-full glass-panel border-t border-white/15 grid grid-cols-5 safe-bottom-nav z-30 shrink-0">
     <button id="tab-btn-map" onclick="game.switchTab('map')"
       class="tab-active w-full py-2.5 px-1 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 text-[11px] sm:text-xs font-extrabold border-r border-white/10 transition cursor-pointer">
@@ -397,7 +389,6 @@
   <div id="toastContainer" class="fixed top-16 right-3 left-3 sm:left-auto sm:w-96 flex flex-col gap-2 z-50 pointer-events-none"></div>
 
   <script>
-    // === CONFIGURATION PWA & ICÔNE COURONNE OFFICIELLE ===
     (function setupPwaManifestAndIcon() {
       const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
         <defs>
@@ -442,7 +433,8 @@
       document.head.appendChild(manifestLink);
     })();
 
-    const STORAGE_KEY = 'landlord_tycoon_real_osm_v15';
+    const STORAGE_KEY = 'landlord_tycoon_real_osm_v16';
+    const LEGACY_KEYS = ['landlord_tycoon_real_osm_v15', 'landlord_tycoon_real_osm_v14', 'landlord_tycoon_real_osm_v13'];
     const TOTAL_SHARES = 1000;
     const GPS_RADIUS_KM = 1.5;
 
@@ -602,7 +594,6 @@
           lastX: 0,
           lastY: 0,
           markers: [],
-          clusters: [],
           hoveredId: null,
           tileStyle: 'osm',
           tiles: new Map()
@@ -684,7 +675,16 @@
 
       loadState() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
+          let raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            for (const oldKey of LEGACY_KEYS) {
+              const oldRaw = localStorage.getItem(oldKey);
+              if (oldRaw) {
+                raw = oldRaw;
+                break;
+              }
+            }
+          }
           if (!raw) return this.defaultState();
           const parsed = JSON.parse(raw);
           const def = this.defaultState();
@@ -708,12 +708,11 @@
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state)); } catch (e) {}
       }
 
-      // === REVENUS HORS-LIGNE (PLAFONNÉS À 8 H) ===
       checkOfflineEarnings() {
         const now = Date.now();
         const lastSeen = this.state.player.lastSeenAt || now;
         const elapsedSec = Math.floor((now - lastSeen) / 1000);
-        if (elapsedSec < 300) return; // Moins de 5 min : pas de pop-up
+        if (elapsedSec < 300) return;
 
         const summary = this.getEmpireSummary();
         if (summary.netHour <= 0) return;
@@ -778,7 +777,6 @@
         this.toast('💵 Revenus hors-ligne encaissés', `+${fmtMoney(credited)} ajoutés à votre coffre !`, 'gold');
       }
 
-      // === MISSIONS QUOTIDIENNES ===
       ensureDailyQuests() {
         const today = new Date().toISOString().slice(0, 10);
         if (this.state.dailyQuests?.day === today && Array.isArray(this.state.dailyQuests.items) && this.state.dailyQuests.items.length > 0) {
@@ -820,7 +818,6 @@
         this.toast('🪙 Récompense récupérée !', `+${q.rewardCoins} pièces d’or ajoutées !`, 'gold');
       }
 
-      // === SYNERGIE DE QUARTIER (MONOPOLE LOCAL : 3 BIENS À ≤ 350 M) ===
       getNeighborhoodMonopolies() {
         const ownedIds = Object.keys(this.state.portfolio);
         const ownedCoords = ownedIds
@@ -850,7 +847,6 @@
         return { inMonopolyIds, links, count: inMonopolyIds.size };
       }
 
-      // === OFFRE FLASH / ENCHÈRE TEMPORELLE ===
       maybeSpawnFlashEvent() {
         const now = Date.now();
         if (this.flashEvent && this.flashEvent.expiresAt > now) return;
@@ -1097,6 +1093,7 @@
           list.push(t);
         }
 
+        // Restauration immédiate du cache ou des biens déjà sauvegardés à proximité
         try {
           const cachedRaw = localStorage.getItem(zoneCacheKey);
           if (cachedRaw) {
@@ -1111,8 +1108,18 @@
                 }
               }
             }
-            if (list.length > 2) syncUI(false);
           }
+          for (const savedItem of Object.values(this.state.savedAssets || {})) {
+            if (!savedItem || savedItem.category === 'territory' || !savedItem.lat) continue;
+            if (haversineKm(eff.lat, eff.lon, savedItem.lat, savedItem.lon) <= GPS_RADIUS_KM) {
+              const normKey = `${savedItem.name.toLowerCase()}_${savedItem.lat.toFixed(4)}_${savedItem.lon.toFixed(4)}`;
+              if (!seen.has(normKey)) {
+                seen.add(normKey);
+                list.push(savedItem);
+              }
+            }
+          }
+          if (list.length > 2) syncUI(false);
         } catch (e) {}
 
         const pushRealAsset = (id, name, tags, itemLat, itemLon) => {
@@ -1145,7 +1152,7 @@
           list.push(asset);
         };
 
-        const query = `[out:json][timeout:14];(
+        const query = `[out:json][timeout:6];(
           node(around:1500,${eff.lat},${eff.lon})["name"]["shop"];
           node(around:1500,${eff.lat},${eff.lon})["name"]["amenity"];
           way(around:1500,${eff.lat},${eff.lon})["name"]["shop"];
@@ -1164,12 +1171,20 @@
         for (const url of endpoints) {
           if (signal.aborted) return;
           try {
+            const timeoutCtrl = new AbortController();
+            const timer = setTimeout(() => timeoutCtrl.abort(), 5500);
+            const onParentAbort = () => timeoutCtrl.abort();
+            signal.addEventListener('abort', onParentAbort);
+
             const resp = await fetch(url, {
               method: 'POST',
               headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
               body: 'data=' + encodeURIComponent(query),
-              signal
+              signal: timeoutCtrl.signal
             });
+            clearTimeout(timer);
+            signal.removeEventListener('abort', onParentAbort);
+
             if (resp.ok) {
               const json = await resp.json();
               if (json && Array.isArray(json.elements) && json.elements.length > 0) {
@@ -1186,50 +1201,44 @@
               }
             }
           } catch (e) {
-            if (e.name === 'AbortError') return;
+            if (signal.aborted) return;
           }
         }
 
-        if (list.length < 120 && !signal.aborted) {
+        // Photon API en parallèle rapide pour garantir des résultats immédiats
+        if (list.length < 150 && !signal.aborted) {
           const dLat = GPS_RADIUS_KM / 111.32;
           const dLon = GPS_RADIUS_KM / (111.32 * Math.cos(eff.lat * Math.PI / 180));
           const bbox = `${(eff.lon - dLon).toFixed(5)},${(eff.lat - dLat).toFixed(5)},${(eff.lon + dLon).toFixed(5)},${(eff.lat + dLat).toFixed(5)}`;
 
-          const batches = [
-            ['boulangerie', 'restaurant', 'café', 'supermarché'],
-            ['pharmacie', 'banque', 'hôtel', 'parc'],
-            ['musée', 'coiffeur', 'boutique', 'avenue']
-          ];
-          for (const batch of batches) {
-            if (signal.aborted) return;
-            await Promise.all(batch.map(async (kw) => {
-              try {
-                const r = await fetch(
-                  `https://photon.komoot.io/api/?q=${encodeURIComponent(kw)}&lat=${eff.lat}&lon=${eff.lon}&bbox=${bbox}&limit=20`,
-                  { signal }
-                );
-                if (!r.ok) return;
-                const d = await r.json();
-                for (const f of (d.features || [])) {
-                  const coords = f.geometry?.coordinates;
-                  const p = f.properties || {};
-                  if (!coords || !p.name) continue;
-                  const [pLon, pLat] = coords;
-                  const tags = {
-                    shop: p.osm_key === 'shop' ? p.osm_value : undefined,
-                    amenity: p.osm_key === 'amenity' ? p.osm_value : undefined,
-                    leisure: p.osm_key === 'leisure' ? p.osm_value : undefined,
-                    tourism: p.osm_key === 'tourism' ? p.osm_value : undefined,
-                    highway: p.osm_key === 'highway' ? p.osm_value : undefined,
-                    'addr:street': p.street,
-                    'addr:housenumber': p.housenumber
-                  };
-                  pushRealAsset(`ph_${p.osm_id || hashString(p.name + pLat)}`, p.name, tags, pLat, pLon);
-                }
-              } catch (e) {}
-            }));
-            syncUI(false);
-          }
+          const keywords = ['boulangerie', 'restaurant', 'café', 'supermarché', 'pharmacie', 'banque', 'hôtel', 'parc', 'musée', 'coiffeur', 'boutique', 'avenue', 'rue', 'place'];
+          await Promise.all(keywords.map(async (kw) => {
+            try {
+              const r = await fetch(
+                `https://photon.komoot.io/api/?q=${encodeURIComponent(kw)}&lat=${eff.lat}&lon=${eff.lon}&bbox=${bbox}&limit=25`,
+                { signal }
+              );
+              if (!r.ok) return;
+              const d = await r.json();
+              for (const f of (d.features || [])) {
+                const coords = f.geometry?.coordinates;
+                const p = f.properties || {};
+                if (!coords || !p.name) continue;
+                const [pLon, pLat] = coords;
+                const tags = {
+                  shop: p.osm_key === 'shop' ? p.osm_value : undefined,
+                  amenity: p.osm_key === 'amenity' ? p.osm_value : undefined,
+                  leisure: p.osm_key === 'leisure' ? p.osm_value : undefined,
+                  tourism: p.osm_key === 'tourism' ? p.osm_value : undefined,
+                  highway: p.osm_key === 'highway' ? p.osm_value : undefined,
+                  'addr:street': p.street,
+                  'addr:housenumber': p.housenumber
+                };
+                pushRealAsset(`ph_${p.osm_id || hashString(p.name + pLat)}`, p.name, tags, pLat, pLon);
+              }
+            } catch (e) {}
+          }));
+          syncUI(false);
         }
 
         if (signal.aborted) return;
@@ -1434,12 +1443,10 @@
         let incomeMult = 1 + (this.state.skills.landlord || 0) * 0.08;
         let upkeepMult = Math.max(0.25, 1 - (this.state.skills.innovator || 0) * 0.10);
 
-        // Bonus Monopole de quartier (+25% si dans un cluster de 3+ biens proches)
         const monopolies = this.getNeighborhoodMonopolies();
         const hasMonopoly = monopolies.inMonopolyIds.has(asset.id);
         if (hasMonopoly) incomeMult += 0.25;
 
-        // Bonus Affluence Flash x2
         const now = Date.now();
         const isFlashBoost = this.flashEvent && this.flashEvent.expiresAt > now && this.flashEvent.assetId === asset.id && this.flashEvent.type === 'boost';
         const isFlashDiscount = this.flashEvent && this.flashEvent.expiresAt > now && this.flashEvent.assetId === asset.id && this.flashEvent.type === 'discount';
@@ -1626,7 +1633,6 @@
         this.toast('💵 Loyers encaissés', `+${fmtMoney(credited)}`, 'success');
       }
 
-      // === MINI-FICHE TACTILE GLISSANTE EN BAS DE CARTE ===
       openQuickSheet(assetId) {
         const asset = this.getAssetById(assetId);
         if (!asset) return;
@@ -1799,7 +1805,6 @@
         ctx.stroke();
         ctx.setLineDash([]);
 
-        // Lignes dorées reliant les Monopoles de quartier (3+ biens à ≤ 350 m)
         const monopolies = this.getNeighborhoodMonopolies();
         if (monopolies.links.length > 0) {
           ctx.save();
@@ -1828,58 +1833,15 @@
         ctx.textBaseline = 'middle';
         ctx.fillText(badgeText, px, py - radiusPx - 12);
 
-        // Préparation des marqueurs visibles + Regroupement (Clustering) au dézoom
+        // Affichage direct de toutes les pastilles d'actifs (sans clustering masquant)
         this.map.markers = [];
-        this.map.clusters = [];
-        const visiblePoints = [];
         for (const a of this.realAssets) {
           if (a.category === 'territory') continue;
           const wPos = this.latLonToWorldPx(a.lat, a.lon, this.map.zoom);
           const sx = wPos.x - topLeftX;
           const sy = wPos.y - topLeftY;
           if (sx < -40 || sx > rect.width + 40 || sy < -40 || sy > rect.height + 40) continue;
-          visiblePoints.push({ asset: a, sx, sy });
-        }
-
-        if (this.map.zoom < 14.8 && visiblePoints.length > 25) {
-          const cell = 54;
-          const buckets = new Map();
-          for (const pt of visiblePoints) {
-            const key = `${Math.floor(pt.sx / cell)}_${Math.floor(pt.sy / cell)}`;
-            if (!buckets.has(key)) buckets.set(key, []);
-            buckets.get(key).push(pt);
-          }
-          for (const group of buckets.values()) {
-            if (group.length === 1) {
-              this.drawSingleMarker(ctx, group[0].asset, group[0].sx, group[0].sy);
-            } else {
-              const avgX = group.reduce((s, p) => s + p.sx, 0) / group.length;
-              const avgY = group.reduce((s, p) => s + p.sy, 0) / group.length;
-              const centerLat = group.reduce((s, p) => s + p.asset.lat, 0) / group.length;
-              const centerLon = group.reduce((s, p) => s + p.asset.lon, 0) / group.length;
-              const r = 19;
-
-              ctx.beginPath();
-              ctx.arc(avgX, avgY, r, 0, Math.PI * 2);
-              ctx.fillStyle = '#0F172A';
-              ctx.fill();
-              ctx.lineWidth = 3;
-              ctx.strokeStyle = '#F59E0B';
-              ctx.stroke();
-
-              ctx.font = '900 12px Inter, sans-serif';
-              ctx.fillStyle = '#FCD34D';
-              ctx.textAlign = 'center';
-              ctx.textBaseline = 'middle';
-              ctx.fillText(`${group.length}`, avgX, avgY);
-
-              this.map.clusters.push({ x: avgX, y: avgY, r: r + 6, lat: centerLat, lon: centerLon });
-            }
-          }
-        } else {
-          for (const pt of visiblePoints) {
-            this.drawSingleMarker(ctx, pt.asset, pt.sx, pt.sy);
-          }
+          this.drawSingleMarker(ctx, a, sx, sy);
         }
 
         // Curseur joueur
@@ -1924,7 +1886,7 @@
         ctx.fillStyle = '#FFFFFF';
         ctx.fillText(isFlash ? '🔥' : a.icon, sx, sy + 0.5);
 
-        if (this.map.zoom >= 15.3 || hovered || isFlash) {
+        if (this.map.zoom >= 15.2 || hovered || isFlash) {
           ctx.font = '700 11px Inter, sans-serif';
           const label = a.name.length > 24 ? a.name.slice(0, 23) + '…' : a.name;
           const tw = ctx.measureText(label).width + 12;
@@ -2026,18 +1988,6 @@
             const cx = e.clientX - rect.left;
             const cy = e.clientY - rect.top;
 
-            // 1. Clic sur un cluster -> Zoom sur le groupe
-            for (const cl of this.map.clusters) {
-              if (Math.hypot(cx - cl.x, cy - cl.y) <= cl.r) {
-                this.map.lat = cl.lat;
-                this.map.lon = cl.lon;
-                this.map.zoom = Math.min(17.5, this.map.zoom + 1.8);
-                this.renderMapCanvas();
-                return;
-              }
-            }
-
-            // 2. Clic sur un marqueur -> Ouverture de la mini-fiche tactile
             for (let i = this.map.markers.length - 1; i >= 0; i--) {
               const m = this.map.markers[i];
               if (Math.hypot(cx - m.x, cy - m.y) <= m.r) {
@@ -2046,7 +1996,6 @@
               }
             }
 
-            // 3. Clic sur le fond de carte -> Ferme la mini-fiche
             if (this.selectedQuickAssetId) {
               this.closeQuickSheet();
             }
