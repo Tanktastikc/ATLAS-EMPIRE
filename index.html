@@ -1,3 +1,10 @@
+Voici ton code complet mis à jour avec :
+
+* `TARGET_LOCAL_ASSETS = 45` (et distribution uniforme en racine carrée sur tout le cercle de 1 km),
+* des rues et types de biens enrichis (résidences, immeubles de bureaux, restaurants, agences bancaires, etc.),
+* les plafonds d'affichage relevés (`120` marqueurs sur la carte et `100` fiches dans la liste).
+
+```html
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -708,14 +715,22 @@
       { code: 'PT', name: 'Portugal', flag: '🇵🇹', lat: 39.3999, lon: -8.2245, val: 62000000 }
     ];
 
-    const STREET_NAMES = ['de la République', 'Victor Hugo', 'des Champs', 'Saint-Honoré', 'du Général de Gaulle', 'Jean Jaurès', 'Pasteur', 'de la Gare'];
+    const STREET_NAMES = [
+      'de la République', 'Victor Hugo', 'des Champs', 'Saint-Honoré',
+      'du Général de Gaulle', 'Jean Jaurès', 'Pasteur', 'de la Gare',
+      'du Château', 'de Paris', 'des Écoles', 'Gambetta', 'Foch', 'Voltaire'
+    ];
     const RETAIL_TYPES = [
       { prefix: 'Boulangerie', cat: 'retail', stars: 2, base: 75000 },
       { prefix: 'Café & Brasserie', cat: 'retail', stars: 2, base: 85000 },
       { prefix: 'Pharmacie', cat: 'retail', stars: 3, base: 145000 },
       { prefix: 'Supermarché', cat: 'retail', stars: 3, base: 240000 },
       { prefix: 'Hôtel', cat: 'retail', stars: 4, base: 490000 },
-      { prefix: 'Boutique', cat: 'retail', stars: 3, base: 145000 }
+      { prefix: 'Boutique', cat: 'retail', stars: 3, base: 145000 },
+      { prefix: 'Résidence', cat: 'retail', stars: 3, base: 310000 },
+      { prefix: 'Immeuble de Bureaux', cat: 'retail', stars: 4, base: 580000 },
+      { prefix: 'Restaurant', cat: 'retail', stars: 3, base: 165000 },
+      { prefix: 'Agence Bancaire', cat: 'retail', stars: 3, base: 290000 }
     ];
 
     const FOUNDER_AI = [
@@ -1661,27 +1676,33 @@
           }
         }
 
-        // 3. Génération locale immédiate autour du GPS pour garantir des actifs dès le 1er instant
-        const localCount = out.filter((x) => ['retail', 'street', 'landmark'].includes(x.category)).length;
-        if (localCount < 6) {
+        // 3. Génération locale de complément pour garantir une zone dense autour du GPS
+        const TARGET_LOCAL_ASSETS = 45;
+        let localCount = out.filter((x) => ['retail', 'street', 'landmark'].includes(x.category)).length;
+        const missing = Math.max(0, TARGET_LOCAL_ASSETS - localCount);
+
+        if (missing > 0) {
           const cosLat = Math.max(0.25, Math.cos(centerLat * Math.PI / 180));
           const baseSeed = hash32(Math.round((centerLat + 90) * 500) * 7919 + Math.round((centerLon + 180) * 500));
-          for (let i = 0; i < 8; i++) {
-            const seed = hash32(baseSeed + i * 131);
+          for (let i = 0; i < missing + 16; i++) {
+            if (localCount >= TARGET_LOCAL_ASSETS) break;
+            const seed = hash32(baseSeed + i * 131 + 17);
             const id = LOCAL_START_ID + (seed % LOCAL_TOTAL);
             if (seen.has(id)) continue;
 
-            const isStreet = i % 3 === 0;
+            const isStreet = (i % 4) === 0;
             const rt = RETAIL_TYPES[seed % RETAIL_TYPES.length];
-            const st = STREET_NAMES[seed % STREET_NAMES.length];
-            const radiusKm = 0.08 + ((seed % 850) / 1000) * 0.85;
+            const st = STREET_NAMES[(seed >>> 4) % STREET_NAMES.length];
+            const u = (seed % 10000) / 10000;
+            const radiusKm = (0.06 + Math.sqrt(u) * 0.90) * GPS_RADIUS_KM;
             const ang = ((seed >>> 10) % 3600) * (Math.PI / 1800);
             const lat = centerLat + (Math.sin(ang) * radiusKm) / 111.32;
             const lon = centerLon + (Math.cos(ang) * radiusKm) / (111.32 * cosLat);
 
+            const num = ((seed >>> 16) % 140) + 1;
             this.realOsmById.set(id, {
               id,
-              name: isStreet ? `Rue ${st}` : `${rt.prefix} ${terr.cityName} #${(seed % 90) + 1}`,
+              name: isStreet ? `${num} Rue ${st}` : `${rt.prefix} — Rue ${st}`,
               category: isStreet ? 'street' : 'retail',
               stars: isStreet ? 3 : rt.stars,
               baseValue: isStreet ? 320000 : rt.base,
@@ -1693,6 +1714,7 @@
             a.distKm = haversineKm(centerLat, centerLon, lat, lon);
             seen.add(id);
             out.push(a);
+            localCount += 1;
           }
         }
         return out;
@@ -2149,7 +2171,7 @@
 
         this.screenPins = [];
         const nearby = this.getLocalClusterAssets(radar.lat, radar.lon);
-        for (const asset of nearby.slice(0, 75)) {
+        for (const asset of nearby.slice(0, 120)) {
           const ap = this.latLonToWorldPx(asset.lat, asset.lon, this.cam.zoom);
           const sx = w / 2 + (ap.x - camWorldExact.x);
           const sy = h / 2 + (ap.y - camWorldExact.y);
@@ -2905,7 +2927,7 @@
           return a.distKm - b.distKm;
         });
 
-        container.innerHTML = items.slice(0, 50).map((a) => {
+        container.innerHTML = items.slice(0, 100).map((a) => {
           const meta = CATEGORY_META[a.category];
           const isAuc = a.isAuctionCandidate || Boolean(this.state.activeAuctions[a.id]);
           const isStrictInside = ['country', 'region', 'department'].includes(a.category);
@@ -3255,9 +3277,11 @@
     } else {
       game.init();
     }
-    window.addEventListener('load', () => {  
+    window.addEventListener('load', () => {
       if (!game._tickInterval) game.init();
     });
   </script>
 </body>
 </html>
+
+```
