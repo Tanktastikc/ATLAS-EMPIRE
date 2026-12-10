@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#050811" />
-  <title>LANDLORD TYCOON — Vrais Lieux GPS & Carte HD</title>
+  <title>LANDLORD TYCOON — Radar 2km, Majordome & Conglomérat IA</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -104,7 +104,7 @@
   <!-- ZONE CENTRALE -->
   <main class="relative flex-1 min-h-0 overflow-hidden">
 
-    <!-- VUE 1 : CARTE HD & RADAR VRAIS LIEUX -->
+    <!-- VUE 1 : CARTE HD & RADAR 2 KM -->
     <section id="view-map" class="w-full h-full flex flex-col lg:flex-row overflow-hidden">
       <div class="relative flex-1 min-h-[45%] lg:h-full bg-[#060B19]">
         <canvas id="cityCanvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
@@ -117,20 +117,20 @@
           </button>
           <button onclick="game.refreshRealPlacesNow()"
             class="px-3 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs shadow-lg cursor-pointer flex items-center gap-1.5 shrink-0">
-            <span>🔄</span><span>Scanner Vrais Magasins</span>
+            <span>🔄</span><span>Scanner 2 km</span>
           </button>
           <button id="mapStyleToggleBtn" onclick="game.cycleMapStyle()"
             class="px-3 py-1.5 rounded-xl glass-card hover:border-amber-400/50 text-amber-300 font-extrabold text-xs shadow-lg cursor-pointer shrink-0">
-            🗺️ Carte Claire
+            🗺️ Carte OSM
           </button>
-          <div class="relative flex-1 min-w-[190px] sm:max-w-xs">
+          <div class="relative flex-1 min-w-[200px] sm:max-w-xs">
             <div class="flex items-center glass-card border-white/15 rounded-xl px-2.5 py-1.5 shadow-lg focus-within:border-amber-400">
               <span class="text-xs mr-1.5">🔍</span>
               <input id="mapSearchInput" type="text" autocomplete="off"
-                oninput="game.onPlaceAutocompleteInput(this.value)"
+                oninput="game.onPlaceAutocompleteInput(this.value, 'map')"
                 placeholder="Aller à une adresse ou ville..."
                 class="w-full bg-transparent text-xs text-white placeholder-slate-400 focus:outline-none min-w-0" />
-              <button id="mapSearchClearBtn" onclick="game.clearPlaceAutocomplete()"
+              <button id="mapSearchClearBtn" onclick="game.clearPlaceAutocomplete('map')"
                 class="hidden text-slate-400 hover:text-white text-xs ml-1 cursor-pointer">✕</button>
             </div>
             <div id="mapAutocompleteList"
@@ -155,7 +155,7 @@
       <aside class="w-full lg:w-[420px] h-[55%] lg:h-full glass-panel border-t lg:border-t-0 lg:border-l border-white/10 flex flex-col shrink-0 min-h-0">
         <div class="p-3 border-b border-white/10 space-y-2 shrink-0">
           <div class="flex items-center justify-between text-xs gap-2">
-            <span id="radarSourceLabel" class="font-extrabold text-emerald-400 truncate">📡 Scan OpenStreetMap...</span>
+            <span id="radarSourceLabel" class="font-extrabold text-emerald-400 truncate">📡 Scan OpenStreetMap (2 km)...</span>
             <span id="nearbyRadiusCount" class="text-slate-300 font-bold tabular-nums shrink-0">0 lieu</span>
           </div>
           <div id="territorialZoneBadge" class="text-[11px] text-amber-300 font-semibold truncate">
@@ -167,7 +167,7 @@
           <div class="grid grid-cols-2 gap-1.5">
             <select id="assetCatFilter" onchange="game.renderAssetList()"
               class="bg-slate-950 border border-white/15 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-200 focus:outline-none focus:border-amber-400 cursor-pointer">
-              <option value="all">🌐 Tous les vrais lieux</option>
+              <option value="all">🌐 Tous les lieux (≤ 2 km)</option>
               <option value="retail">🛍️ Magasins &amp; Restos</option>
               <option value="landmark">🗿 Monuments &amp; Parcs</option>
               <option value="street">🛣️ Rues &amp; Avenues</option>
@@ -215,6 +215,28 @@
     <section id="view-butler" class="hidden w-full h-full overflow-y-auto p-4 sm:p-6 pb-20 bg-[#060912]">
       <div class="max-w-4xl mx-auto space-y-4">
         <div id="butlerDashboardCard" class="glass-card gold-border rounded-2xl p-5 space-y-3"></div>
+
+        <div class="glass-card rounded-2xl p-5 space-y-3 relative">
+          <div>
+            <h3 class="text-base font-black text-white">📍 Envoyer le majordome à n'importe quelle adresse</h3>
+            <p class="text-xs text-slate-400 mt-0.5">Tapez une rue, un monument, un quartier ou une ville pour obtenir des suggestions en direct et scanner un rayon de 2 km.</p>
+          </div>
+          <div class="relative">
+            <div class="flex items-center bg-slate-950 border border-amber-400/40 rounded-2xl px-3.5 py-2.5 focus-within:border-amber-400 shadow-lg">
+              <span class="text-base mr-2.5">🔎</span>
+              <input id="butlerAddressInput" type="text" autocomplete="off"
+                oninput="game.onPlaceAutocompleteInput(this.value, 'butler')"
+                placeholder="Ex : 10 Avenue des Champs-Élysées, Tour Eiffel, Place Bellecour, Tokyo..."
+                class="w-full bg-transparent text-sm text-white placeholder-slate-500 focus:outline-none" />
+              <button id="butlerSearchClearBtn" onclick="game.clearPlaceAutocomplete('butler')"
+                class="hidden text-slate-400 hover:text-white text-sm ml-2 cursor-pointer">✕</button>
+            </div>
+            <div id="butlerAutocompleteList"
+              class="hidden mt-1.5 rounded-2xl bg-slate-950 border border-white/15 shadow-2xl overflow-hidden z-30 max-h-72 overflow-y-auto">
+            </div>
+          </div>
+        </div>
+
         <div class="glass-card rounded-2xl p-5 space-y-3">
           <h3 class="text-base font-black text-white">✈️ Destinations Express</h3>
           <div id="butlerPresetsGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
@@ -222,7 +244,37 @@
       </div>
     </section>
 
-    <!-- VUE 4 : TALENTS -->
+    <!-- VUE 4 : CONGLOMÉRAT (12 IA AVEC PRÉREQUIS DE NIVEAU, PATRIMOINE & SIGNATURE) -->
+    <section id="view-conglomerate" class="hidden w-full h-full overflow-y-auto p-4 sm:p-6 pb-20 bg-[#060912]">
+      <div class="max-w-5xl mx-auto space-y-4">
+        <div id="conglomerateHeaderCard" class="glass-card gold-border rounded-2xl p-5 space-y-3"></div>
+
+        <!-- Cibles stratégiques : Monuments & Pays -->
+        <div class="glass-card rounded-2xl p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-black text-white">🏛️ Acquisitions Groupées (Monuments &amp; Pays)</h3>
+              <p class="text-xs text-slate-400 mt-0.5">Recrutez jusqu'à 3 partenaires IA (selon votre niveau et votre patrimoine) pour co-financer ces actifs souverains.</p>
+            </div>
+            <span id="conglomeratePowerBadge" class="px-3 py-1 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 font-black text-xs">
+              0 / 3 IA sélectionnées
+            </span>
+          </div>
+          <div id="conglomerateTargetsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+
+        <!-- Grille des 12 IA -->
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-1">
+            <h3 class="text-sm font-black uppercase tracking-wider text-amber-300">🤖 Les 12 Magnats IA (3 Paliers de Puissance)</h3>
+            <span class="text-xs text-slate-400">Niveau + Patrimoine requis + Prime de signature</span>
+          </div>
+          <div id="aiAgentsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VUE 5 : TALENTS -->
     <section id="view-skills" class="hidden w-full h-full overflow-y-auto p-4 sm:p-6 pb-20 bg-[#060912]">
       <div class="max-w-3xl mx-auto space-y-4">
         <div class="glass-card gold-border rounded-2xl p-5">
@@ -235,17 +287,20 @@
   </main>
 
   <!-- BARRE DE NAVIGATION -->
-  <nav class="glass-panel border-t border-white/10 px-2 sm:px-4 pt-1.5 safe-bottom-nav flex items-center justify-around gap-1.5 z-30 shrink-0">
-    <button id="tab-btn-map" onclick="game.switchTab('map')" class="tab-active flex-1 max-w-[180px] py-2 px-2 rounded-xl text-xs font-extrabold transition cursor-pointer flex items-center justify-center gap-1.5">
-      <span>🗺️</span><span>Carte &amp; Lieux</span>
+  <nav class="glass-panel border-t border-white/10 px-1.5 sm:px-4 pt-1.5 safe-bottom-nav flex items-center justify-around gap-1 z-30 shrink-0">
+    <button id="tab-btn-map" onclick="game.switchTab('map')" class="tab-active flex-1 max-w-[160px] py-2 px-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold transition cursor-pointer flex items-center justify-center gap-1">
+      <span>🗺️</span><span>Carte 2km</span>
     </button>
-    <button id="tab-btn-portfolio" onclick="game.switchTab('portfolio')" class="flex-1 max-w-[180px] py-2 px-2 rounded-xl text-xs font-extrabold text-slate-300 hover:bg-white/5 transition cursor-pointer flex items-center justify-center gap-1.5">
+    <button id="tab-btn-portfolio" onclick="game.switchTab('portfolio')" class="flex-1 max-w-[160px] py-2 px-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold text-slate-300 hover:bg-white/5 transition cursor-pointer flex items-center justify-center gap-1">
       <span>🏢</span><span>Mes Biens</span>
     </button>
-    <button id="tab-btn-butler" onclick="game.switchTab('butler')" class="flex-1 max-w-[180px] py-2 px-2 rounded-xl text-xs font-extrabold text-slate-300 hover:bg-white/5 transition cursor-pointer flex items-center justify-center gap-1.5">
+    <button id="tab-btn-butler" onclick="game.switchTab('butler')" class="flex-1 max-w-[160px] py-2 px-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold text-slate-300 hover:bg-white/5 transition cursor-pointer flex items-center justify-center gap-1">
       <span>🎩</span><span>Majordome</span>
     </button>
-    <button id="tab-btn-skills" onclick="game.switchTab('skills')" class="flex-1 max-w-[180px] py-2 px-2 rounded-xl text-xs font-extrabold text-slate-300 hover:bg-white/5 transition cursor-pointer flex items-center justify-center gap-1.5">
+    <button id="tab-btn-conglomerate" onclick="game.switchTab('conglomerate')" class="flex-1 max-w-[160px] py-2 px-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold text-slate-300 hover:bg-white/5 transition cursor-pointer flex items-center justify-center gap-1">
+      <span>🤝</span><span>Conglomérat</span>
+    </button>
+    <button id="tab-btn-skills" onclick="game.switchTab('skills')" class="flex-1 max-w-[160px] py-2 px-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold text-slate-300 hover:bg-white/5 transition cursor-pointer flex items-center justify-center gap-1">
       <span>🎓</span><span>Talents</span>
     </button>
   </nav>
@@ -259,9 +314,9 @@
   <div id="toastContainer" class="fixed top-20 right-3 left-3 sm:left-auto sm:w-96 flex flex-col gap-2 z-50 pointer-events-none"></div>
 
   <script>
-    const STORAGE_KEY = 'landlord_tycoon_real_osm_v9';
+    const STORAGE_KEY = 'landlord_tycoon_real_osm_v11';
     const TOTAL_SHARES = 1000;
-    const GPS_RADIUS_KM = 1.0;
+    const GPS_RADIUS_KM = 2.0;
 
     class SoundEngine {
       constructor() { this.ctx = null; this.muted = false; }
@@ -368,6 +423,39 @@
       { name: 'Tokyo — Shibuya', lat: 35.6595, lon: 139.7004, country: 'Japon', region: 'Kantō', city: 'Tokyo' }
     ];
 
+    // 12 Magnats IA équilibrés avec prérequis stricts (Niveau, Patrimoine Net et Prime de signature)
+    const AI_TYCOONS = [
+      // PALIER 1 : JUNIORS (Niv. 3-4)
+      { id: 'ai_7', tier: 'Junior', name: 'Lucas Lindqvist', avatar: '🌲', specialty: 'Fonds Nordiques', minLevel: 3, minNetWorth: 250000, retainerFee: 25000, coFundPct: 10, yieldBonus: 0.04, power: '450 M€', motto: 'On commence par des participations prudentes.' },
+      { id: 'ai_4', tier: 'Junior', name: 'Sofia Rossi', avatar: '🏛️', specialty: 'Tourisme & Culture', minLevel: 3, minNetWorth: 350000, retainerFee: 35000, coFundPct: 11, yieldBonus: 0.05, power: '620 M€', motto: 'Prouvez votre sérieux sur le terrain d’abord.' },
+      { id: 'ai_9', tier: 'Junior', name: 'Mateo Silva', avatar: '🌎', specialty: 'Marchés Émergents', minLevel: 4, minNetWorth: 500000, retainerFee: 50000, coFundPct: 12, yieldBonus: 0.05, power: '890 M€', motto: 'Pas de ticket d’entrée, pas de deal.' },
+      { id: 'ai_10', tier: 'Junior', name: 'Nadia Novak', avatar: '🛰️', specialty: 'Data & Smart Cities', minLevel: 4, minNetWorth: 650000, retainerFee: 65000, coFundPct: 12, yieldBonus: 0.06, power: '1,1 Md€', motto: 'Mes algorithmes exigent un bilan solide.' },
+
+      // PALIER 2 : CONFIRMÉS (Niv. 6-8)
+      { id: 'ai_8', tier: 'Confirmé', name: 'Camille Moreau', avatar: '🥂', specialty: 'Luxe & Grands Boulevards', minLevel: 6, minNetWorth: 2000000, retainerFee: 220000, coFundPct: 15, yieldBonus: 0.07, power: '4,8 Md€', motto: 'Je ne co-investis qu’avec des millionnaires établis.' },
+      { id: 'ai_2', tier: 'Confirmé', name: 'Éléonore de Valois', avatar: '👑', specialty: 'Patrimoine & Monuments', minLevel: 7, minNetWorth: 4000000, retainerFee: 450000, coFundPct: 16, yieldBonus: 0.08, power: '7,5 Md€', motto: 'Les monuments historiques se méritent.' },
+      { id: 'ai_11', tier: 'Confirmé', name: 'Arthur Pendelton', avatar: '🦁', specialty: 'Couronne & Domaines', minLevel: 7, minNetWorth: 6000000, retainerFee: 650000, coFundPct: 17, yieldBonus: 0.07, power: '9,2 Md€', motto: 'Montrez-moi un portefeuille digne d’un lord.' },
+      { id: 'ai_12', tier: 'Confirmé', name: 'Mei-Ling Zhou', avatar: '🐉', specialty: 'Commerce Global', minLevel: 8, minNetWorth: 9000000, retainerFee: 950000, coFundPct: 18, yieldBonus: 0.08, power: '14 Md€', motto: 'Seuls les bâtisseurs endurants rejoignent ma table.' },
+
+      // PALIER 3 : SOUVERAINS (Niv. 10-14)
+      { id: 'ai_1', tier: 'Souverain', name: 'Viktor Vance', avatar: '🦈', specialty: 'Fonds Souverains', minLevel: 10, minNetWorth: 25000000, retainerFee: 2500000, coFundPct: 20, yieldBonus: 0.09, power: '48 Md€', motto: 'Reviens quand ton empire pèsera 25 millions.' },
+      { id: 'ai_3', tier: 'Souverain', name: 'Kenji Takahashi', avatar: '🗾', specialty: 'Mégapoles Asiatiques', minLevel: 11, minNetWorth: 45000000, retainerFee: 4500000, coFundPct: 21, yieldBonus: 0.09, power: '52 Md€', motto: 'L’excellence exige capital et discipline.' },
+      { id: 'ai_6', tier: 'Souverain', name: 'Amira Al-Mansoor', avatar: '🕌', specialty: 'Infrastructures & Énergie', minLevel: 12, minNetWorth: 75000000, retainerFee: 7500000, coFundPct: 22, yieldBonus: 0.10, power: '58 Md€', motto: 'Nous finançons des États, pas des débutants.' },
+      { id: 'ai_5', tier: 'Souverain', name: 'Marcus Sterling', avatar: '🎩', specialty: 'Banque d’Affaires', minLevel: 14, minNetWorth: 120000000, retainerFee: 12000000, coFundPct: 24, yieldBonus: 0.11, power: '61 Md€', motto: 'Le sommet de la finance mondiale a un prix.' }
+    ];
+
+    // Monuments & Pays achetables en commun via le Conglomérat (avec niveau minimum requis)
+    const CONGLOMERATE_TARGETS = [
+      { id: 'cong_eiffel', name: 'Tour Eiffel (Paris)', minLevel: 3, category: 'landmark', categoryLabel: 'Monument Mondial', icon: '🗼', lat: 48.8584, lon: 2.2945, basePrice: 85000000, yieldRate: 0.145, upkeepRate: 0.018, stars: 5 },
+      { id: 'cong_colisee', name: 'Colisée de Rome', minLevel: 4, category: 'landmark', categoryLabel: 'Monument Mondial', icon: '🏟️', lat: 41.8902, lon: 12.4922, basePrice: 95000000, yieldRate: 0.14, upkeepRate: 0.017, stars: 5 },
+      { id: 'cong_liberty', name: 'Statue de la Liberté', minLevel: 5, category: 'landmark', categoryLabel: 'Monument Mondial', icon: '🗽', lat: 40.6892, lon: -74.0445, basePrice: 110000000, yieldRate: 0.138, upkeepRate: 0.017, stars: 5 },
+      { id: 'cong_louvre', name: 'Musée du Louvre', minLevel: 6, category: 'landmark', categoryLabel: 'Monument Mondial', icon: '🏛️', lat: 48.8606, lon: 2.3376, basePrice: 140000000, yieldRate: 0.14, upkeepRate: 0.018, stars: 5 },
+      { id: 'cong_monaco', name: 'Principauté de Monaco', minLevel: 8, category: 'territory', categoryLabel: 'Pays Souverain', icon: '🇲🇨', lat: 43.7384, lon: 7.4246, basePrice: 450000000, yieldRate: 0.125, upkeepRate: 0.015, stars: 5 },
+      { id: 'cong_lux', name: 'Grand-Duché de Luxembourg', minLevel: 10, category: 'territory', categoryLabel: 'Pays Souverain', icon: '🇱🇺', lat: 49.6116, lon: 6.1319, basePrice: 900000000, yieldRate: 0.12, upkeepRate: 0.015, stars: 5 },
+      { id: 'cong_suisse', name: 'Confédération Suisse', minLevel: 12, category: 'territory', categoryLabel: 'Pays Souverain', icon: '🇨🇭', lat: 46.9480, lon: 7.4474, basePrice: 2500000000, yieldRate: 0.115, upkeepRate: 0.014, stars: 5 },
+      { id: 'cong_france', name: 'République Française', minLevel: 14, category: 'territory', categoryLabel: 'Pays Souverain', icon: '🇫🇷', lat: 48.8566, lon: 2.3522, basePrice: 5000000000, yieldRate: 0.11, upkeepRate: 0.014, stars: 5 }
+    ];
+
     class LandlordGame {
       constructor() {
         this.state = this.loadState();
@@ -377,20 +465,20 @@
         this.map = {
           lat: this.state.player.lat,
           lon: this.state.player.lon,
-          zoom: 16.5,
+          zoom: 15.6,
           dragging: false,
           dragMoved: false,
           lastX: 0,
           lastY: 0,
           markers: [],
           hoveredId: null,
-          tileStyle: 'voyager',
+          tileStyle: 'osm',
           tiles: new Map()
         };
         this.realAssets = [];
         this.isScanning = false;
-        this.autocompleteTimer = null;
-        this.currentAutocompleteResults = [];
+        this.autocompleteTimers = {};
+        this.autocompleteResults = { map: [], butler: [] };
 
         this.bindCanvasEvents();
         this.detectRealGPS(true);
@@ -415,7 +503,7 @@
             lastRentTick: Date.now()
           },
           butler: {
-            remainingToday: 4,
+            remainingToday: 5,
             lastResetDay: new Date().toISOString().slice(0, 10),
             activeUntil: 0,
             destName: null,
@@ -424,6 +512,9 @@
             countryName: null,
             regionName: null,
             cityName: null
+          },
+          conglomerate: {
+            selectedAiIds: [] // Vide par défaut : il faut débloquer et payer les IA
           },
           portfolio: {},
           savedAssets: {},
@@ -442,6 +533,7 @@
             ...parsed,
             player: { ...def.player, ...(parsed.player || {}) },
             butler: { ...def.butler, ...(parsed.butler || {}) },
+            conglomerate: { ...def.conglomerate, ...(parsed.conglomerate || {}) },
             skills: { ...def.skills, ...(parsed.skills || {}) },
             savedAssets: parsed.savedAssets || {}
           };
@@ -481,7 +573,6 @@
         };
       }
 
-      // 1. Géolocalisation GPS haute précision avec secours réseau instantané
       detectRealGPS(silent = false) {
         if (!navigator.geolocation) {
           this.reverseGeocodeExact(this.state.player.lat, this.state.player.lon);
@@ -498,21 +589,20 @@
           this.state.player.lon = longitude;
           this.map.lat = latitude;
           this.map.lon = longitude;
-          this.map.zoom = 16.8;
+          this.map.zoom = 15.6;
           this.saveState();
           this.renderMapCanvas();
           this.reverseGeocodeExact(latitude, longitude);
           this.scanRealNearbyPlaces(true);
           if (!silent) {
             sound.coin();
-            this.toast('📡 GPS Verrouillé', `Précision ±${Math.round(accuracy)} m`, 'success');
+            this.toast('📡 GPS Verrouillé', `Radar 2 km centré (±${Math.round(accuracy)} m)`, 'success');
           }
         };
 
         navigator.geolocation.getCurrentPosition(
           onSuccess,
           () => {
-            // Deuxième tentative rapide sans attendre la puce satellite
             navigator.geolocation.getCurrentPosition(
               onSuccess,
               () => {
@@ -527,7 +617,6 @@
         );
       }
 
-      // 2. Géocodage inversé exact (Photon + Nominatim)
       async reverseGeocodeExact(lat, lon) {
         try {
           const resp = await fetch(`https://photon.komoot.io/reverse?lon=${lon}&lat=${lat}`);
@@ -572,8 +661,8 @@
         const acc = this.gpsAccuracyMeters ? ` (±${Math.round(this.gpsAccuracyMeters)} m)` : '';
         if (pill) {
           pill.textContent = eff.active
-            ? `🎩 Majordome : ${eff.destName}`
-            : `📍 ${this.exactAddressLabel || eff.cityName}${acc}`;
+            ? `🎩 Majordome (2 km) : ${eff.destName}`
+            : `📍 ${this.exactAddressLabel || eff.cityName}${acc} • Rayon 2 km`;
         }
         if (zoneBadge) {
           const parts = [eff.countryName, eff.regionName, eff.deptName, eff.cityName].filter(Boolean);
@@ -581,13 +670,12 @@
         }
       }
 
-      // 3. Scan multi-sources (Overpass + Photon) des VRAIS magasins et rues autour du joueur
       async scanRealNearbyPlaces(force = false) {
         if (this.isScanning && !force) return;
         this.isScanning = true;
         const eff = this.getEffectiveCoords();
         const label = document.getElementById('radarSourceLabel');
-        if (label) label.textContent = '📡 Recherche des vrais magasins...';
+        if (label) label.textContent = '📡 Recherche des vrais lieux (≤ 2 km)...';
 
         const seen = new Set();
         const list = [];
@@ -628,6 +716,7 @@
         const pushRealAsset = (id, name, tags, itemLat, itemLon) => {
           const clean = String(name || '').trim();
           if (!clean || clean.length < 2) return;
+          if (haversineKm(eff.lat, eff.lon, itemLat, itemLon) > GPS_RADIUS_KM) return;
           const normKey = `${clean.toLowerCase()}_${itemLat.toFixed(4)}`;
           if (seen.has(normKey)) return;
           seen.add(normKey);
@@ -653,13 +742,13 @@
           list.push(asset);
         };
 
-        // Requête Overpass allégée (répond en < 1.5s)
-        const query = `[out:json][timeout:10];(
-          node(around:900,${eff.lat},${eff.lon})["name"]["shop"];
-          node(around:900,${eff.lat},${eff.lon})["name"]["amenity"];
-          way(around:900,${eff.lat},${eff.lon})["name"]["leisure"];
-          way(around:600,${eff.lat},${eff.lon})["name"]["highway"~"^(primary|secondary|tertiary|residential|pedestrian)$"];
-        );out center 120;`;
+        const query = `[out:json][timeout:12];(
+          node(around:2000,${eff.lat},${eff.lon})["name"]["shop"];
+          node(around:2000,${eff.lat},${eff.lon})["name"]["amenity"];
+          way(around:2000,${eff.lat},${eff.lon})["name"]["leisure"];
+          way(around:2000,${eff.lat},${eff.lon})["name"]["tourism"];
+          way(around:1200,${eff.lat},${eff.lon})["name"]["highway"~"^(primary|secondary|tertiary|residential|pedestrian)$"];
+        );out center 180;`;
 
         const endpoints = [
           'https://overpass-api.de/api/interpreter',
@@ -690,12 +779,11 @@
           } catch (e) {}
         }
 
-        // Secours garanti via Photon autour des coordonnées exactes si Overpass est saturé
-        if (list.length <= 4) {
+        if (list.length <= 5) {
           const keywords = ['boulangerie', 'restaurant', 'supermarché', 'pharmacie', 'café', 'banque', 'parc', 'rue'];
           await Promise.all(keywords.map(async (kw) => {
             try {
-              const r = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(kw)}&lat=${eff.lat}&lon=${eff.lon}&limit=8`);
+              const r = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(kw)}&lat=${eff.lat}&lon=${eff.lon}&limit=10`);
               if (!r.ok) return;
               const d = await r.json();
               for (const f of (d.features || [])) {
@@ -703,7 +791,6 @@
                 const p = f.properties || {};
                 if (!coords || !p.name) continue;
                 const [pLon, pLat] = coords;
-                if (haversineKm(eff.lat, eff.lon, pLat, pLon) > 1.3) continue;
                 const tags = {
                   shop: p.osm_key === 'shop' ? p.osm_value : undefined,
                   amenity: p.osm_key === 'amenity' ? p.osm_value : undefined,
@@ -725,8 +812,8 @@
         if (label) {
           const realCount = list.filter(x => x.category !== 'territory').length;
           label.textContent = realCount > 0
-            ? `📡 ${realCount} vrais lieux trouvés (≤ 1 km)`
-            : '⚠️ Aucun lieu OSM reçu — cliquez sur Scanner';
+            ? `📡 ${realCount} vrais lieux trouvés (≤ 2 km)`
+            : '⚠️ Aucun lieu OSM reçu — cliquez sur Scanner 2 km';
         }
         this.renderAssetList();
         this.renderMapCanvas();
@@ -771,11 +858,144 @@
       refreshRealPlacesNow() {
         sound.coin();
         this.scanRealNearbyPlaces(true);
-        this.toast('🔄 Scan GPS en cours', 'Mise à jour des vrais magasins et rues autour de vous...', 'info');
+        this.toast('🔄 Scan 2 km en cours', 'Recherche des vrais magasins, monuments et rues dans un rayon de 2 km...', 'info');
       }
 
       getAssetById(id) {
-        return this.realAssets.find(a => a.id === id) || this.state.savedAssets[id] || null;
+        return this.realAssets.find(a => a.id === id)
+          || CONGLOMERATE_TARGETS.find(a => a.id === id)
+          || this.state.savedAssets[id]
+          || null;
+      }
+
+      // === LOGIQUE CONGLOMÉRAT ÉQUILIBRÉE (12 IA -> 3 PARTENAIRES AVEC PRÉREQUIS) ===
+      getSelectedAiPartners() {
+        const ids = this.state.conglomerate?.selectedAiIds || [];
+        return ids.map(id => AI_TYCOONS.find(a => a.id === id)).filter(Boolean);
+      }
+
+      getConglomerateStats() {
+        const partners = this.getSelectedAiPartners();
+        const coFundPct = partners.reduce((acc, p) => acc + p.coFundPct, 0);
+        const yieldBonus = partners.reduce((acc, p) => acc + p.yieldBonus, 0);
+        const mgmtFeePct = partners.length * 3; // 3% de frais de syndicat par IA
+        return {
+          partners,
+          coFundPct,
+          playerShareRatio: Math.max(0.25, (100 - coFundPct) / 100),
+          yieldBonus,
+          mgmtFeePct
+        };
+      }
+
+      toggleAiPartner(aiId) {
+        if (!this.state.conglomerate) this.state.conglomerate = { selectedAiIds: [] };
+        const ai = AI_TYCOONS.find(a => a.id === aiId);
+        if (!ai) return;
+
+        const list = this.state.conglomerate.selectedAiIds;
+        const idx = list.indexOf(aiId);
+
+        if (idx >= 0) {
+          list.splice(idx, 1);
+          sound.coin();
+          this.saveState();
+          this.renderConglomerate();
+          this.toast('🤝 Partenaire libéré', `${ai.name} a quitté votre conglomérat.`, 'info');
+          return;
+        }
+
+        if (list.length >= 3) {
+          sound.warn();
+          this.toast('🤝 Limite de 3 IA atteinte', 'Retirez un partenaire actuel avant d\'en recruter un nouveau.', 'warn');
+          return;
+        }
+
+        const summary = this.getEmpireSummary();
+        if (this.state.player.level < ai.minLevel) {
+          sound.warn();
+          this.toast('🔒 Niveau insuffisant', `${ai.name} exige le Niveau ${ai.minLevel} (vous êtes Niv. ${this.state.player.level}).`, 'warn');
+          return;
+        }
+
+        if (summary.netWorth < ai.minNetWorth) {
+          sound.warn();
+          this.toast('🔒 Patrimoine insuffisant', `${ai.name} exige ${fmtMoney(ai.minNetWorth)} de patrimoine net.`, 'warn');
+          return;
+        }
+
+        if (this.state.player.cash < ai.retainerFee) {
+          sound.warn();
+          this.toast('💸 Prime de signature requise', `Il faut ${fmtMoney(ai.retainerFee)} en cash pour recruter ${ai.name}.`, 'warn');
+          return;
+        }
+
+        this.state.player.cash -= ai.retainerFee;
+        list.push(aiId);
+        sound.buy();
+        this.saveState();
+        this.renderHUD();
+        this.renderConglomerate();
+        this.toast('🤝 Alliance signée !', `${ai.name} rejoint le conglomérat (-${fmtMoney(ai.retainerFee)}).`, 'gold');
+      }
+
+      buyJointConglomerateShares(targetId, qtyToBuy) {
+        const target = CONGLOMERATE_TARGETS.find(t => t.id === targetId);
+        if (!target) return;
+
+        if (this.state.player.level < target.minLevel) {
+          sound.warn();
+          this.toast('🔒 Niveau requis', `Il faut être Niveau ${target.minLevel} pour investir dans ${target.name}.`, 'warn');
+          return;
+        }
+
+        const stats = this.getConglomerateStats();
+        if (stats.partners.length === 0) {
+          sound.warn();
+          this.toast('🤖 Aucune IA sélectionnée', 'Recrutez au moins 1 partenaire IA pour lancer un achat groupé.', 'warn');
+          return;
+        }
+
+        const existing = this.state.portfolio[targetId];
+        if (!existing && Object.keys(this.state.portfolio).length >= this.getMaxPropertySlots()) {
+          sound.warn();
+          this.toast('📦 Emplacements pleins', 'Améliorez Magnat d\'Expansion dans Talents.', 'warn');
+          return;
+        }
+        const currentShares = existing ? existing.shares : 0;
+        const qty = Math.min(TOTAL_SHARES - currentShares, Math.max(1, Math.floor(qtyToBuy)));
+        if (qty <= 0) return;
+
+        const fin = this.getAssetFinances(target);
+        const fullCost = fin.sharePrice * qty;
+        const playerCost = Math.max(10, Math.round(fullCost * stats.playerShareRatio));
+
+        if (this.state.player.cash < playerCost) {
+          sound.warn();
+          this.toast('💸 Cash insuffisant', `Votre part coûte ${fmtMoney(playerCost)} (les IA financent ${stats.coFundPct}%).`, 'warn');
+          return;
+        }
+
+        this.state.player.cash -= playerCost;
+        this.state.savedAssets[targetId] = { ...target, jointConglomerate: true };
+        if (!this.state.portfolio[targetId]) {
+          this.state.portfolio[targetId] = { shares: qty, invested: playerCost, upgrades: [], isJoint: true };
+        } else {
+          this.state.portfolio[targetId].shares += qty;
+          this.state.portfolio[targetId].invested += playerCost;
+          this.state.portfolio[targetId].isJoint = true;
+        }
+
+        this.addXP(Math.max(30, Math.round(playerCost / 1500)));
+        sound.buy();
+        this.saveState();
+        this.renderAll();
+        this.renderConglomerate();
+        this.toast(
+          '🏛️ Acquisition Conglomérat !',
+          `+${qty} parts de ${target.name} • Vous payez ${fmtMoney(playerCost)} (${stats.coFundPct}% financé par vos IA)`,
+          'gold'
+        );
       }
 
       getAssetFinances(asset) {
@@ -786,6 +1006,12 @@
 
         let incomeMult = 1 + (this.state.skills.landlord || 0) * 0.08;
         let upkeepMult = Math.max(0.25, 1 - (this.state.skills.innovator || 0) * 0.10);
+
+        if (owned?.isJoint || String(asset.id).startsWith('cong_')) {
+          const cStats = this.getConglomerateStats();
+          incomeMult += cStats.yieldBonus;
+          upkeepMult += (cStats.mgmtFeePct / 100);
+        }
 
         for (const upgId of upgrades) {
           const mod = UPGRADE_MODULES.find(m => m.id === upgId);
@@ -951,10 +1177,9 @@
         this.toast('💵 Loyers encaissés', `+${fmtMoney(credited)}`, 'success');
       }
 
-      // === RENDU CARTOGRAPHIQUE HD ===
       cycleMapStyle() {
-        const order = ['voyager', 'dark', 'satellite'];
-        const labels = { voyager: '🗺️ Carte Claire', dark: '🌑 Carte Sombre', satellite: '🛰️ Satellite HD' };
+        const order = ['osm', 'dark', 'satellite'];
+        const labels = { osm: '🗺️ Carte OSM', dark: '🌑 Carte Sombre', satellite: '🛰️ Satellite HD' };
         const next = order[(order.indexOf(this.map.tileStyle) + 1) % order.length];
         this.map.tileStyle = next;
         this.map.tiles.clear();
@@ -985,28 +1210,28 @@
       }
 
       getTileImage(z, x, y) {
-  const maxTile = Math.pow(2, z);
-  const wrappedX = ((x % maxTile) + maxTile) % maxTile;
-  if (y < 0 || y >= maxTile) return null;
-  const key = `${this.map.tileStyle}_${z}_${wrappedX}_${y}`;
-  if (this.map.tiles.has(key)) return this.map.tiles.get(key);
+        const maxTile = Math.pow(2, z);
+        const wrappedX = ((x % maxTile) + maxTile) % maxTile;
+        if (y < 0 || y >= maxTile) return null;
+        const key = `${this.map.tileStyle}_${z}_${wrappedX}_${y}`;
+        if (this.map.tiles.has(key)) return this.map.tiles.get(key);
 
-  const img = new Image();
-  img.crossOrigin = 'anonymous';
-  const sub = ['a', 'b', 'c'][(wrappedX + y) % 3];
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        const sub = ['a', 'b', 'c'][(wrappedX + y) % 3];
 
-  if (this.map.tileStyle === 'satellite') {
-    img.src = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${wrappedX}`;
-  } else if (this.map.tileStyle === 'dark') {
-    img.src = `https://${sub}.basemaps.cartocdn.com/dark_all/${z}/${wrappedX}/${y}.png`;
-  } else {
-    img.src = `https://tile.openstreetmap.org/${z}/${wrappedX}/${y}.png`;
-  }
+        if (this.map.tileStyle === 'satellite') {
+          img.src = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${wrappedX}`;
+        } else if (this.map.tileStyle === 'dark') {
+          img.src = `https://${sub}.basemaps.cartocdn.com/dark_all/${z}/${wrappedX}/${y}.png`;
+        } else {
+          img.src = `https://tile.openstreetmap.org/${z}/${wrappedX}/${y}.png`;
+        }
 
-  img.onload = () => this.renderMapCanvas();
-  this.map.tiles.set(key, img);
-  return img;
-}
+        img.onload = () => this.renderMapCanvas();
+        this.map.tiles.set(key, img);
+        return img;
+      }
 
       renderMapCanvas() {
         const canvas = document.getElementById('cityCanvas');
@@ -1023,7 +1248,7 @@
         const ctx = canvas.getContext('2d');
         ctx.save();
         ctx.scale(dpr, dpr);
-        ctx.fillStyle = this.map.tileStyle === 'voyager' ? '#E5E9F0' : '#060B19';
+        ctx.fillStyle = this.map.tileStyle === 'osm' ? '#E5E9F0' : '#060B19';
         ctx.fillRect(0, 0, rect.width, rect.height);
 
         const zInt = Math.max(2, Math.min(18, Math.floor(this.map.zoom)));
@@ -1052,20 +1277,29 @@
         const px = playerWorld.x - topLeftX;
         const py = playerWorld.y - topLeftY;
 
-        // Zone radar 1 km
         const metersPerPx = (156543.03392 * Math.cos(eff.lat * Math.PI / 180)) / Math.pow(2, this.map.zoom);
         const radiusPx = Math.max(30, (GPS_RADIUS_KM * 1000) / Math.max(0.1, metersPerPx));
         ctx.beginPath();
         ctx.arc(px, py, radiusPx, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(16, 185, 129, 0.08)';
+        ctx.fillStyle = eff.active ? 'rgba(245, 158, 11, 0.09)' : 'rgba(16, 185, 129, 0.09)';
         ctx.fill();
-        ctx.lineWidth = 2;
-        ctx.setLineDash([7, 5]);
-        ctx.strokeStyle = '#10B981';
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([8, 6]);
+        ctx.strokeStyle = eff.active ? '#F59E0B' : '#10B981';
         ctx.stroke();
         ctx.setLineDash([]);
 
-        // Marqueurs des vrais lieux
+        ctx.font = '800 11px Inter, sans-serif';
+        const badgeText = eff.active ? '🎩 Radar Majordome 2 km' : '📡 Radar GPS 2 km';
+        const btw = ctx.measureText(badgeText).width + 14;
+        ctx.fillStyle = 'rgba(9, 14, 26, 0.88)';
+        drawRoundedBox(ctx, px - btw / 2, py - radiusPx - 22, btw, 19, 7);
+        ctx.fill();
+        ctx.fillStyle = eff.active ? '#FCD34D' : '#34D399';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(badgeText, px, py - radiusPx - 12);
+
         this.map.markers = [];
         for (const a of this.realAssets) {
           if (a.category === 'territory') continue;
@@ -1097,7 +1331,7 @@
           ctx.fillStyle = '#FFFFFF';
           ctx.fillText(a.icon, sx, sy + 0.5);
 
-          if (this.map.zoom >= 15.2 || hovered) {
+          if (this.map.zoom >= 15.0 || hovered) {
             ctx.font = '700 11px Inter, sans-serif';
             const label = a.name.length > 24 ? a.name.slice(0, 23) + '…' : a.name;
             const tw = ctx.measureText(label).width + 12;
@@ -1113,10 +1347,9 @@
           this.map.markers.push({ id: a.id, x: sx, y: sy, r: r + 5 });
         }
 
-        // Marqueur GPS du joueur
         ctx.beginPath();
         ctx.arc(px, py, 18, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(16, 185, 129, 0.25)';
+        ctx.fillStyle = eff.active ? 'rgba(245, 158, 11, 0.25)' : 'rgba(16, 185, 129, 0.25)';
         ctx.fill();
 
         ctx.beginPath();
@@ -1198,73 +1431,98 @@
         window.addEventListener('resize', () => this.renderMapCanvas());
       }
 
-      onPlaceAutocompleteInput(query) {
-        const clearBtn = document.getElementById('mapSearchClearBtn');
-        const listEl = document.getElementById('mapAutocompleteList');
+      onPlaceAutocompleteInput(query, target = 'map') {
+        const clearBtn = document.getElementById(target === 'butler' ? 'butlerSearchClearBtn' : 'mapSearchClearBtn');
+        const listEl = document.getElementById(target === 'butler' ? 'butlerAutocompleteList' : 'mapAutocompleteList');
         if (clearBtn) clearBtn.classList.toggle('hidden', !query);
         if (!query || query.trim().length < 2) {
           if (listEl) listEl.classList.add('hidden');
           return;
         }
-        clearTimeout(this.autocompleteTimer);
-        this.autocompleteTimer = setTimeout(async () => {
+
+        clearTimeout(this.autocompleteTimers[target]);
+        this.autocompleteTimers[target] = setTimeout(async () => {
           try {
-            const resp = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(query.trim())}&limit=6`);
+            const resp = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(query.trim())}&limit=7&lang=fr`);
             if (!resp.ok) return;
             const data = await resp.json();
-            this.currentAutocompleteResults = data.features || [];
+            const features = data.features || [];
+            this.autocompleteResults[target] = features;
             if (!listEl) return;
-            if (this.currentAutocompleteResults.length === 0) {
+            if (features.length === 0) {
               listEl.classList.add('hidden');
               return;
             }
-            listEl.innerHTML = this.currentAutocompleteResults.map((f, idx) => {
+            listEl.innerHTML = features.map((f, idx) => {
               const p = f.properties || {};
-              const title = p.name || p.street || p.city || 'Lieu';
-              const sub = [p.postcode, p.city, p.country].filter(Boolean).join(', ');
-              return `<button type="button" onclick="game.selectAutocompletePlace(${idx})"
-                class="w-full text-left px-3 py-2 hover:bg-white/10 border-b border-white/5 last:border-b-0 cursor-pointer">
-                <div class="text-xs font-extrabold text-white truncate">${title}</div>
-                <div class="text-[10px] text-slate-400 truncate">${sub}</div>
+              const streetLine = [p.housenumber, p.street].filter(Boolean).join(' ');
+              const title = p.name || streetLine || p.city || 'Adresse';
+              const sub = [streetLine && p.name ? streetLine : '', p.postcode, p.city, p.state, p.country].filter(Boolean).join(', ');
+              const actionBadge = target === 'butler'
+                ? `<span class="px-2 py-0.5 rounded-lg bg-amber-400/20 text-amber-300 text-[10px] font-black shrink-0">🎩 Déployer (2 km)</span>`
+                : `<span class="px-2 py-0.5 rounded-lg bg-sky-400/20 text-sky-300 text-[10px] font-black shrink-0">📍 Aller</span>`;
+
+              return `<button type="button" onclick="game.selectAutocompletePlace(${idx}, '${target}')"
+                class="w-full text-left px-3.5 py-2.5 hover:bg-white/10 border-b border-white/5 last:border-b-0 cursor-pointer flex items-center justify-between gap-2 transition">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="text-sm shrink-0">📍</span>
+                  <div class="min-w-0">
+                    <div class="text-xs font-extrabold text-white truncate">${title}</div>
+                    <div class="text-[10px] text-slate-400 truncate">${sub}</div>
+                  </div>
+                </div>
+                ${actionBadge}
               </button>`;
             }).join('');
             listEl.classList.remove('hidden');
           } catch (e) {}
-        }, 220);
+        }, 180);
       }
 
-      clearPlaceAutocomplete() {
-        const input = document.getElementById('mapSearchInput');
-        const listEl = document.getElementById('mapAutocompleteList');
-        const clearBtn = document.getElementById('mapSearchClearBtn');
+      clearPlaceAutocomplete(target = 'map') {
+        const input = document.getElementById(target === 'butler' ? 'butlerAddressInput' : 'mapSearchInput');
+        const listEl = document.getElementById(target === 'butler' ? 'butlerAutocompleteList' : 'mapAutocompleteList');
+        const clearBtn = document.getElementById(target === 'butler' ? 'butlerSearchClearBtn' : 'mapSearchClearBtn');
         if (input) input.value = '';
         if (listEl) listEl.classList.add('hidden');
         if (clearBtn) clearBtn.classList.add('hidden');
       }
 
-      selectAutocompletePlace(idx) {
-        const feat = this.currentAutocompleteResults[idx];
+      selectAutocompletePlace(idx, target = 'map') {
+        const feat = (this.autocompleteResults[target] || [])[idx];
         if (!feat) return;
         const [lon, lat] = feat.geometry.coordinates;
         const p = feat.properties || {};
-        this.clearPlaceAutocomplete();
+        const streetLine = [p.housenumber, p.street].filter(Boolean).join(' ');
+        const city = p.city || p.town || p.village || p.municipality || p.name || 'Destination';
+        const country = p.country || 'France';
+        const region = p.state || '';
+        const label = [p.name || streetLine, city].filter(Boolean).join(', ');
+
+        this.clearPlaceAutocomplete(target);
+
+        if (target === 'butler') {
+          this.dispatchButlerTo(lat, lon, label, country, region, city);
+          return;
+        }
+
         this.state.player.lat = lat;
         this.state.player.lon = lon;
         this.map.lat = lat;
         this.map.lon = lon;
-        this.map.zoom = 16.5;
+        this.map.zoom = 15.6;
         this.saveState();
         this.reverseGeocodeExact(lat, lon);
         this.scanRealNearbyPlaces(true);
         this.renderMapCanvas();
-        this.toast('🗺️ Position déplacée', p.name || p.city || 'Lieu sélectionné', 'info');
+        this.toast('🗺️ Radar 2 km déplacé', label, 'info');
       }
 
       dispatchButlerTo(lat, lon, destName, country, region, city) {
         const today = new Date().toISOString().slice(0, 10);
         if (this.state.butler.lastResetDay !== today) {
           this.state.butler.lastResetDay = today;
-          this.state.butler.remainingToday = 4;
+          this.state.butler.remainingToday = 5;
         }
         if (this.state.butler.remainingToday <= 0) {
           sound.warn();
@@ -1282,30 +1540,31 @@
 
         this.map.lat = lat;
         this.map.lon = lon;
-        this.map.zoom = 16.5;
+        this.map.zoom = 15.6;
         sound.buy();
         this.saveState();
         this.updateLocationUI();
         this.scanRealNearbyPlaces(true);
         this.switchTab('map');
-        this.toast('🎩 Majordome en mission !', `Scan des vrais magasins à ${destName}.`, 'gold');
+        this.toast('🎩 Majordome en mission (2 km) !', `Scan des vrais magasins dans un rayon de 2 km autour de ${destName}.`, 'gold');
       }
 
       switchTab(tab) {
         this.activeTab = tab;
-        for (const t of ['map', 'portfolio', 'butler', 'skills']) {
+        for (const t of ['map', 'portfolio', 'butler', 'conglomerate', 'skills']) {
           const sec = document.getElementById(`view-${t}`);
           const btn = document.getElementById(`tab-btn-${t}`);
           if (sec) sec.classList.toggle('hidden', t !== tab);
           if (btn) {
             btn.className = t === tab
-              ? 'tab-active flex-1 max-w-[180px] py-2 px-2 rounded-xl text-xs font-extrabold transition cursor-pointer flex items-center justify-center gap-1.5'
-              : 'flex-1 max-w-[180px] py-2 px-2 rounded-xl text-xs font-extrabold text-slate-300 hover:bg-white/5 transition cursor-pointer flex items-center justify-center gap-1.5';
+              ? 'tab-active flex-1 max-w-[160px] py-2 px-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold transition cursor-pointer flex items-center justify-center gap-1'
+              : 'flex-1 max-w-[160px] py-2 px-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold text-slate-300 hover:bg-white/5 transition cursor-pointer flex items-center justify-center gap-1';
           }
         }
         if (tab === 'map') requestAnimationFrame(() => this.renderMapCanvas());
         if (tab === 'portfolio') this.renderPortfolio();
         if (tab === 'butler') this.renderButler();
+        if (tab === 'conglomerate') this.renderConglomerate();
         if (tab === 'skills') this.renderSkills();
       }
 
@@ -1347,7 +1606,7 @@
 
         if (list.length === 0) {
           container.innerHTML = `<div class="glass-card rounded-2xl p-5 text-center text-xs text-slate-400">
-            Aucun lieu affiché pour ce filtre.<br>Cliquez sur <strong>🔄 Scanner Vrais Magasins</strong> pour relancer la recherche GPS.
+            Aucun lieu affiché pour ce filtre.<br>Cliquez sur <strong>🔄 Scanner 2 km</strong> pour relancer la recherche GPS.
           </div>`;
           return;
         }
@@ -1357,7 +1616,7 @@
           const ownedPct = ((fin.sharesOwned / TOTAL_SHARES) * 100).toFixed(1);
           const distStr = a.category === 'territory'
             ? 'Territoire actuel'
-            : `${a.distanceKm < 1 ? Math.round(a.distanceKm * 1000) + ' m' : a.distanceKm.toFixed(1) + ' km'}`;
+            : `${a.distanceKm < 1 ? Math.round(a.distanceKm * 1000) + ' m' : a.distanceKm.toFixed(2) + ' km'}`;
 
           return `<div onclick="game.focusAndOpenAsset('${a.id}')"
             class="glass-card hover:border-amber-400/60 rounded-2xl p-3 cursor-pointer transition flex items-center justify-between gap-2.5">
@@ -1505,11 +1764,15 @@
           const a = this.getAssetById(id);
           if (!a) return '';
           const fin = this.getAssetFinances(a);
+          const isJoint = Boolean(this.state.portfolio[id]?.isJoint);
           return `<div onclick="game.openPropertyModal('${a.id}')" class="glass-card hover:border-amber-400/50 rounded-2xl p-3.5 cursor-pointer flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
               <span class="text-2xl">${a.icon}</span>
               <div class="min-w-0">
-                <div class="text-sm font-black text-white truncate">${a.name}</div>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-sm font-black text-white truncate">${a.name}</span>
+                  ${isJoint ? `<span class="px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 text-[9px] font-black shrink-0">🤝 CONGLOMÉRAT</span>` : ''}
+                </div>
                 <div class="text-xs text-slate-400">${fin.sharesOwned} / 1000 parts (${((fin.sharesOwned / TOTAL_SHARES) * 100).toFixed(1)}%)</div>
               </div>
             </div>
@@ -1528,15 +1791,15 @@
           dash.innerHTML = `
             <div class="flex items-center justify-between gap-3">
               <div>
-                <h2 class="text-lg font-black text-white">🎩 Majordome &amp; Expéditions</h2>
-                <p class="text-xs text-slate-400 mt-1">Déployez votre majordome dans n'importe quelle ville pour scanner et acheter ses vrais magasins.</p>
+                <h2 class="text-lg font-black text-white">🎩 Majordome &amp; Radar 2 km</h2>
+                <p class="text-xs text-slate-400 mt-1">Déployez votre majordome sur n'importe quelle adresse pour scanner et acheter ses vrais commerces dans un rayon de <strong>2 km</strong>.</p>
               </div>
               <span class="px-3 py-1.5 rounded-xl bg-amber-400/20 border border-amber-400/40 text-amber-300 font-black text-xs shrink-0">
-                ${this.state.butler.remainingToday} / 4 missions
+                ${this.state.butler.remainingToday} / 5 missions
               </span>
             </div>
             ${eff.active ? `<div class="p-3 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-xs text-emerald-300 font-bold">
-              ✈️ En mission à <strong>${eff.destName}</strong> • Restant : ${fmtTime(eff.remainingMs / 1000)}
+              ✈️ En mission à <strong>${eff.destName}</strong> (Rayon 2 km actif) • Restant : ${fmtTime(eff.remainingMs / 1000)}
             </div>` : ''}
           `;
         }
@@ -1546,9 +1809,168 @@
             <button onclick="game.dispatchButlerTo(${p.lat}, ${p.lon}, '${p.name.replace(/'/g, "\\'")}', '${p.country}', '${p.region}', '${p.city.replace(/'/g, "\\'")}')"
               class="glass-card hover:border-amber-400 rounded-2xl p-3.5 text-left cursor-pointer transition">
               <div class="text-xs font-black text-white">${p.name}</div>
-              <div class="text-[11px] text-slate-400 mt-0.5">${p.country}</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">${p.country} • Rayon 2 km</div>
             </button>
           `).join('');
+        }
+      }
+
+      renderConglomerate() {
+        const stats = this.getConglomerateStats();
+        const summary = this.getEmpireSummary();
+        const playerLvl = this.state.player.level;
+
+        const headerCard = document.getElementById('conglomerateHeaderCard');
+        const badge = document.getElementById('conglomeratePowerBadge');
+        const targetsGrid = document.getElementById('conglomerateTargetsGrid');
+        const agentsGrid = document.getElementById('aiAgentsGrid');
+
+        if (badge) {
+          badge.textContent = `${stats.partners.length} / 3 IA sélectionnées`;
+        }
+
+        if (headerCard) {
+          headerCard.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-lg font-black text-white">🤝 Conglomérat Souverain (Alliance 3 IA)</h2>
+                <p class="text-xs text-slate-400 mt-1">Débloquez jusqu'à <strong>3 magnats IA</strong> (selon votre niveau, patrimoine et prime de signature) pour co-financer monuments et pays.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <div class="px-3 py-1.5 rounded-xl bg-amber-400/15 border border-amber-400/40 text-right">
+                  <div class="text-[10px] uppercase text-amber-300/80 font-bold">Co-financement IA</div>
+                  <div class="text-sm font-black text-amber-300">-${stats.coFundPct}% sur le prix</div>
+                </div>
+                <div class="px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/40 text-right">
+                  <div class="text-[10px] uppercase text-emerald-300/80 font-bold">Synergie Loyers</div>
+                  <div class="text-sm font-black text-emerald-400">+${Math.round(stats.yieldBonus * 100)}% / h</div>
+                </div>
+                <div class="px-3 py-1.5 rounded-xl bg-rose-500/15 border border-rose-400/40 text-right">
+                  <div class="text-[10px] uppercase text-rose-300/80 font-bold">Frais Syndicat</div>
+                  <div class="text-sm font-black text-rose-300">+${stats.mgmtFeePct}% charges</div>
+                </div>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+              ${[0, 1, 2].map(slotIdx => {
+                const p = stats.partners[slotIdx];
+                if (!p) {
+                  return `<div class="rounded-xl border border-dashed border-white/15 p-2.5 text-center text-xs text-slate-500">
+                    Siège IA #${slotIdx + 1} vacant
+                  </div>`;
+                }
+                return `<div onclick="game.toggleAiPartner('${p.id}')" class="rounded-xl bg-slate-950/90 border border-amber-400/50 p-2.5 flex items-center justify-between gap-2 cursor-pointer hover:border-rose-400">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="text-lg">${p.avatar}</span>
+                    <div class="min-w-0">
+                      <div class="text-xs font-black text-white truncate">${p.name}</div>
+                      <div class="text-[10px] text-amber-300">Paie ${p.coFundPct}% • +${Math.round(p.yieldBonus * 100)}% loyer</div>
+                    </div>
+                  </div>
+                  <span class="text-xs text-rose-400 font-black">✕</span>
+                </div>`;
+              }).join('')}
+            </div>
+          `;
+        }
+
+        if (targetsGrid) {
+          targetsGrid.innerHTML = CONGLOMERATE_TARGETS.map(t => {
+            const fin = this.getAssetFinances(t);
+            const playerShareCost = Math.max(10, Math.round(fin.sharePrice * stats.playerShareRatio));
+            const ownedPct = ((fin.sharesOwned / TOTAL_SHARES) * 100).toFixed(1);
+            const rem = TOTAL_SHARES - fin.sharesOwned;
+            const levelOk = playerLvl >= t.minLevel;
+
+            return `<div class="glass-card ${levelOk ? 'hover:border-amber-400/50' : 'opacity-75'} rounded-2xl p-3.5 flex flex-col justify-between gap-3">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <div class="w-11 h-11 rounded-xl bg-slate-950 border border-white/10 flex items-center justify-center text-2xl shrink-0">${t.icon}</div>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-amber-400/15 text-amber-300">${t.categoryLabel}</span>
+                      <span class="text-[10px] font-black px-2 py-0.5 rounded ${levelOk ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">Niv. ${t.minLevel} req.</span>
+                    </div>
+                    <div class="text-sm font-black text-white truncate mt-0.5">${t.name}</div>
+                    <div class="text-[11px] text-slate-400">Valeur : ${fmtMoney(t.basePrice)} • Détenu : <strong class="text-emerald-400">${ownedPct}%</strong></div>
+                  </div>
+                </div>
+                <div class="text-right shrink-0">
+                  ${stats.coFundPct > 0 ? `<div class="text-[10px] text-slate-400 line-through">${fmtMoney(fin.sharePrice)}</div>` : ''}
+                  <div class="text-xs font-black text-amber-300">${fmtMoney(playerShareCost)}<span class="text-[9px] text-slate-400">/part</span></div>
+                  <div class="text-[10px] font-bold text-emerald-400">+${fmtMoney(fin.fullGrossPerHour / TOTAL_SHARES)}/h</div>
+                </div>
+              </div>
+              ${!levelOk ? `
+                <div class="text-center text-xs font-black text-rose-300 py-2 rounded-xl bg-rose-500/10 border border-rose-500/25">
+                  🔒 Débloqué au Niveau ${t.minLevel}
+                </div>` : (rem > 0 ? `
+                <div class="grid grid-cols-2 gap-2">
+                  <button onclick="game.buyJointConglomerateShares('${t.id}', 1)"
+                    class="py-2 px-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs cursor-pointer">
+                    Co-acheter 1 part (${fmtMoney(playerShareCost)})
+                  </button>
+                  <button onclick="game.buyJointConglomerateShares('${t.id}', 10)"
+                    class="py-2 px-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs cursor-pointer">
+                    Co-acheter 10 parts (${fmtMoney(playerShareCost * 10)})
+                  </button>
+                </div>` : `<div class="text-center text-xs font-black text-amber-300 py-1.5 rounded-xl bg-amber-400/10">♛ Contrôlé à 100% par votre Conglomérat</div>`)}
+            </div>`;
+          }).join('');
+        }
+
+        if (agentsGrid) {
+          const selectedIds = this.state.conglomerate?.selectedAiIds || [];
+          agentsGrid.innerHTML = AI_TYCOONS.map(ai => {
+            const isSelected = selectedIds.includes(ai.id);
+            const lvlOk = playerLvl >= ai.minLevel;
+            const worthOk = summary.netWorth >= ai.minNetWorth;
+            const cashOk = this.state.player.cash >= ai.retainerFee;
+            const unlocked = lvlOk && worthOk;
+
+            const tierColors = {
+              Junior: 'bg-sky-500/20 text-sky-300',
+              Confirmé: 'bg-purple-500/20 text-purple-300',
+              Souverain: 'bg-amber-500/20 text-amber-300'
+            };
+
+            return `<div onclick="game.toggleAiPartner('${ai.id}')"
+              class="glass-card rounded-2xl p-3.5 cursor-pointer transition flex flex-col justify-between ${isSelected ? 'border-amber-400 bg-amber-400/10' : (unlocked ? 'hover:border-white/30' : 'opacity-70')}">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-slate-950 border border-white/10 flex items-center justify-center text-xl shrink-0">${ai.avatar}</div>
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-1.5">
+                        <span class="text-xs font-black text-white truncate">${ai.name}</span>
+                        <span class="px-1.5 py-0.5 rounded text-[9px] font-black ${tierColors[ai.tier]}">${ai.tier}</span>
+                      </div>
+                      <div class="text-[10px] text-slate-400 truncate">${ai.specialty} • Fonds ${ai.power}</div>
+                    </div>
+                  </div>
+                  <span class="px-2 py-1 rounded-lg text-[10px] font-black shrink-0 ${isSelected ? 'bg-amber-400 text-slate-950' : (unlocked && cashOk ? 'bg-emerald-500/20 text-emerald-300' : 'bg-white/10 text-slate-400')}">
+                    ${isSelected ? '✓ Membre' : (unlocked ? `Signer (${fmtMoney(ai.retainerFee)})` : '🔒 Verrouillé')}
+                  </span>
+                </div>
+                <p class="text-[11px] text-slate-300 italic mt-2">« ${ai.motto} »</p>
+              </div>
+
+              <div class="mt-2.5 pt-2 border-t border-white/10 space-y-1.5">
+                <div class="flex items-center justify-between text-[11px] font-extrabold">
+                  <span class="text-amber-300">Apport : ${ai.coFundPct}% du prix</span>
+                  <span class="text-emerald-400">Bonus : +${Math.round(ai.yieldBonus * 100)}% loyer</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5 text-[10px] font-bold">
+                  <span class="px-2 py-0.5 rounded ${lvlOk ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/15 text-rose-300'}">
+                    ${lvlOk ? '✓' : '✗'} Niv. ${ai.minLevel}
+                  </span>
+                  <span class="px-2 py-0.5 rounded ${worthOk ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/15 text-rose-300'}">
+                    ${worthOk ? '✓' : '✗'} Patrimoine ${fmtMoney(ai.minNetWorth)}
+                  </span>
+                </div>
+              </div>
+            </div>`;
+          }).join('');
         }
       }
 
