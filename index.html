@@ -314,7 +314,7 @@
   <div id="toastContainer" class="fixed top-20 right-3 left-3 sm:left-auto sm:w-96 flex flex-col gap-2 z-50 pointer-events-none"></div>
 
   <script>
-    const STORAGE_KEY = 'landlord_tycoon_real_osm_v12';
+    const STORAGE_KEY = 'landlord_tycoon_real_osm_v13';
     const TOTAL_SHARES = 1000;
     const GPS_RADIUS_KM = 1.5;
 
@@ -477,6 +477,7 @@
         };
         this.realAssets = [];
         this.isScanning = false;
+        this.scanAbortController = null;
         this.autocompleteTimers = {};
         this.autocompleteResults = { map: [], butler: [] };
 
@@ -670,16 +671,39 @@
         }
       }
 
-      // Double anneau haute densité sur rayon optimal de 1,5 km (1500 m)
+      // Scan haute précision 1,5 km (Cache zone + Overpass 3 miroirs + Photon BBOX stricte)
       async scanRealNearbyPlaces(force = false) {
-        if (this.isScanning && !force) return;
+        if (this.scanAbortController) {
+          this.scanAbortController.abort();
+        }
+        this.scanAbortController = new AbortController();
+        const signal = this.scanAbortController.signal;
+
         this.isScanning = true;
         const eff = this.getEffectiveCoords();
         const label = document.getElementById('radarSourceLabel');
-        if (label) label.textContent = '📡 Scan haute densité (≤ 1,5 km)...';
+        if (label) label.textContent = '📡 Scan haute précision (≤ 1,5 km)...';
 
+        const zoneCacheKey = `osm_zone_cache_${eff.lat.toFixed(2)}_${eff.lon.toFixed(2)}`;
         const seen = new Set();
         const list = [];
+
+        const syncUI = (final = false) => {
+          list.sort((a, b) => {
+            if (a.category === 'territory') return -1;
+            if (b.category === 'territory') return 1;
+            return haversineKm(eff.lat, eff.lon, a.lat, a.lon) - haversineKm(eff.lat, eff.lon, b.lat, b.lon);
+          });
+          this.realAssets = list.slice(0, 350);
+          if (label) {
+            const realCount = this.realAssets.filter(x => x.category !== 'territory').length;
+            label.textContent = final
+              ? (realCount > 0 ? `📡 ${realCount} vrais lieux trouvés (≤ 1,5 km)` : '⚠️ Serveurs OSM occupés — réessayez dans 10 s')
+              : `📡 ${realCount} lieux détectés (scan en cours...)`;
+          }
+          this.renderAssetList();
+          this.renderMapCanvas();
+        };
 
         const territoryItems = [
           {
@@ -714,12 +738,31 @@
           list.push(t);
         }
 
+        // Pré-chargement immédiat depuis le cache local de la zone si disponible
+        try {
+          const cachedRaw = localStorage.getItem(zoneCacheKey);
+          if (cachedRaw) {
+            const cachedItems = JSON.parse(cachedRaw);
+            for (const item of cachedItems) {
+              if (haversineKm(eff.lat, eff.lon, item.lat, item.lon) <= GPS_RADIUS_KM) {
+                const normKey = `${item.name.toLowerCase()}_${item.lat.toFixed(4)}_${item.lon.toFixed(4)}`;
+                if (!seen.has(normKey)) {
+                  seen.add(normKey);
+                  this.state.savedAssets[item.id] = item;
+                  list.push(item);
+                }
+              }
+            }
+            if (list.length > 2) syncUI(false);
+          }
+        } catch (e) {}
+
         const pushRealAsset = (id, name, tags, itemLat, itemLon) => {
           const clean = String(name || '').trim();
           if (!clean || clean.length < 2) return;
           if (haversineKm(eff.lat, eff.lon, itemLat, itemLon) > GPS_RADIUS_KM) return;
 
-          const normKey = `${clean.toLowerCase()}_${itemLat.toFixed(3)}_${itemLon.toFixed(3)}`;
+          const normKey = `${clean.toLowerCase()}_${itemLat.toFixed(4)}_${itemLon.toFixed(4)}`;
           if (seen.has(normKey)) return;
           seen.add(normKey);
 
@@ -744,69 +787,71 @@
           list.push(asset);
         };
 
-        const runOverpass = async (query) => {
-          const endpoints = [
-            'https://overpass-api.de/api/interpreter',
-            'https://overpass.kumi.systems/api/interpreter'
-          ];
-          for (const url of endpoints) {
-            try {
-              const resp = await fetch(url, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                body: 'data=' + encodeURIComponent(query)
-              });
-              if (resp.ok) {
-                const json = await resp.json();
-                if (json && Array.isArray(json.elements) && json.elements.length > 0) {
-                  for (const el of json.elements) {
-                    const tags = el.tags || {};
-                    const itemLat = el.lat ?? el.center?.lat;
-                    const itemLon = el.lon ?? el.center?.lon;
-                    if (tags.name && itemLat && itemLon) {
-                      pushRealAsset(`osm_${el.type}_${el.id}`, tags.name, tags, itemLat, itemLon);
-                    }
+        // 1. Overpass rapide sur 3 miroirs
+        const query = `[out:json][timeout:14];(
+          node(around:1500,${eff.lat},${eff.lon})["name"]["shop"];
+          node(around:1500,${eff.lat},${eff.lon})["name"]["amenity"];
+          way(around:1500,${eff.lat},${eff.lon})["name"]["shop"];
+          way(around:1500,${eff.lat},${eff.lon})["name"]["amenity"];
+          node(around:1500,${eff.lat},${eff.lon})["name"]["tourism"];
+          way(around:1500,${eff.lat},${eff.lon})["name"]["leisure"];
+          way(around:700,${eff.lat},${eff.lon})["name"]["highway"~"^(primary|secondary|tertiary|pedestrian)$"];
+        );out center 500;`;
+
+        const endpoints = [
+          'https://overpass-api.de/api/interpreter',
+          'https://overpass.kumi.systems/api/interpreter',
+          'https://maps.mail.ru/osm/tools/overpass/api/interpreter'
+        ];
+
+        for (const url of endpoints) {
+          if (signal.aborted) return;
+          try {
+            const resp = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+              body: 'data=' + encodeURIComponent(query),
+              signal
+            });
+            if (resp.ok) {
+              const json = await resp.json();
+              if (json && Array.isArray(json.elements) && json.elements.length > 0) {
+                for (const el of json.elements) {
+                  const tags = el.tags || {};
+                  const itemLat = el.lat ?? el.center?.lat;
+                  const itemLon = el.lon ?? el.center?.lon;
+                  if (tags.name && itemLat && itemLon) {
+                    pushRealAsset(`osm_${el.type}_${el.id}`, tags.name, tags, itemLat, itemLon);
                   }
-                  return true;
                 }
+                syncUI(false);
+                break;
               }
-            } catch (e) {}
+            }
+          } catch (e) {
+            if (e.name === 'AbortError') return;
           }
-          return false;
-        };
+        }
 
-        // Passe 1 : Cœur proche (750 m) — rapide et exhaustif
-        const innerQuery = `[out:json][timeout:14];(
-          nwr(around:750,${eff.lat},${eff.lon})["name"]["shop"];
-          nwr(around:750,${eff.lat},${eff.lon})["name"]["amenity"];
-          way(around:750,${eff.lat},${eff.lon})["name"]["highway"~"^(primary|secondary|tertiary|residential|pedestrian)$"];
-        );out center 220;`;
+        // 2. Complément Photon avec BBOX stricte de 1,5 km autour du joueur
+        if (list.length < 120 && !signal.aborted) {
+          const dLat = GPS_RADIUS_KM / 111.32;
+          const dLon = GPS_RADIUS_KM / (111.32 * Math.cos(eff.lat * Math.PI / 180));
+          const bbox = `${(eff.lon - dLon).toFixed(5)},${(eff.lat - dLat).toFixed(5)},${(eff.lon + dLon).toFixed(5)},${(eff.lat + dLat).toFixed(5)}`;
 
-        // Passe 2 : Couronne 1,5 km (1500 m) — commerces, restos, parcs, monuments et axes
-        const outerQuery = `[out:json][timeout:16];(
-          nwr(around:1500,${eff.lat},${eff.lon})["name"]["shop"];
-          nwr(around:1500,${eff.lat},${eff.lon})["name"]["amenity"~"^(restaurant|cafe|bar|pub|fast_food|pharmacy|bank|cinema|theatre|hotel)$"];
-          nwr(around:1500,${eff.lat},${eff.lon})["name"]["leisure"];
-          nwr(around:1500,${eff.lat},${eff.lon})["name"]["tourism"];
-          way(around:1500,${eff.lat},${eff.lon})["name"]["highway"~"^(primary|secondary|tertiary|pedestrian)$"];
-        );out center 320;`;
-
-        await Promise.all([runOverpass(innerQuery), runOverpass(outerQuery)]);
-
-        // Secours garanti via Photon sur 5 points du cercle de 1,5 km si Overpass saturé
-        if (list.length <= 15) {
-          const offsets = [
-            [0, 0],
-            [0.008, 0],
-            [-0.008, 0],
-            [0, 0.011],
-            [0, -0.011]
+          const batches = [
+            ['boulangerie', 'restaurant', 'café', 'supermarché'],
+            ['pharmacie', 'banque', 'hôtel', 'parc'],
+            ['musée', 'coiffeur', 'boutique', 'avenue']
           ];
-          const keywords = ['boulangerie', 'restaurant', 'supermarché', 'pharmacie', 'café', 'parc', 'avenue'];
-          await Promise.all(offsets.flatMap(([dLat, dLon]) =>
-            keywords.map(async (kw) => {
+          for (const batch of batches) {
+            if (signal.aborted) return;
+            await Promise.all(batch.map(async (kw) => {
               try {
-                const r = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(kw)}&lat=${eff.lat + dLat}&lon=${eff.lon + dLon}&limit=8`);
+                const r = await fetch(
+                  `https://photon.komoot.io/api/?q=${encodeURIComponent(kw)}&lat=${eff.lat}&lon=${eff.lon}&bbox=${bbox}&limit=20`,
+                  { signal }
+                );
                 if (!r.ok) return;
                 const d = await r.json();
                 for (const f of (d.features || [])) {
@@ -818,6 +863,7 @@
                     shop: p.osm_key === 'shop' ? p.osm_value : undefined,
                     amenity: p.osm_key === 'amenity' ? p.osm_value : undefined,
                     leisure: p.osm_key === 'leisure' ? p.osm_value : undefined,
+                    tourism: p.osm_key === 'tourism' ? p.osm_value : undefined,
                     highway: p.osm_key === 'highway' ? p.osm_value : undefined,
                     'addr:street': p.street,
                     'addr:housenumber': p.housenumber
@@ -825,29 +871,24 @@
                   pushRealAsset(`ph_${p.osm_id || hashString(p.name + pLat)}`, p.name, tags, pLat, pLon);
                 }
               } catch (e) {}
-            })
-          ));
+            }));
+            syncUI(false);
+          }
         }
 
-        // Tri par proximité avant plafonnement
-        list.sort((a, b) => {
-          if (a.category === 'territory') return -1;
-          if (b.category === 'territory') return 1;
-          return haversineKm(eff.lat, eff.lon, a.lat, a.lon) - haversineKm(eff.lat, eff.lon, b.lat, b.lon);
-        });
+        if (signal.aborted) return;
 
-        this.realAssets = list.slice(0, 260);
+        // Sauvegarde du cache de zone si des vrais lieux ont été trouvés
+        try {
+          const toCache = list.filter(x => x.category !== 'territory').slice(0, 300);
+          if (toCache.length > 0) {
+            localStorage.setItem(zoneCacheKey, JSON.stringify(toCache));
+          }
+        } catch (e) {}
+
         this.isScanning = false;
         this.saveState();
-
-        if (label) {
-          const realCount = this.realAssets.filter(x => x.category !== 'territory').length;
-          label.textContent = realCount > 0
-            ? `📡 ${realCount} vrais lieux trouvés (≤ 1,5 km)`
-            : '⚠️ Aucun lieu OSM reçu — cliquez sur Scanner 1,5 km';
-        }
-        this.renderAssetList();
-        this.renderMapCanvas();
+        syncUI(true);
       }
 
       classifyOsmTags(tags) {
@@ -889,7 +930,7 @@
       refreshRealPlacesNow() {
         sound.coin();
         this.scanRealNearbyPlaces(true);
-        this.toast('🔄 Scan 1,5 km en cours', 'Recherche haute densité des vrais magasins, monuments et rues...', 'info');
+        this.toast('🔄 Scan 1,5 km en cours', 'Recherche haute précision des vrais magasins, monuments et rues...', 'info');
       }
 
       getAssetById(id) {
