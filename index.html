@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#050811" />
-  <title>LANDLORD TYCOON — Radar 1,5 km, Majordome & Conglomérat IA</title>
+  <title>LANDLORD TYCOON — Carte Tactile Plein Écran</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -18,16 +18,24 @@
       height: 100dvh;
       margin: 0;
       padding: 0;
+      overscroll-behavior: none;
     }
-    .safe-bottom-nav { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
+    #cityCanvas {
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    .safe-bottom-nav { padding-bottom: env(safe-area-inset-bottom); }
     .glass-panel { background: rgba(9, 14, 26, 0.94); backdrop-filter: blur(16px); }
-    .glass-card { background: rgba(15, 23, 42, 0.88); border: 1px solid rgba(255, 255, 255, 0.09); backdrop-filter: blur(12px); }
+    .glass-card { background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(255, 255, 255, 0.1); backdrop-filter: blur(12px); }
     .gold-border { border-color: rgba(251, 191, 36, 0.45); }
-    .tab-active { background: linear-gradient(135deg, #F59E0B, #D97706); color: #090D16; font-weight: 900; }
+    .tab-active {
+      background: linear-gradient(135deg, #F59E0B, #D97706);
+      color: #090D16 !important;
+      font-weight: 900;
+    }
     @keyframes modalPop { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
     .animate-modal { animation: modalPop 0.16s ease-out; }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); }
     ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.3); border-radius: 9999px; }
@@ -35,158 +43,158 @@
 </head>
 <body class="h-[100dvh] w-screen flex flex-col select-none overflow-hidden">
 
-  <!-- HEADER COCKPIT -->
-  <header class="glass-panel border-b border-white/10 px-3 sm:px-5 py-2 flex items-center justify-between gap-2 z-30 shrink-0">
-    <div class="flex items-center gap-2.5 shrink-0">
+  <!-- HEADER COMPACT -->
+  <header class="glass-panel border-b border-white/10 px-2.5 sm:px-4 py-1.5 flex items-center justify-between gap-2 z-30 shrink-0">
+    <div class="flex items-center gap-2 shrink-0">
       <div class="relative">
-        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-400 via-yellow-500 to-amber-700 p-[2px] shadow-lg">
-          <div class="w-full h-full rounded-[14px] bg-slate-950 flex items-center justify-center text-lg">♛</div>
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 via-yellow-500 to-amber-700 p-[2px] shadow">
+          <div class="w-full h-full rounded-[10px] bg-slate-950 flex items-center justify-center text-base">♛</div>
         </div>
-        <span id="hudLevelBadge" class="absolute -bottom-1 -right-1 px-1.5 text-[10px] font-black rounded-md bg-amber-400 text-slate-950 shadow">N.1</span>
+        <span id="hudLevelBadge" class="absolute -bottom-1 -right-1 px-1 text-[9px] font-black rounded bg-amber-400 text-slate-950 shadow">N.1</span>
       </div>
-      <div class="hidden md:block">
-        <div class="flex items-center gap-2">
-          <span class="font-extrabold text-sm tracking-wide text-white">THIBAUT</span>
-          <span id="hudRankTitle" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/30">Investisseur Privé</span>
+      <div class="hidden sm:block">
+        <div class="flex items-center gap-1.5">
+          <span class="font-extrabold text-xs tracking-wide text-white">THIBAUT</span>
+          <span id="hudRankTitle" class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/30">Investisseur</span>
         </div>
-        <div class="flex items-center gap-2 mt-1">
-          <div class="w-28 h-1.5 bg-slate-800 rounded-full overflow-hidden">
+        <div class="flex items-center gap-1.5 mt-0.5">
+          <div class="w-24 h-1 bg-slate-800 rounded-full overflow-hidden">
             <div id="hudXpBar" class="h-full bg-gradient-to-r from-amber-400 to-yellow-200 transition-all duration-500" style="width: 30%"></div>
           </div>
-          <span id="hudXpText" class="text-[10px] text-slate-400 tabular-nums">180 / 600 XP</span>
+          <span id="hudXpText" class="text-[9px] text-slate-400 tabular-nums">180/600</span>
         </div>
       </div>
     </div>
 
-    <div class="flex items-center gap-2 sm:gap-3 flex-1 justify-center min-w-0 max-w-2xl">
-      <div class="glass-card rounded-2xl px-3 py-1.5 flex-1 min-w-0">
-        <div class="flex items-center justify-between text-[10px] uppercase tracking-wider text-slate-400 font-bold">
-          <span>Cash Disponible</span>
-          <span id="cashLimitWarn" class="hidden text-rose-400 font-extrabold">COFFRE PLEIN</span>
+    <div class="flex items-center gap-1.5 sm:gap-2.5 flex-1 justify-center min-w-0 max-w-xl">
+      <div class="glass-card rounded-xl px-2.5 py-1 flex-1 min-w-0">
+        <div class="flex items-center justify-between text-[9px] uppercase tracking-wider text-slate-400 font-bold">
+          <span>Cash</span>
+          <span id="cashLimitWarn" class="hidden text-rose-400 font-extrabold">PLEIN</span>
         </div>
-        <div class="flex items-baseline justify-between gap-1 mt-0.5">
-          <span id="hudCash" class="text-sm sm:text-base font-black text-white tabular-nums truncate">120 000 €</span>
-          <span id="hudCashLimit" class="hidden sm:inline text-[10px] text-slate-400 tabular-nums">/ 200 000 €</span>
+        <div class="flex items-baseline justify-between gap-1">
+          <span id="hudCash" class="text-xs sm:text-sm font-black text-white tabular-nums truncate">120 000 €</span>
+          <span id="hudCashLimit" class="hidden md:inline text-[9px] text-slate-400 tabular-nums">/ 200 000 €</span>
         </div>
-        <div class="w-full h-1 bg-slate-800 rounded-full overflow-hidden mt-1">
+        <div class="w-full h-1 bg-slate-800 rounded-full overflow-hidden mt-0.5">
           <div id="hudCashLimitBar" class="h-full bg-emerald-400 transition-all duration-300" style="width: 60%"></div>
         </div>
       </div>
 
       <button onclick="game.collectAccruedRent()"
-        class="rounded-2xl px-3 sm:px-4 py-2 bg-gradient-to-br from-emerald-500 to-emerald-700 hover:from-emerald-400 hover:to-emerald-600 text-slate-950 font-black shadow-lg active:scale-95 transition flex items-center gap-1.5 cursor-pointer shrink-0">
-        <span class="text-base sm:text-lg">💵</span>
+        class="rounded-xl px-2.5 sm:px-3 py-1.5 bg-gradient-to-br from-emerald-500 to-emerald-700 hover:from-emerald-400 hover:to-emerald-600 text-slate-950 font-black shadow active:scale-95 transition flex items-center gap-1.5 cursor-pointer shrink-0">
+        <span class="text-sm sm:text-base">💵</span>
         <div class="text-left">
-          <div class="text-[9px] uppercase tracking-wider font-extrabold text-emerald-950/80">Loyers</div>
-          <div id="hudPendingRent" class="text-xs sm:text-sm font-black text-white tabular-nums">+1 850 €</div>
+          <div class="text-[8px] uppercase tracking-wider font-extrabold text-emerald-950/80">Loyers</div>
+          <div id="hudPendingRent" class="text-[11px] sm:text-xs font-black text-white tabular-nums">+1 850 €</div>
         </div>
       </button>
 
-      <div class="glass-card gold-border rounded-2xl px-2.5 sm:px-3 py-1.5 flex items-center gap-1.5 shrink-0">
-        <span class="text-base sm:text-lg">🪙</span>
-        <div>
-          <div class="hidden sm:block text-[9px] uppercase tracking-wider text-amber-300/80 font-bold">Or</div>
-          <div id="hudCoins" class="text-xs sm:text-sm font-black text-amber-300 tabular-nums">220</div>
-        </div>
+      <div class="glass-card gold-border rounded-xl px-2 sm:px-2.5 py-1 flex items-center gap-1 shrink-0">
+        <span class="text-sm">🪙</span>
+        <div id="hudCoins" class="text-xs font-black text-amber-300 tabular-nums">220</div>
       </div>
     </div>
 
-    <div class="hidden xl:flex items-center gap-3">
+    <div class="hidden lg:flex items-center gap-2.5">
       <div class="text-right">
-        <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Patrimoine Net</div>
-        <div id="hudEmpireValue" class="text-sm font-black text-white tabular-nums">120 000 €</div>
-        <div id="hudNetPerHour" class="text-[11px] font-bold text-emerald-400 tabular-nums">+0 € / h</div>
+        <div class="text-[9px] uppercase tracking-wider text-slate-400 font-bold">Patrimoine</div>
+        <div id="hudEmpireValue" class="text-xs font-black text-white tabular-nums">120 000 €</div>
+        <div id="hudNetPerHour" class="text-[10px] font-bold text-emerald-400 tabular-nums">+0 € / h</div>
       </div>
-      <button id="muteBtn" onclick="sound.toggleMute()" class="w-9 h-9 rounded-xl glass-card flex items-center justify-center text-sm hover:border-amber-400/50 cursor-pointer">🔊</button>
+      <button id="muteBtn" onclick="sound.toggleMute()" class="w-8 h-8 rounded-xl glass-card flex items-center justify-center text-xs hover:border-amber-400/50 cursor-pointer">🔊</button>
     </div>
   </header>
 
-  <!-- ZONE CENTRALE -->
+  <!-- ZONE CENTRALE PLEIN ÉCRAN -->
   <main class="relative flex-1 min-h-0 overflow-hidden">
 
-    <!-- VUE 1 : CARTE HD & RADAR 1,5 KM -->
-    <section id="view-map" class="w-full h-full flex flex-col lg:flex-row overflow-hidden">
-      <div class="relative flex-1 min-h-[45%] lg:h-full bg-[#060B19]">
-        <canvas id="cityCanvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+    <!-- VUE 1 (PAR DÉFAUT) : CARTE TACTILE 100 % PLEIN ÉCRAN -->
+    <section id="view-map" class="relative w-full h-full bg-[#060B19] overflow-hidden">
+      <canvas id="cityCanvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
 
-        <!-- Barre d'outils carte -->
-        <div class="absolute top-2.5 left-2.5 right-2.5 flex flex-wrap items-center gap-1.5 z-10 pointer-events-auto">
-          <button onclick="game.detectRealGPS(false)"
-            class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs shadow-lg cursor-pointer flex items-center gap-1.5 shrink-0">
-            <span>📡</span><span>Ma Position GPS</span>
-          </button>
-          <button onclick="game.refreshRealPlacesNow()"
-            class="px-3 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs shadow-lg cursor-pointer flex items-center gap-1.5 shrink-0">
-            <span>🔄</span><span>Scanner 1,5 km</span>
-          </button>
-          <button id="mapStyleToggleBtn" onclick="game.cycleMapStyle()"
-            class="px-3 py-1.5 rounded-xl glass-card hover:border-amber-400/50 text-amber-300 font-extrabold text-xs shadow-lg cursor-pointer shrink-0">
-            🗺️ Carte OSM
-          </button>
-          <div class="relative flex-1 min-w-[200px] sm:max-w-xs">
-            <div class="flex items-center glass-card border-white/15 rounded-xl px-2.5 py-1.5 shadow-lg focus-within:border-amber-400">
-              <span class="text-xs mr-1.5">🔍</span>
-              <input id="mapSearchInput" type="text" autocomplete="off"
-                oninput="game.onPlaceAutocompleteInput(this.value, 'map')"
-                placeholder="Aller à une adresse ou ville..."
-                class="w-full bg-transparent text-xs text-white placeholder-slate-400 focus:outline-none min-w-0" />
-              <button id="mapSearchClearBtn" onclick="game.clearPlaceAutocomplete('map')"
-                class="hidden text-slate-400 hover:text-white text-xs ml-1 cursor-pointer">✕</button>
-            </div>
-            <div id="mapAutocompleteList"
-              class="hidden absolute left-0 right-0 mt-1.5 rounded-2xl bg-slate-950/95 border border-white/15 shadow-2xl overflow-hidden z-30 max-h-64 overflow-y-auto backdrop-blur-xl">
-            </div>
+      <!-- Barre d'outils flottante en haut de la carte -->
+      <div class="absolute top-2.5 left-2.5 right-2.5 flex flex-wrap items-center gap-1.5 z-10 pointer-events-auto">
+        <button onclick="game.detectRealGPS(false)"
+          class="px-2.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs shadow-lg cursor-pointer flex items-center gap-1 shrink-0">
+          <span>📡</span><span>GPS</span>
+        </button>
+        <button onclick="game.refreshRealPlacesNow()"
+          class="px-2.5 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs shadow-lg cursor-pointer flex items-center gap-1 shrink-0">
+          <span>🔄</span><span>Scanner</span>
+        </button>
+        <button id="mapStyleToggleBtn" onclick="game.cycleMapStyle()"
+          class="px-2.5 py-1.5 rounded-xl glass-card hover:border-amber-400/50 text-amber-300 font-extrabold text-xs shadow-lg cursor-pointer shrink-0">
+          🗺️ OSM
+        </button>
+        <div class="relative flex-1 min-w-[160px] sm:max-w-sm">
+          <div class="flex items-center glass-card border-white/15 rounded-xl px-2.5 py-1.5 shadow-lg focus-within:border-amber-400">
+            <span class="text-xs mr-1.5">🔍</span>
+            <input id="mapSearchInput" type="text" autocomplete="off"
+              oninput="game.onPlaceAutocompleteInput(this.value, 'map')"
+              placeholder="Adresse, rue, monument, ville..."
+              class="w-full bg-transparent text-xs text-white placeholder-slate-400 focus:outline-none min-w-0" />
+            <button id="mapSearchClearBtn" onclick="game.clearPlaceAutocomplete('map')"
+              class="hidden text-slate-400 hover:text-white text-xs ml-1 cursor-pointer">✕</button>
           </div>
-        </div>
-
-        <!-- Boutons Zoom -->
-        <div class="absolute bottom-3 left-3 flex flex-col gap-1.5 z-10">
-          <button onclick="game.zoomMap(1)" class="w-9 h-9 rounded-xl glass-card hover:border-amber-400 text-white font-black text-base cursor-pointer shadow-lg">+</button>
-          <button onclick="game.zoomMap(-1)" class="w-9 h-9 rounded-xl glass-card hover:border-amber-400 text-white font-black text-base cursor-pointer shadow-lg">−</button>
-        </div>
-
-        <!-- Pilule GPS exacte -->
-        <div id="gpsAccuracyPill" class="absolute bottom-3 right-3 px-3.5 py-1.5 rounded-xl bg-slate-950/90 border border-emerald-400/30 text-xs font-bold text-white shadow-lg max-w-[75vw] truncate">
-          📍 Localisation en cours...
+          <div id="mapAutocompleteList"
+            class="hidden absolute left-0 right-0 mt-1.5 rounded-2xl bg-slate-950/95 border border-white/15 shadow-2xl overflow-hidden z-30 max-h-64 overflow-y-auto backdrop-blur-xl">
+          </div>
         </div>
       </div>
 
-      <!-- Panneau latéral des vrais commerces & lieux -->
-      <aside class="w-full lg:w-[420px] h-[55%] lg:h-full glass-panel border-t lg:border-t-0 lg:border-l border-white/10 flex flex-col shrink-0 min-h-0">
-        <div class="p-3 border-b border-white/10 space-y-2 shrink-0">
-          <div class="flex items-center justify-between text-xs gap-2">
-            <span id="radarSourceLabel" class="font-extrabold text-emerald-400 truncate">📡 Scan OpenStreetMap (1,5 km)...</span>
-            <span id="nearbyRadiusCount" class="text-slate-300 font-bold tabular-nums shrink-0">0 lieu</span>
-          </div>
-          <div id="territorialZoneBadge" class="text-[11px] text-amber-300 font-semibold truncate">
-            🌍 Zone : Détection GPS...
-          </div>
-          <input id="assetSearchInput" oninput="game.renderAssetList()" type="text"
-            placeholder="Filtrer par nom (ex: Carrefour, Boulangerie, Rue...)"
-            class="w-full bg-slate-950 border border-white/15 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
-          <div class="grid grid-cols-2 gap-1.5">
-            <select id="assetCatFilter" onchange="game.renderAssetList()"
-              class="bg-slate-950 border border-white/15 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-200 focus:outline-none focus:border-amber-400 cursor-pointer">
-              <option value="all">🌐 Tous les lieux (≤ 1,5 km)</option>
-              <option value="retail">🛍️ Magasins &amp; Restos</option>
-              <option value="landmark">🗿 Monuments &amp; Parcs</option>
-              <option value="street">🛣️ Rues &amp; Avenues</option>
-              <option value="territory">🗺️ Ville, Dép. &amp; Pays</option>
-              <option value="owned">♛ Mes Biens</option>
-            </select>
-            <select id="assetSortSelect" onchange="game.renderAssetList()"
-              class="bg-slate-950 border border-white/15 rounded-xl px-2.5 py-1.5 text-xs font-bold text-amber-300 focus:outline-none focus:border-amber-400 cursor-pointer">
-              <option value="distance">📍 Plus proche</option>
-              <option value="price_desc">💎 Plus cher</option>
-              <option value="price_asc">🏷️ Moins cher</option>
-            </select>
-          </div>
-        </div>
-        <div id="assetListContainer" class="flex-1 overflow-y-auto p-3 space-y-2 pb-6"></div>
-      </aside>
+      <!-- Boutons Zoom tactiles -->
+      <div class="absolute bottom-14 left-3 flex flex-col gap-1.5 z-10">
+        <button onclick="game.zoomMap(1)" class="w-10 h-10 rounded-xl glass-card hover:border-amber-400 text-white font-black text-lg cursor-pointer shadow-lg active:scale-95">+</button>
+        <button onclick="game.zoomMap(-1)" class="w-10 h-10 rounded-xl glass-card hover:border-amber-400 text-white font-black text-lg cursor-pointer shadow-lg active:scale-95">−</button>
+      </div>
+
+      <!-- Pilule statut radar & raccourci vers la liste -->
+      <button onclick="game.switchTab('nearby')"
+        class="absolute bottom-3 left-3 right-3 sm:left-auto sm:right-3 px-3.5 py-2 rounded-xl bg-slate-950/92 border border-emerald-400/40 text-xs font-bold text-white shadow-xl flex items-center justify-between sm:justify-end gap-2.5 cursor-pointer hover:border-amber-400 transition z-10">
+        <span id="gpsAccuracyPill" class="truncate">📍 Localisation en cours...</span>
+        <span id="mapRadarBadgeCount" class="px-2 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-300 font-black text-[11px] shrink-0">0 lieux ›</span>
+      </button>
     </section>
 
-    <!-- VUE 2 : PORTEFEUILLE -->
+    <!-- VUE 2 : LISTE DES LIEUX À PROXIMITÉ (1,5 KM) -->
+    <section id="view-nearby" class="hidden w-full h-full flex flex-col bg-[#060912] overflow-hidden">
+      <div class="p-3 sm:p-4 border-b border-white/10 space-y-2.5 shrink-0 max-w-4xl w-full mx-auto">
+        <div class="flex items-center justify-between text-xs gap-2">
+          <span id="radarSourceLabel" class="font-extrabold text-emerald-400 truncate">📡 Scan OpenStreetMap (1,5 km)...</span>
+          <div class="flex items-center gap-2 shrink-0">
+            <span id="nearbyRadiusCount" class="text-slate-300 font-bold tabular-nums">0 lieu</span>
+            <button onclick="game.refreshRealPlacesNow()" class="px-2.5 py-1 rounded-lg bg-sky-500 text-slate-950 font-black text-[11px] cursor-pointer">🔄 Scanner</button>
+          </div>
+        </div>
+        <div id="territorialZoneBadge" class="text-[11px] text-amber-300 font-semibold truncate">
+          🌍 Zone : Détection GPS...
+        </div>
+        <input id="assetSearchInput" oninput="game.renderAssetList()" type="text"
+          placeholder="Filtrer par nom (ex: Carrefour, Boulangerie, Rue...)"
+          class="w-full bg-slate-950 border border-white/15 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+        <div class="grid grid-cols-2 gap-2">
+          <select id="assetCatFilter" onchange="game.renderAssetList()"
+            class="bg-slate-950 border border-white/15 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-200 focus:outline-none focus:border-amber-400 cursor-pointer">
+            <option value="all">🌐 Tous les lieux (≤ 1,5 km)</option>
+            <option value="retail">🛍️ Magasins &amp; Restos</option>
+            <option value="landmark">🗿 Monuments &amp; Parcs</option>
+            <option value="street">🛣️ Rues &amp; Avenues</option>
+            <option value="territory">🗺️ Ville, Dép. &amp; Pays</option>
+            <option value="owned">♛ Mes Biens</option>
+          </select>
+          <select id="assetSortSelect" onchange="game.renderAssetList()"
+            class="bg-slate-950 border border-white/15 rounded-xl px-2.5 py-2 text-xs font-bold text-amber-300 focus:outline-none focus:border-amber-400 cursor-pointer">
+            <option value="distance">📍 Plus proche</option>
+            <option value="price_desc">💎 Plus cher</option>
+            <option value="price_asc">🏷️ Moins cher</option>
+          </select>
+        </div>
+      </div>
+      <div id="assetListContainer" class="flex-1 overflow-y-auto p-3 sm:p-4 space-y-2 pb-16 max-w-4xl w-full mx-auto"></div>
+    </section>
+
+    <!-- VUE 3 : PORTEFEUILLE (MES BIENS) -->
     <section id="view-portfolio" class="hidden w-full h-full overflow-y-auto p-4 sm:p-6 pb-20 bg-[#060912]">
       <div class="max-w-5xl mx-auto space-y-4">
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -211,7 +219,7 @@
       </div>
     </section>
 
-    <!-- VUE 3 : MAJORDOME -->
+    <!-- VUE 4 : MAJORDOME -->
     <section id="view-butler" class="hidden w-full h-full overflow-y-auto p-4 sm:p-6 pb-20 bg-[#060912]">
       <div class="max-w-4xl mx-auto space-y-4">
         <div id="butlerDashboardCard" class="glass-card gold-border rounded-2xl p-5 space-y-3"></div>
@@ -244,64 +252,80 @@
       </div>
     </section>
 
-    <!-- VUE 4 : CONGLOMÉRAT (12 IA AVEC PRÉREQUIS DE NIVEAU, PATRIMOINE & SIGNATURE) -->
-    <section id="view-conglomerate" class="hidden w-full h-full overflow-y-auto p-4 sm:p-6 pb-20 bg-[#060912]">
-      <div class="max-w-5xl mx-auto space-y-4">
-        <div id="conglomerateHeaderCard" class="glass-card gold-border rounded-2xl p-5 space-y-3"></div>
+    <!-- VUE 5 : EMPIRE (CONGLOMÉRAT IA & TALENTS) -->
+    <section id="view-empire" class="hidden w-full h-full overflow-y-auto p-4 sm:p-6 pb-20 bg-[#060912]">
+      <div class="max-w-5xl mx-auto space-y-5">
+        <!-- Sélecteur sous-section Empire -->
+        <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-slate-950 border border-white/10">
+          <button id="subtab-btn-conglomerate" onclick="game.switchEmpireSubTab('conglomerate')"
+            class="tab-active py-2.5 px-3 rounded-xl text-xs font-black cursor-pointer transition">
+            🤝 Conglomérat IA (Monuments &amp; Pays)
+          </button>
+          <button id="subtab-btn-skills" onclick="game.switchEmpireSubTab('skills')"
+            class="py-2.5 px-3 rounded-xl text-xs font-black text-slate-300 hover:bg-white/5 cursor-pointer transition">
+            🎓 Académie des Talents (Or 🪙)
+          </button>
+        </div>
 
-        <!-- Cibles stratégiques : Monuments & Pays -->
-        <div class="glass-card rounded-2xl p-5 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h3 class="text-base font-black text-white">🏛️ Acquisitions Groupées (Monuments &amp; Pays)</h3>
-              <p class="text-xs text-slate-400 mt-0.5">Recrutez jusqu'à 3 partenaires IA (selon votre niveau et votre patrimoine) pour co-financer ces actifs souverains.</p>
+        <!-- Sous-vue Conglomérat -->
+        <div id="empire-sub-conglomerate" class="space-y-4">
+          <div id="conglomerateHeaderCard" class="glass-card gold-border rounded-2xl p-5 space-y-3"></div>
+
+          <div class="glass-card rounded-2xl p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-base font-black text-white">🏛️ Acquisitions Groupées (Monuments &amp; Pays)</h3>
+                <p class="text-xs text-slate-400 mt-0.5">Recrutez jusqu'à 3 partenaires IA (selon votre niveau et votre patrimoine) pour co-financer ces actifs souverains.</p>
+              </div>
+              <span id="conglomeratePowerBadge" class="px-3 py-1 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 font-black text-xs">
+                0 / 3 IA sélectionnées
+              </span>
             </div>
-            <span id="conglomeratePowerBadge" class="px-3 py-1 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 font-black text-xs">
-              0 / 3 IA sélectionnées
-            </span>
+            <div id="conglomerateTargetsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
           </div>
-          <div id="conglomerateTargetsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-1">
+              <h3 class="text-sm font-black uppercase tracking-wider text-amber-300">🤖 Les 12 Magnats IA (3 Paliers de Puissance)</h3>
+              <span class="text-xs text-slate-400">Niveau + Patrimoine requis + Prime de signature</span>
+            </div>
+            <div id="aiAgentsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+          </div>
         </div>
 
-        <!-- Grille des 12 IA -->
-        <div class="space-y-2">
-          <div class="flex flex-wrap items-center justify-between gap-1">
-            <h3 class="text-sm font-black uppercase tracking-wider text-amber-300">🤖 Les 12 Magnats IA (3 Paliers de Puissance)</h3>
-            <span class="text-xs text-slate-400">Niveau + Patrimoine requis + Prime de signature</span>
+        <!-- Sous-vue Talents -->
+        <div id="empire-sub-skills" class="hidden space-y-4">
+          <div class="glass-card gold-border rounded-2xl p-5">
+            <h2 class="text-lg font-black text-white">🎓 Académie des Magnats</h2>
+            <p class="text-xs text-slate-400 mt-1">Améliorez vos compétences permanentes avec vos pièces d'or 🪙.</p>
           </div>
-          <div id="aiAgentsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+          <div id="skillsListContainer" class="space-y-3"></div>
         </div>
-      </div>
-    </section>
-
-    <!-- VUE 5 : TALENTS -->
-    <section id="view-skills" class="hidden w-full h-full overflow-y-auto p-4 sm:p-6 pb-20 bg-[#060912]">
-      <div class="max-w-3xl mx-auto space-y-4">
-        <div class="glass-card gold-border rounded-2xl p-5">
-          <h2 class="text-lg font-black text-white">🎓 Académie des Magnats</h2>
-          <p class="text-xs text-slate-400 mt-1">Améliorez vos compétences avec vos pièces d'or 🪙.</p>
-        </div>
-        <div id="skillsListContainer" class="space-y-3"></div>
       </div>
     </section>
   </main>
 
-  <!-- BARRE DE NAVIGATION -->
-  <nav class="glass-panel border-t border-white/10 px-1.5 sm:px-4 pt-1.5 safe-bottom-nav flex items-center justify-around gap-1 z-30 shrink-0">
-    <button id="tab-btn-map" onclick="game.switchTab('map')" class="tab-active flex-1 max-w-[160px] py-2 px-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold transition cursor-pointer flex items-center justify-center gap-1">
-      <span>🗺️</span><span>Carte 1,5km</span>
+  <!-- BARRE DE NAVIGATION PLEINE LARGEUR (PREND TOUTE LA PLACE EN BAS) -->
+  <nav class="w-full glass-panel border-t border-white/15 grid grid-cols-5 safe-bottom-nav z-30 shrink-0">
+    <button id="tab-btn-map" onclick="game.switchTab('map')"
+      class="tab-active w-full py-2.5 px-1 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 text-[11px] sm:text-xs font-extrabold border-r border-white/10 transition cursor-pointer">
+      <span class="text-base sm:text-sm">🗺️</span><span>Carte</span>
     </button>
-    <button id="tab-btn-portfolio" onclick="game.switchTab('portfolio')" class="flex-1 max-w-[160px] py-2 px-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold text-slate-300 hover:bg-white/5 transition cursor-pointer flex items-center justify-center gap-1">
-      <span>🏢</span><span>Mes Biens</span>
+    <button id="tab-btn-nearby" onclick="game.switchTab('nearby')"
+      class="w-full py-2.5 px-1 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 text-[11px] sm:text-xs font-extrabold text-slate-300 hover:bg-white/5 border-r border-white/10 transition cursor-pointer">
+      <span class="text-base sm:text-sm">📡</span><span>Lieux 1,5km</span>
     </button>
-    <button id="tab-btn-butler" onclick="game.switchTab('butler')" class="flex-1 max-w-[160px] py-2 px-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold text-slate-300 hover:bg-white/5 transition cursor-pointer flex items-center justify-center gap-1">
-      <span>🎩</span><span>Majordome</span>
+    <button id="tab-btn-portfolio" onclick="game.switchTab('portfolio')"
+      class="w-full py-2.5 px-1 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 text-[11px] sm:text-xs font-extrabold text-slate-300 hover:bg-white/5 border-r border-white/10 transition cursor-pointer">
+      <span class="text-base sm:text-sm">🏢</span><span>Mes Biens</span>
     </button>
-    <button id="tab-btn-conglomerate" onclick="game.switchTab('conglomerate')" class="flex-1 max-w-[160px] py-2 px-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold text-slate-300 hover:bg-white/5 transition cursor-pointer flex items-center justify-center gap-1">
-      <span>🤝</span><span>Conglomérat</span>
+    <button id="tab-btn-butler" onclick="game.switchTab('butler')"
+      class="w-full py-2.5 px-1 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 text-[11px] sm:text-xs font-extrabold text-slate-300 hover:bg-white/5 border-r border-white/10 transition cursor-pointer">
+      <span class="text-base sm:text-sm">🎩</span><span>Majordome</span>
     </button>
-    <button id="tab-btn-skills" onclick="game.switchTab('skills')" class="flex-1 max-w-[160px] py-2 px-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold text-slate-300 hover:bg-white/5 transition cursor-pointer flex items-center justify-center gap-1">
-      <span>🎓</span><span>Talents</span>
+    <button id="tab-btn-empire" onclick="game.switchTab('empire')"
+      class="w-full py-2.5 px-1 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 text-[11px] sm:text-xs font-extrabold text-slate-300 hover:bg-white/5 transition cursor-pointer">
+      <span class="text-base sm:text-sm">🤝</span><span>Empire</span>
     </button>
   </nav>
 
@@ -311,10 +335,10 @@
   </div>
 
   <!-- TOASTS -->
-  <div id="toastContainer" class="fixed top-20 right-3 left-3 sm:left-auto sm:w-96 flex flex-col gap-2 z-50 pointer-events-none"></div>
+  <div id="toastContainer" class="fixed top-16 right-3 left-3 sm:left-auto sm:w-96 flex flex-col gap-2 z-50 pointer-events-none"></div>
 
   <script>
-    const STORAGE_KEY = 'landlord_tycoon_real_osm_v13';
+    const STORAGE_KEY = 'landlord_tycoon_real_osm_v14';
     const TOTAL_SHARES = 1000;
     const GPS_RADIUS_KM = 1.5;
 
@@ -423,28 +447,23 @@
       { name: 'Tokyo — Shibuya', lat: 35.6595, lon: 139.7004, country: 'Japon', region: 'Kantō', city: 'Tokyo' }
     ];
 
-    // 12 Magnats IA équilibrés avec prérequis stricts (Niveau, Patrimoine Net et Prime de signature)
     const AI_TYCOONS = [
-      // PALIER 1 : JUNIORS (Niv. 3-4)
       { id: 'ai_7', tier: 'Junior', name: 'Lucas Lindqvist', avatar: '🌲', specialty: 'Fonds Nordiques', minLevel: 3, minNetWorth: 250000, retainerFee: 25000, coFundPct: 10, yieldBonus: 0.04, power: '450 M€', motto: 'On commence par des participations prudentes.' },
       { id: 'ai_4', tier: 'Junior', name: 'Sofia Rossi', avatar: '🏛️', specialty: 'Tourisme & Culture', minLevel: 3, minNetWorth: 350000, retainerFee: 35000, coFundPct: 11, yieldBonus: 0.05, power: '620 M€', motto: 'Prouvez votre sérieux sur le terrain d’abord.' },
       { id: 'ai_9', tier: 'Junior', name: 'Mateo Silva', avatar: '🌎', specialty: 'Marchés Émergents', minLevel: 4, minNetWorth: 500000, retainerFee: 50000, coFundPct: 12, yieldBonus: 0.05, power: '890 M€', motto: 'Pas de ticket d’entrée, pas de deal.' },
       { id: 'ai_10', tier: 'Junior', name: 'Nadia Novak', avatar: '🛰️', specialty: 'Data & Smart Cities', minLevel: 4, minNetWorth: 650000, retainerFee: 65000, coFundPct: 12, yieldBonus: 0.06, power: '1,1 Md€', motto: 'Mes algorithmes exigent un bilan solide.' },
 
-      // PALIER 2 : CONFIRMÉS (Niv. 6-8)
       { id: 'ai_8', tier: 'Confirmé', name: 'Camille Moreau', avatar: '🥂', specialty: 'Luxe & Grands Boulevards', minLevel: 6, minNetWorth: 2000000, retainerFee: 220000, coFundPct: 15, yieldBonus: 0.07, power: '4,8 Md€', motto: 'Je ne co-investis qu’avec des millionnaires établis.' },
       { id: 'ai_2', tier: 'Confirmé', name: 'Éléonore de Valois', avatar: '👑', specialty: 'Patrimoine & Monuments', minLevel: 7, minNetWorth: 4000000, retainerFee: 450000, coFundPct: 16, yieldBonus: 0.08, power: '7,5 Md€', motto: 'Les monuments historiques se méritent.' },
       { id: 'ai_11', tier: 'Confirmé', name: 'Arthur Pendelton', avatar: '🦁', specialty: 'Couronne & Domaines', minLevel: 7, minNetWorth: 6000000, retainerFee: 650000, coFundPct: 17, yieldBonus: 0.07, power: '9,2 Md€', motto: 'Montrez-moi un portefeuille digne d’un lord.' },
       { id: 'ai_12', tier: 'Confirmé', name: 'Mei-Ling Zhou', avatar: '🐉', specialty: 'Commerce Global', minLevel: 8, minNetWorth: 9000000, retainerFee: 950000, coFundPct: 18, yieldBonus: 0.08, power: '14 Md€', motto: 'Seuls les bâtisseurs endurants rejoignent ma table.' },
 
-      // PALIER 3 : SOUVERAINS (Niv. 10-14)
       { id: 'ai_1', tier: 'Souverain', name: 'Viktor Vance', avatar: '🦈', specialty: 'Fonds Souverains', minLevel: 10, minNetWorth: 25000000, retainerFee: 2500000, coFundPct: 20, yieldBonus: 0.09, power: '48 Md€', motto: 'Reviens quand ton empire pèsera 25 millions.' },
       { id: 'ai_3', tier: 'Souverain', name: 'Kenji Takahashi', avatar: '🗾', specialty: 'Mégapoles Asiatiques', minLevel: 11, minNetWorth: 45000000, retainerFee: 4500000, coFundPct: 21, yieldBonus: 0.09, power: '52 Md€', motto: 'L’excellence exige capital et discipline.' },
       { id: 'ai_6', tier: 'Souverain', name: 'Amira Al-Mansoor', avatar: '🕌', specialty: 'Infrastructures & Énergie', minLevel: 12, minNetWorth: 75000000, retainerFee: 7500000, coFundPct: 22, yieldBonus: 0.10, power: '58 Md€', motto: 'Nous finançons des États, pas des débutants.' },
       { id: 'ai_5', tier: 'Souverain', name: 'Marcus Sterling', avatar: '🎩', specialty: 'Banque d’Affaires', minLevel: 14, minNetWorth: 120000000, retainerFee: 12000000, coFundPct: 24, yieldBonus: 0.11, power: '61 Md€', motto: 'Le sommet de la finance mondiale a un prix.' }
     ];
 
-    // Monuments & Pays achetables en commun via le Conglomérat
     const CONGLOMERATE_TARGETS = [
       { id: 'cong_eiffel', name: 'Tour Eiffel (Paris)', minLevel: 3, category: 'landmark', categoryLabel: 'Monument Mondial', icon: '🗼', lat: 48.8584, lon: 2.2945, basePrice: 85000000, yieldRate: 0.145, upkeepRate: 0.018, stars: 5 },
       { id: 'cong_colisee', name: 'Colisée de Rome', minLevel: 4, category: 'landmark', categoryLabel: 'Monument Mondial', icon: '🏟️', lat: 41.8902, lon: 12.4922, basePrice: 95000000, yieldRate: 0.14, upkeepRate: 0.017, stars: 5 },
@@ -460,12 +479,16 @@
       constructor() {
         this.state = this.loadState();
         this.activeTab = 'map';
+        this.empireSubTab = 'conglomerate';
         this.gpsAccuracyMeters = null;
         this.exactAddressLabel = '';
         this.map = {
           lat: this.state.player.lat,
           lon: this.state.player.lon,
-          zoom: 15.8,
+          zoom: 16.0,
+          pointers: new Map(),
+          pinchStartDist: 0,
+          pinchStartZoom: 16.0,
           dragging: false,
           dragMoved: false,
           lastX: 0,
@@ -590,14 +613,14 @@
           this.state.player.lon = longitude;
           this.map.lat = latitude;
           this.map.lon = longitude;
-          this.map.zoom = 15.8;
+          this.map.zoom = 16.0;
           this.saveState();
           this.renderMapCanvas();
           this.reverseGeocodeExact(latitude, longitude);
           this.scanRealNearbyPlaces(true);
           if (!silent) {
             sound.coin();
-            this.toast('📡 GPS Verrouillé', `Radar 1,5 km centré (±${Math.round(accuracy)} m)`, 'success');
+            this.toast('📡 GPS Verrouillé', `Carte centrée (±${Math.round(accuracy)} m)`, 'success');
           }
         };
 
@@ -609,7 +632,7 @@
               () => {
                 this.reverseGeocodeExact(this.state.player.lat, this.state.player.lon);
                 this.scanRealNearbyPlaces(true);
-                if (!silent) this.toast('📡 GPS bloqué', 'Autorisez la localisation ou utilisez la barre de recherche.', 'warn');
+                if (!silent) this.toast('📡 GPS bloqué', 'Utilisez la barre de recherche en haut de la carte.', 'warn');
               },
               { enableHighAccuracy: false, timeout: 6000, maximumAge: 60000 }
             );
@@ -662,8 +685,8 @@
         const acc = this.gpsAccuracyMeters ? ` (±${Math.round(this.gpsAccuracyMeters)} m)` : '';
         if (pill) {
           pill.textContent = eff.active
-            ? `🎩 Majordome (1,5 km) : ${eff.destName}`
-            : `📍 ${this.exactAddressLabel || eff.cityName}${acc} • Rayon 1,5 km`;
+            ? `🎩 ${eff.destName}`
+            : `📍 ${this.exactAddressLabel || eff.cityName}${acc}`;
         }
         if (zoneBadge) {
           const parts = [eff.countryName, eff.regionName, eff.deptName, eff.cityName].filter(Boolean);
@@ -671,7 +694,6 @@
         }
       }
 
-      // Scan haute précision 1,5 km (Cache zone + Overpass 3 miroirs + Photon BBOX stricte)
       async scanRealNearbyPlaces(force = false) {
         if (this.scanAbortController) {
           this.scanAbortController.abort();
@@ -695,8 +717,12 @@
             return haversineKm(eff.lat, eff.lon, a.lat, a.lon) - haversineKm(eff.lat, eff.lon, b.lat, b.lon);
           });
           this.realAssets = list.slice(0, 350);
+          const realCount = this.realAssets.filter(x => x.category !== 'territory').length;
+
+          const mapBadge = document.getElementById('mapRadarBadgeCount');
+          if (mapBadge) mapBadge.textContent = `${realCount} lieux ›`;
+
           if (label) {
-            const realCount = this.realAssets.filter(x => x.category !== 'territory').length;
             label.textContent = final
               ? (realCount > 0 ? `📡 ${realCount} vrais lieux trouvés (≤ 1,5 km)` : '⚠️ Serveurs OSM occupés — réessayez dans 10 s')
               : `📡 ${realCount} lieux détectés (scan en cours...)`;
@@ -738,7 +764,6 @@
           list.push(t);
         }
 
-        // Pré-chargement immédiat depuis le cache local de la zone si disponible
         try {
           const cachedRaw = localStorage.getItem(zoneCacheKey);
           if (cachedRaw) {
@@ -787,7 +812,6 @@
           list.push(asset);
         };
 
-        // 1. Overpass rapide sur 3 miroirs
         const query = `[out:json][timeout:14];(
           node(around:1500,${eff.lat},${eff.lon})["name"]["shop"];
           node(around:1500,${eff.lat},${eff.lon})["name"]["amenity"];
@@ -833,7 +857,6 @@
           }
         }
 
-        // 2. Complément Photon avec BBOX stricte de 1,5 km autour du joueur
         if (list.length < 120 && !signal.aborted) {
           const dLat = GPS_RADIUS_KM / 111.32;
           const dLon = GPS_RADIUS_KM / (111.32 * Math.cos(eff.lat * Math.PI / 180));
@@ -878,7 +901,6 @@
 
         if (signal.aborted) return;
 
-        // Sauvegarde du cache de zone si des vrais lieux ont été trouvés
         try {
           const toCache = list.filter(x => x.category !== 'territory').slice(0, 300);
           if (toCache.length > 0) {
@@ -930,7 +952,7 @@
       refreshRealPlacesNow() {
         sound.coin();
         this.scanRealNearbyPlaces(true);
-        this.toast('🔄 Scan 1,5 km en cours', 'Recherche haute précision des vrais magasins, monuments et rues...', 'info');
+        this.toast('🔄 Scan 1,5 km en cours', 'Mise à jour des commerces autour de vous...', 'info');
       }
 
       getAssetById(id) {
@@ -940,7 +962,6 @@
           || null;
       }
 
-      // === LOGIQUE CONGLOMÉRAT ÉQUILIBRÉE ===
       getSelectedAiPartners() {
         const ids = this.state.conglomerate?.selectedAiIds || [];
         return ids.map(id => AI_TYCOONS.find(a => a.id === id)).filter(Boolean);
@@ -1137,7 +1158,7 @@
       getLevelInfo() {
         const lvl = this.state.player.level;
         const needed = Math.round(600 * Math.pow(1.28, lvl - 1));
-        const ranks = ['Investisseur Privé', 'Courtier Urbain', 'Promoteur Avisé', 'Baron Immobilier', 'Magnat Régional', 'Empereur Mondial'];
+        const ranks = ['Investisseur', 'Courtier', 'Promoteur', 'Baron', 'Magnat', 'Empereur'];
         return { level: lvl, xp: this.state.player.xp, needed, title: ranks[Math.min(ranks.length - 1, Math.floor((lvl - 1) / 2))] };
       }
 
@@ -1159,7 +1180,7 @@
         const existing = this.state.portfolio[assetId];
         if (!existing && Object.keys(this.state.portfolio).length >= this.getMaxPropertySlots()) {
           sound.warn();
-          this.toast('📦 Emplacements pleins', 'Améliorez Magnat d\'Expansion dans Talents.', 'warn');
+          this.toast('📦 Emplacements pleins', 'Améliorez Magnat d\'Expansion dans Empire > Talents.', 'warn');
           return;
         }
         const currentShares = existing ? existing.shares : 0;
@@ -1251,7 +1272,7 @@
 
       cycleMapStyle() {
         const order = ['osm', 'dark', 'satellite'];
-        const labels = { osm: '🗺️ Carte OSM', dark: '🌑 Carte Sombre', satellite: '🛰️ Satellite HD' };
+        const labels = { osm: '🗺️ OSM', dark: '🌑 Sombre', satellite: '🛰️ Satellite' };
         const next = order[(order.indexOf(this.map.tileStyle) + 1) % order.length];
         this.map.tileStyle = next;
         this.map.tiles.clear();
@@ -1382,7 +1403,7 @@
 
           const owned = Boolean(this.state.portfolio[a.id]);
           const hovered = this.map.hoveredId === a.id;
-          const r = hovered ? 16 : 13;
+          const r = hovered ? 18 : 15;
 
           ctx.beginPath();
           ctx.arc(sx, sy + 2, r, 0, Math.PI * 2);
@@ -1397,13 +1418,13 @@
           ctx.strokeStyle = owned ? '#FEF3C7' : (a.category === 'landmark' ? '#A855F7' : '#38BDF8');
           ctx.stroke();
 
-          ctx.font = '13px Inter, sans-serif';
+          ctx.font = '14px Inter, sans-serif';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillStyle = '#FFFFFF';
           ctx.fillText(a.icon, sx, sy + 0.5);
 
-          if (this.map.zoom >= 15.0 || hovered) {
+          if (this.map.zoom >= 15.2 || hovered) {
             ctx.font = '700 11px Inter, sans-serif';
             const label = a.name.length > 24 ? a.name.slice(0, 23) + '…' : a.name;
             const tw = ctx.measureText(label).width + 12;
@@ -1416,7 +1437,7 @@
             ctx.fillText(label, sx, by + 9.5);
           }
 
-          this.map.markers.push({ id: a.id, x: sx, y: sy, r: r + 5 });
+          this.map.markers.push({ id: a.id, x: sx, y: sy, r: r + 8 });
         }
 
         ctx.beginPath();
@@ -1440,13 +1461,40 @@
         if (!canvas) return;
 
         canvas.addEventListener('pointerdown', (e) => {
-          this.map.dragging = true;
-          this.map.dragMoved = false;
-          this.map.lastX = e.clientX;
-          this.map.lastY = e.clientY;
+          canvas.setPointerCapture(e.pointerId);
+          this.map.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+          if (this.map.pointers.size === 1) {
+            this.map.dragging = true;
+            this.map.dragMoved = false;
+            this.map.lastX = e.clientX;
+            this.map.lastY = e.clientY;
+          } else if (this.map.pointers.size === 2) {
+            const pts = [...this.map.pointers.values()];
+            this.map.pinchStartDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+            this.map.pinchStartZoom = this.map.zoom;
+            this.map.dragMoved = true;
+          }
         });
 
-        window.addEventListener('pointermove', (e) => {
+        canvas.addEventListener('pointermove', (e) => {
+          if (this.map.pointers.has(e.pointerId)) {
+            this.map.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+          }
+
+          // Pinch-to-zoom tactile à 2 doigts
+          if (this.map.pointers.size === 2) {
+            const pts = [...this.map.pointers.values()];
+            const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+            if (this.map.pinchStartDist > 0 && dist > 0) {
+              const scaleRatio = dist / this.map.pinchStartDist;
+              const nextZoom = this.map.pinchStartZoom + Math.log2(scaleRatio);
+              this.map.zoom = Math.max(3, Math.min(18.5, nextZoom));
+              this.renderMapCanvas();
+            }
+            return;
+          }
+
           const rect = canvas.getBoundingClientRect();
           const cx = e.clientX - rect.left;
           const cy = e.clientY - rect.top;
@@ -1467,7 +1515,7 @@
 
           const dx = e.clientX - this.map.lastX;
           const dy = e.clientY - this.map.lastY;
-          if (Math.abs(dx) > 3 || Math.abs(dy) > 3) this.map.dragMoved = true;
+          if (Math.abs(dx) > 4 || Math.abs(dy) > 4) this.map.dragMoved = true;
           this.map.lastX = e.clientX;
           this.map.lastY = e.clientY;
 
@@ -1478,10 +1526,19 @@
           this.renderMapCanvas();
         });
 
-        window.addEventListener('pointerup', (e) => {
-          if (!this.map.dragging) return;
-          this.map.dragging = false;
-          if (!this.map.dragMoved) {
+        const endPointer = (e) => {
+          const wasSingleTap = this.map.pointers.size === 1 && this.map.dragging && !this.map.dragMoved;
+          this.map.pointers.delete(e.pointerId);
+
+          if (this.map.pointers.size === 0) {
+            this.map.dragging = false;
+          } else if (this.map.pointers.size === 1) {
+            const rem = [...this.map.pointers.values()][0];
+            this.map.lastX = rem.x;
+            this.map.lastY = rem.y;
+          }
+
+          if (wasSingleTap) {
             const rect = canvas.getBoundingClientRect();
             const cx = e.clientX - rect.left;
             const cy = e.clientY - rect.top;
@@ -1493,7 +1550,10 @@
               }
             }
           }
-        });
+        };
+
+        canvas.addEventListener('pointerup', endPointer);
+        canvas.addEventListener('pointercancel', endPointer);
 
         canvas.addEventListener('wheel', (e) => {
           e.preventDefault();
@@ -1531,7 +1591,7 @@
               const title = p.name || streetLine || p.city || 'Adresse';
               const sub = [streetLine && p.name ? streetLine : '', p.postcode, p.city, p.state, p.country].filter(Boolean).join(', ');
               const actionBadge = target === 'butler'
-                ? `<span class="px-2 py-0.5 rounded-lg bg-amber-400/20 text-amber-300 text-[10px] font-black shrink-0">🎩 Déployer (1,5 km)</span>`
+                ? `<span class="px-2 py-0.5 rounded-lg bg-amber-400/20 text-amber-300 text-[10px] font-black shrink-0">🎩 Déployer</span>`
                 : `<span class="px-2 py-0.5 rounded-lg bg-sky-400/20 text-sky-300 text-[10px] font-black shrink-0">📍 Aller</span>`;
 
               return `<button type="button" onclick="game.selectAutocompletePlace(${idx}, '${target}')"
@@ -1582,12 +1642,12 @@
         this.state.player.lon = lon;
         this.map.lat = lat;
         this.map.lon = lon;
-        this.map.zoom = 15.8;
+        this.map.zoom = 16.0;
         this.saveState();
         this.reverseGeocodeExact(lat, lon);
         this.scanRealNearbyPlaces(true);
         this.renderMapCanvas();
-        this.toast('🗺️ Radar 1,5 km déplacé', label, 'info');
+        this.toast('🗺️ Carte déplacée', label, 'info');
       }
 
       dispatchButlerTo(lat, lon, destName, country, region, city) {
@@ -1612,32 +1672,58 @@
 
         this.map.lat = lat;
         this.map.lon = lon;
-        this.map.zoom = 15.8;
+        this.map.zoom = 16.0;
         sound.buy();
         this.saveState();
         this.updateLocationUI();
         this.scanRealNearbyPlaces(true);
         this.switchTab('map');
-        this.toast('🎩 Majordome en mission (1,5 km) !', `Scan des vrais magasins dans un rayon de 1,5 km autour de ${destName}.`, 'gold');
+        this.toast('🎩 Majordome en mission !', `Scan des commerces dans un rayon de 1,5 km autour de ${destName}.`, 'gold');
       }
 
       switchTab(tab) {
         this.activeTab = tab;
-        for (const t of ['map', 'portfolio', 'butler', 'conglomerate', 'skills']) {
+        const tabs = ['map', 'nearby', 'portfolio', 'butler', 'empire'];
+        for (let i = 0; i < tabs.length; i++) {
+          const t = tabs[i];
           const sec = document.getElementById(`view-${t}`);
           const btn = document.getElementById(`tab-btn-${t}`);
+          const borderCls = i < tabs.length - 1 ? 'border-r border-white/10' : '';
           if (sec) sec.classList.toggle('hidden', t !== tab);
           if (btn) {
             btn.className = t === tab
-              ? 'tab-active flex-1 max-w-[160px] py-2 px-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold transition cursor-pointer flex items-center justify-center gap-1'
-              : 'flex-1 max-w-[160px] py-2 px-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold text-slate-300 hover:bg-white/5 transition cursor-pointer flex items-center justify-center gap-1';
+              ? `tab-active w-full py-2.5 px-1 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 text-[11px] sm:text-xs font-extrabold ${borderCls} transition cursor-pointer`
+              : `w-full py-2.5 px-1 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 text-[11px] sm:text-xs font-extrabold text-slate-300 hover:bg-white/5 ${borderCls} transition cursor-pointer`;
           }
         }
         if (tab === 'map') requestAnimationFrame(() => this.renderMapCanvas());
+        if (tab === 'nearby') this.renderAssetList();
         if (tab === 'portfolio') this.renderPortfolio();
         if (tab === 'butler') this.renderButler();
-        if (tab === 'conglomerate') this.renderConglomerate();
-        if (tab === 'skills') this.renderSkills();
+        if (tab === 'empire') {
+          this.renderConglomerate();
+          this.renderSkills();
+        }
+      }
+
+      switchEmpireSubTab(sub) {
+        this.empireSubTab = sub;
+        const cView = document.getElementById('empire-sub-conglomerate');
+        const sView = document.getElementById('empire-sub-skills');
+        const cBtn = document.getElementById('subtab-btn-conglomerate');
+        const sBtn = document.getElementById('subtab-btn-skills');
+        if (cView) cView.classList.toggle('hidden', sub !== 'conglomerate');
+        if (sView) sView.classList.toggle('hidden', sub !== 'skills');
+        if (cBtn) {
+          cBtn.className = sub === 'conglomerate'
+            ? 'tab-active py-2.5 px-3 rounded-xl text-xs font-black cursor-pointer transition'
+            : 'py-2.5 px-3 rounded-xl text-xs font-black text-slate-300 hover:bg-white/5 cursor-pointer transition';
+        }
+        if (sBtn) {
+          sBtn.className = sub === 'skills'
+            ? 'tab-active py-2.5 px-3 rounded-xl text-xs font-black cursor-pointer transition'
+            : 'py-2.5 px-3 rounded-xl text-xs font-black text-slate-300 hover:bg-white/5 cursor-pointer transition';
+        }
       }
 
       renderAssetList() {
@@ -1678,7 +1764,7 @@
 
         if (list.length === 0) {
           container.innerHTML = `<div class="glass-card rounded-2xl p-5 text-center text-xs text-slate-400">
-            Aucun lieu affiché pour ce filtre.<br>Cliquez sur <strong>🔄 Scanner 1,5 km</strong> pour relancer la recherche GPS.
+            Aucun lieu affiché pour ce filtre.<br>Cliquez sur <strong>🔄 Scanner</strong> pour relancer la recherche GPS.
           </div>`;
           return;
         }
@@ -1715,6 +1801,7 @@
         const asset = this.getAssetById(assetId);
         if (!asset) return;
         if (asset.category !== 'territory') {
+          this.switchTab('map');
           this.map.lat = asset.lat;
           this.map.lon = asset.lon;
           this.map.zoom = 17.5;
@@ -1829,7 +1916,7 @@
         const listEl = document.getElementById('portfolioListContainer');
         const ids = Object.keys(this.state.portfolio);
         if (ids.length === 0) {
-          listEl.innerHTML = `<div class="glass-card rounded-2xl p-6 text-center text-sm text-slate-400">Aucun bien détenu pour le moment.</div>`;
+          listEl.innerHTML = `<div class="glass-card rounded-2xl p-6 text-center text-sm text-slate-400">Aucun bien détenu pour le moment. Touchez un bâtiment sur la carte pour investir !</div>`;
           return;
         }
         listEl.innerHTML = ids.map(id => {
@@ -1897,9 +1984,7 @@
         const targetsGrid = document.getElementById('conglomerateTargetsGrid');
         const agentsGrid = document.getElementById('aiAgentsGrid');
 
-        if (badge) {
-          badge.textContent = `${stats.partners.length} / 3 IA sélectionnées`;
-        }
+        if (badge) badge.textContent = `${stats.partners.length} / 3 IA sélectionnées`;
 
         if (headerCard) {
           headerCard.innerHTML = `
@@ -2095,7 +2180,7 @@
         document.getElementById('hudLevelBadge').textContent = `N.${lvlInfo.level}`;
         document.getElementById('hudRankTitle').textContent = lvlInfo.title;
         document.getElementById('hudXpBar').style.width = `${Math.min(100, Math.round((lvlInfo.xp / lvlInfo.needed) * 100))}%`;
-        document.getElementById('hudXpText').textContent = `${lvlInfo.xp} / ${lvlInfo.needed} XP`;
+        document.getElementById('hudXpText').textContent = `${lvlInfo.xp}/${lvlInfo.needed}`;
 
         document.getElementById('hudCash').textContent = fmtMoney(this.state.player.cash);
         document.getElementById('hudCashLimit').textContent = `/ ${fmtMoney(cap)}`;
