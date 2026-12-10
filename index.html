@@ -4,7 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#050811" />
-  <title>LANDLORD TYCOON — Carte Tactile Plein Écran</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Landlord Tycoon" />
+  <title>LANDLORD TYCOON — Édition Ultime Tactile & PWA</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -35,7 +38,9 @@
       font-weight: 900;
     }
     @keyframes modalPop { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
     .animate-modal { animation: modalPop 0.16s ease-out; }
+    .animate-sheet { animation: slideUp 0.18s ease-out; }
     ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); }
     ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.3); border-radius: 9999px; }
@@ -47,6 +52,7 @@
   <header class="glass-panel border-b border-white/10 px-2.5 sm:px-4 py-1.5 flex items-center justify-between gap-2 z-30 shrink-0">
     <div class="flex items-center gap-2 shrink-0">
       <div class="relative">
+        <!-- Icône officielle conservée (Couronne ♛ dorée sur fond sombre) -->
         <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 via-yellow-500 to-amber-700 p-[2px] shadow">
           <div class="w-full h-full rounded-[10px] bg-slate-950 flex items-center justify-center text-base">♛</div>
         </div>
@@ -96,12 +102,16 @@
       </div>
     </div>
 
-    <div class="hidden lg:flex items-center gap-2.5">
-      <div class="text-right">
+    <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+      <div class="hidden lg:block text-right">
         <div class="text-[9px] uppercase tracking-wider text-slate-400 font-bold">Patrimoine</div>
         <div id="hudEmpireValue" class="text-xs font-black text-white tabular-nums">120 000 €</div>
         <div id="hudNetPerHour" class="text-[10px] font-bold text-emerald-400 tabular-nums">+0 € / h</div>
       </div>
+      <button id="pwaInstallBtn" onclick="game.triggerPwaInstall()" title="Installer l'application"
+        class="hidden px-2 py-1.5 rounded-xl bg-amber-400 text-slate-950 font-black text-[10px] shadow cursor-pointer">
+        📲 App
+      </button>
       <button id="muteBtn" onclick="sound.toggleMute()" class="w-8 h-8 rounded-xl glass-card flex items-center justify-center text-xs hover:border-amber-400/50 cursor-pointer">🔊</button>
     </div>
   </header>
@@ -127,7 +137,7 @@
           class="px-2.5 py-1.5 rounded-xl glass-card hover:border-amber-400/50 text-amber-300 font-extrabold text-xs shadow-lg cursor-pointer shrink-0">
           🗺️ OSM
         </button>
-        <div class="relative flex-1 min-w-[160px] sm:max-w-sm">
+        <div class="relative flex-1 min-w-[150px] sm:max-w-sm">
           <div class="flex items-center glass-card border-white/15 rounded-xl px-2.5 py-1.5 shadow-lg focus-within:border-amber-400">
             <span class="text-xs mr-1.5">🔍</span>
             <input id="mapSearchInput" type="text" autocomplete="off"
@@ -143,14 +153,32 @@
         </div>
       </div>
 
+      <!-- Bandeau Événement Flash / Enchère / Monopole actif -->
+      <div id="mapEventBanner" onclick="game.focusFlashEvent()"
+        class="hidden absolute top-14 left-2.5 right-2.5 sm:right-auto sm:max-w-md px-3 py-2 rounded-xl bg-slate-950/92 border border-amber-400/60 shadow-xl cursor-pointer z-10 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="mapEventIcon" class="text-base shrink-0">⚡</span>
+          <div class="min-w-0">
+            <div id="mapEventTitle" class="text-[11px] font-black text-amber-300 truncate">Offre Flash !</div>
+            <div id="mapEventSub" class="text-[10px] text-slate-300 truncate">Touchez pour voir sur la carte</div>
+          </div>
+        </div>
+        <span id="mapEventTimer" class="px-2 py-0.5 rounded bg-amber-400/20 text-amber-300 font-black text-[10px] tabular-nums shrink-0">02:59</span>
+      </div>
+
       <!-- Boutons Zoom tactiles -->
-      <div class="absolute bottom-14 left-3 flex flex-col gap-1.5 z-10">
+      <div id="mapZoomControls" class="absolute bottom-14 left-3 flex flex-col gap-1.5 z-10 transition-all">
         <button onclick="game.zoomMap(1)" class="w-10 h-10 rounded-xl glass-card hover:border-amber-400 text-white font-black text-lg cursor-pointer shadow-lg active:scale-95">+</button>
         <button onclick="game.zoomMap(-1)" class="w-10 h-10 rounded-xl glass-card hover:border-amber-400 text-white font-black text-lg cursor-pointer shadow-lg active:scale-95">−</button>
       </div>
 
+      <!-- Mini-fiche tactile glissante en bas de carte (quand on touche un bâtiment) -->
+      <div id="mapQuickSheet"
+        class="hidden animate-sheet absolute bottom-3 left-3 right-3 sm:left-auto sm:right-3 sm:w-[400px] rounded-2xl bg-slate-950/96 border border-amber-400/50 p-3.5 shadow-2xl backdrop-blur-xl z-20 space-y-2.5">
+      </div>
+
       <!-- Pilule statut radar & raccourci vers la liste -->
-      <button onclick="game.switchTab('nearby')"
+      <button id="mapBottomStatusPill" onclick="game.switchTab('nearby')"
         class="absolute bottom-3 left-3 right-3 sm:left-auto sm:right-3 px-3.5 py-2 rounded-xl bg-slate-950/92 border border-emerald-400/40 text-xs font-bold text-white shadow-xl flex items-center justify-between sm:justify-end gap-2.5 cursor-pointer hover:border-amber-400 transition z-10">
         <span id="gpsAccuracyPill" class="truncate">📍 Localisation en cours...</span>
         <span id="mapRadarBadgeCount" class="px-2 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-300 font-black text-[11px] shrink-0">0 lieux ›</span>
@@ -167,8 +195,13 @@
             <button onclick="game.refreshRealPlacesNow()" class="px-2.5 py-1 rounded-lg bg-sky-500 text-slate-950 font-black text-[11px] cursor-pointer">🔄 Scanner</button>
           </div>
         </div>
-        <div id="territorialZoneBadge" class="text-[11px] text-amber-300 font-semibold truncate">
-          🌍 Zone : Détection GPS...
+        <div class="flex items-center justify-between gap-2">
+          <div id="territorialZoneBadge" class="text-[11px] text-amber-300 font-semibold truncate">
+            🌍 Zone : Détection GPS...
+          </div>
+          <span id="monopolyStatusBadge" class="px-2 py-0.5 rounded-lg bg-amber-400/15 border border-amber-400/30 text-amber-300 text-[10px] font-black shrink-0">
+            👑 0 Monopole (+0%)
+          </span>
         </div>
         <input id="assetSearchInput" oninput="game.renderAssetList()" type="text"
           placeholder="Filtrer par nom (ex: Carrefour, Boulangerie, Rue...)"
@@ -177,6 +210,7 @@
           <select id="assetCatFilter" onchange="game.renderAssetList()"
             class="bg-slate-950 border border-white/15 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-200 focus:outline-none focus:border-amber-400 cursor-pointer">
             <option value="all">🌐 Tous les lieux (≤ 1,5 km)</option>
+            <option value="flash">⚡ Offres Flash / Enchères</option>
             <option value="retail">🛍️ Magasins &amp; Restos</option>
             <option value="landmark">🗿 Monuments &amp; Parcs</option>
             <option value="street">🛣️ Rues &amp; Avenues</option>
@@ -194,7 +228,7 @@
       <div id="assetListContainer" class="flex-1 overflow-y-auto p-3 sm:p-4 space-y-2 pb-16 max-w-4xl w-full mx-auto"></div>
     </section>
 
-    <!-- VUE 3 : PORTEFEUILLE (MES BIENS) -->
+    <!-- VUE 3 : PORTEFEUILLE (MES BIENS & SYNERGIES DE QUARTIER) -->
     <section id="view-portfolio" class="hidden w-full h-full overflow-y-auto p-4 sm:p-6 pb-20 bg-[#060912]">
       <div class="max-w-5xl mx-auto space-y-4">
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -215,6 +249,10 @@
             <div id="portSlotsSummary" class="text-xl font-black text-amber-300 mt-1 tabular-nums">0 / 15</div>
           </div>
         </div>
+
+        <!-- Carte Synergie Monopole de Quartier -->
+        <div id="portfolioMonopolyCard" class="glass-card gold-border rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3"></div>
+
         <div id="portfolioListContainer" class="space-y-2.5"></div>
       </div>
     </section>
@@ -252,23 +290,39 @@
       </div>
     </section>
 
-    <!-- VUE 5 : EMPIRE (CONGLOMÉRAT IA & TALENTS) -->
+    <!-- VUE 5 : EMPIRE (MISSIONS QUOTIDIENNES, CONGLOMÉRAT IA & TALENTS) -->
     <section id="view-empire" class="hidden w-full h-full overflow-y-auto p-4 sm:p-6 pb-20 bg-[#060912]">
       <div class="max-w-5xl mx-auto space-y-5">
         <!-- Sélecteur sous-section Empire -->
-        <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-slate-950 border border-white/10">
+        <div class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-slate-950 border border-white/10">
+          <button id="subtab-btn-quests" onclick="game.switchEmpireSubTab('quests')"
+            class="tab-active py-2.5 px-2 rounded-xl text-[11px] sm:text-xs font-black cursor-pointer transition">
+            🎯 Missions (Or 🪙)
+          </button>
           <button id="subtab-btn-conglomerate" onclick="game.switchEmpireSubTab('conglomerate')"
-            class="tab-active py-2.5 px-3 rounded-xl text-xs font-black cursor-pointer transition">
-            🤝 Conglomérat IA (Monuments &amp; Pays)
+            class="py-2.5 px-2 rounded-xl text-[11px] sm:text-xs font-black text-slate-300 hover:bg-white/5 cursor-pointer transition">
+            🤝 Conglomérat IA
           </button>
           <button id="subtab-btn-skills" onclick="game.switchEmpireSubTab('skills')"
-            class="py-2.5 px-3 rounded-xl text-xs font-black text-slate-300 hover:bg-white/5 cursor-pointer transition">
-            🎓 Académie des Talents (Or 🪙)
+            class="py-2.5 px-2 rounded-xl text-[11px] sm:text-xs font-black text-slate-300 hover:bg-white/5 cursor-pointer transition">
+            🎓 Talents
           </button>
         </div>
 
+        <!-- Sous-vue Missions Quotidiennes -->
+        <div id="empire-sub-quests" class="space-y-4">
+          <div class="glass-card gold-border rounded-2xl p-5 flex items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-black text-white">🎯 Contrats &amp; Missions du Jour</h2>
+              <p class="text-xs text-slate-400 mt-1">Accomplissez vos objectifs quotidiens pour gagner des pièces d'or 🪙 et accélérer votre empire.</p>
+            </div>
+            <span id="questsDailyResetBadge" class="px-3 py-1.5 rounded-xl bg-amber-400/20 text-amber-300 font-black text-xs shrink-0">0 / 3</span>
+          </div>
+          <div id="dailyQuestsContainer" class="space-y-3"></div>
+        </div>
+
         <!-- Sous-vue Conglomérat -->
-        <div id="empire-sub-conglomerate" class="space-y-4">
+        <div id="empire-sub-conglomerate" class="hidden space-y-4">
           <div id="conglomerateHeaderCard" class="glass-card gold-border rounded-2xl p-5 space-y-3"></div>
 
           <div class="glass-card rounded-2xl p-5 space-y-3">
@@ -325,20 +379,70 @@
     </button>
     <button id="tab-btn-empire" onclick="game.switchTab('empire')"
       class="w-full py-2.5 px-1 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 text-[11px] sm:text-xs font-extrabold text-slate-300 hover:bg-white/5 transition cursor-pointer">
-      <span class="text-base sm:text-sm">🤝</span><span>Empire</span>
+      <span class="text-base sm:text-sm">♛</span><span>Empire</span>
     </button>
   </nav>
 
-  <!-- MODALE PROPRIÉTÉ -->
+  <!-- MODALE PROPRIÉTÉ COMPLÈTE -->
   <div id="propertyModalBackdrop" onclick="if(event.target===this) game.closeModal()" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-40 flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div id="propertyModalCard" class="animate-modal w-full sm:max-w-xl max-h-[88dvh] bg-slate-900 border border-white/15 rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden"></div>
+  </div>
+
+  <!-- MODALE RAPPORT HORS-LIGNE -->
+  <div id="offlineModalBackdrop" class="hidden fixed inset-0 bg-black/85 backdrop-blur-md z-50 flex items-center justify-center p-4">
+    <div id="offlineModalCard" class="animate-modal w-full max-w-md bg-slate-900 border border-amber-400/50 rounded-3xl p-5 shadow-2xl space-y-4"></div>
   </div>
 
   <!-- TOASTS -->
   <div id="toastContainer" class="fixed top-16 right-3 left-3 sm:left-auto sm:w-96 flex flex-col gap-2 z-50 pointer-events-none"></div>
 
   <script>
-    const STORAGE_KEY = 'landlord_tycoon_real_osm_v14';
+    // === CONFIGURATION PWA & ICÔNE COURONNE OFFICIELLE ===
+    (function setupPwaManifestAndIcon() {
+      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+        <defs>
+          <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#FBBF24"/>
+            <stop offset="50%" stop-color="#EAB308"/>
+            <stop offset="100%" stop-color="#B45309"/>
+          </linearGradient>
+        </defs>
+        <rect width="512" height="512" rx="112" fill="url(#goldGrad)"/>
+        <rect x="24" y="24" width="464" height="464" rx="92" fill="#050811"/>
+        <text x="256" y="330" font-size="250" text-anchor="middle" fill="#FBBF24" font-family="serif">♛</text>
+      </svg>`;
+      const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+
+      const appleTouch = document.createElement('link');
+      appleTouch.rel = 'apple-touch-icon';
+      appleTouch.href = iconUrl;
+      document.head.appendChild(appleTouch);
+
+      const favicon = document.createElement('link');
+      favicon.rel = 'icon';
+      favicon.type = 'image/svg+xml';
+      favicon.href = iconUrl;
+      document.head.appendChild(favicon);
+
+      const manifest = {
+        name: 'Landlord Tycoon — Empire Immobilier',
+        short_name: 'Landlord',
+        start_url: '.',
+        display: 'standalone',
+        background_color: '#050811',
+        theme_color: '#050811',
+        icons: [
+          { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+        ]
+      };
+      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+      const manifestLink = document.createElement('link');
+      manifestLink.rel = 'manifest';
+      manifestLink.href = URL.createObjectURL(manifestBlob);
+      document.head.appendChild(manifestLink);
+    })();
+
+    const STORAGE_KEY = 'landlord_tycoon_real_osm_v15';
     const TOTAL_SHARES = 1000;
     const GPS_RADIUS_KM = 1.5;
 
@@ -479,9 +583,13 @@
       constructor() {
         this.state = this.loadState();
         this.activeTab = 'map';
-        this.empireSubTab = 'conglomerate';
+        this.empireSubTab = 'quests';
         this.gpsAccuracyMeters = null;
         this.exactAddressLabel = '';
+        this.selectedQuickAssetId = null;
+        this.flashEvent = null;
+        this.deferredInstallPrompt = null;
+
         this.map = {
           lat: this.state.player.lat,
           lon: this.state.player.lon,
@@ -494,6 +602,7 @@
           lastX: 0,
           lastY: 0,
           markers: [],
+          clusters: [],
           hoveredId: null,
           tileStyle: 'osm',
           tiles: new Map()
@@ -504,11 +613,33 @@
         this.autocompleteTimers = {};
         this.autocompleteResults = { map: [], butler: [] };
 
+        this.setupPwaPrompt();
+        this.ensureDailyQuests();
+        this.checkOfflineEarnings();
         this.bindCanvasEvents();
         this.detectRealGPS(true);
         this.renderAll();
         requestAnimationFrame(() => this.renderMapCanvas());
-        setInterval(() => this.renderHUD(), 1000);
+
+        setInterval(() => this.tickLoop(), 1000);
+      }
+
+      setupPwaPrompt() {
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          this.deferredInstallPrompt = e;
+          const btn = document.getElementById('pwaInstallBtn');
+          if (btn) btn.classList.remove('hidden');
+        });
+      }
+
+      async triggerPwaInstall() {
+        if (!this.deferredInstallPrompt) return;
+        this.deferredInstallPrompt.prompt();
+        await this.deferredInstallPrompt.userChoice;
+        this.deferredInstallPrompt = null;
+        const btn = document.getElementById('pwaInstallBtn');
+        if (btn) btn.classList.add('hidden');
       }
 
       defaultState() {
@@ -524,7 +655,8 @@
             regionName: 'Île-de-France',
             deptName: 'Paris',
             cityName: 'Paris',
-            lastRentTick: Date.now()
+            lastRentTick: Date.now(),
+            lastSeenAt: Date.now()
           },
           butler: {
             remainingToday: 5,
@@ -539,6 +671,10 @@
           },
           conglomerate: {
             selectedAiIds: []
+          },
+          dailyQuests: {
+            day: '',
+            items: []
           },
           portfolio: {},
           savedAssets: {},
@@ -558,6 +694,7 @@
             player: { ...def.player, ...(parsed.player || {}) },
             butler: { ...def.butler, ...(parsed.butler || {}) },
             conglomerate: { ...def.conglomerate, ...(parsed.conglomerate || {}) },
+            dailyQuests: { ...def.dailyQuests, ...(parsed.dailyQuests || {}) },
             skills: { ...def.skills, ...(parsed.skills || {}) },
             savedAssets: parsed.savedAssets || {}
           };
@@ -567,7 +704,202 @@
       }
 
       saveState() {
+        this.state.player.lastSeenAt = Date.now();
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state)); } catch (e) {}
+      }
+
+      // === REVENUS HORS-LIGNE (PLAFONNÉS À 8 H) ===
+      checkOfflineEarnings() {
+        const now = Date.now();
+        const lastSeen = this.state.player.lastSeenAt || now;
+        const elapsedSec = Math.floor((now - lastSeen) / 1000);
+        if (elapsedSec < 300) return; // Moins de 5 min : pas de pop-up
+
+        const summary = this.getEmpireSummary();
+        if (summary.netHour <= 0) return;
+
+        const cappedHours = Math.min(8, elapsedSec / 3600);
+        const earned = Math.round(summary.netHour * cappedHours);
+        if (earned < 100) return;
+
+        const backdrop = document.getElementById('offlineModalBackdrop');
+        const card = document.getElementById('offlineModalCard');
+        if (!backdrop || !card) return;
+
+        const hoursText = cappedHours >= 1
+          ? `${cappedHours.toFixed(1)} h`
+          : `${Math.round(cappedHours * 60)} min`;
+
+        card.innerHTML = `
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-amber-400/20 border border-amber-400/40 flex items-center justify-center text-2xl">♛</div>
+            <div>
+              <h3 class="text-base font-black text-white">Rapport de votre absence</h3>
+              <p class="text-xs text-slate-400">Vos biens ont tourné pendant <strong class="text-amber-300">${hoursText}</strong></p>
+            </div>
+          </div>
+          <div class="glass-card gold-border rounded-2xl p-4 text-center">
+            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Loyers nets générés</div>
+            <div class="text-2xl font-black text-emerald-400 mt-1 tabular-nums">+${fmtMoney(earned)}</div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="game.claimOfflineEarnings(${earned}, false)"
+              class="py-2.5 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs cursor-pointer">
+              Encaisser (${fmtMoney(earned)})
+            </button>
+            <button onclick="game.claimOfflineEarnings(${earned}, true)"
+              class="py-2.5 px-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs cursor-pointer">
+              Doubler x2 (5 🪙)
+            </button>
+          </div>
+        `;
+        backdrop.classList.remove('hidden');
+      }
+
+      claimOfflineEarnings(baseAmount, doubled) {
+        let amount = baseAmount;
+        if (doubled) {
+          if (this.state.player.coins < 5) {
+            sound.warn();
+            this.toast('🪙 Or insuffisant', 'Il faut 5 🪙 pour doubler.', 'warn');
+            return;
+          }
+          this.state.player.coins -= 5;
+          amount *= 2;
+        }
+        const space = Math.max(0, this.getCashCap() - this.state.player.cash);
+        const credited = Math.min(space, amount);
+        this.state.player.cash += credited;
+        this.state.player.lastRentTick = Date.now();
+        document.getElementById('offlineModalBackdrop')?.classList.add('hidden');
+        sound.buy();
+        this.saveState();
+        this.renderHUD();
+        this.toast('💵 Revenus hors-ligne encaissés', `+${fmtMoney(credited)} ajoutés à votre coffre !`, 'gold');
+      }
+
+      // === MISSIONS QUOTIDIENNES ===
+      ensureDailyQuests() {
+        const today = new Date().toISOString().slice(0, 10);
+        if (this.state.dailyQuests?.day === today && Array.isArray(this.state.dailyQuests.items) && this.state.dailyQuests.items.length > 0) {
+          return;
+        }
+        this.state.dailyQuests = {
+          day: today,
+          items: [
+            { id: 'q_buy', icon: '🏢', title: 'Investisseur Actif', desc: 'Acheter 5 parts immobilières aujourd’hui', target: 5, progress: 0, rewardCoins: 20, claimed: false },
+            { id: 'q_rent', icon: '💵', title: 'Collecteur de Loyers', desc: 'Encaisser vos loyers 2 fois aujourd’hui', target: 2, progress: 0, rewardCoins: 15, claimed: false },
+            { id: 'q_butler', icon: '🎩', title: 'Explorateur Urbain', desc: 'Envoyer le majordome en mission 1 fois', target: 1, progress: 0, rewardCoins: 25, claimed: false }
+          ]
+        };
+        this.saveState();
+      }
+
+      advanceQuest(questId, delta = 1) {
+        this.ensureDailyQuests();
+        const q = this.state.dailyQuests.items.find(x => x.id === questId);
+        if (!q || q.claimed) return;
+        const prev = q.progress;
+        q.progress = Math.min(q.target, q.progress + delta);
+        if (prev < q.target && q.progress >= q.target) {
+          this.toast('🎯 Mission accomplie !', `${q.title} — Réclamez vos +${q.rewardCoins} 🪙 dans Empire !`, 'gold');
+        }
+        this.saveState();
+      }
+
+      claimDailyQuest(questId) {
+        const q = this.state.dailyQuests.items.find(x => x.id === questId);
+        if (!q || q.claimed || q.progress < q.target) return;
+        q.claimed = true;
+        this.state.player.coins += q.rewardCoins;
+        this.addXP(120);
+        sound.buy();
+        this.saveState();
+        this.renderHUD();
+        this.renderDailyQuests();
+        this.toast('🪙 Récompense récupérée !', `+${q.rewardCoins} pièces d’or ajoutées !`, 'gold');
+      }
+
+      // === SYNERGIE DE QUARTIER (MONOPOLE LOCAL : 3 BIENS À ≤ 350 M) ===
+      getNeighborhoodMonopolies() {
+        const ownedIds = Object.keys(this.state.portfolio);
+        const ownedCoords = ownedIds
+          .map(id => this.getAssetById(id))
+          .filter(a => a && a.category !== 'territory');
+
+        const inMonopolyIds = new Set();
+        const links = [];
+
+        for (let i = 0; i < ownedCoords.length; i++) {
+          const neighbors = [];
+          for (let j = 0; j < ownedCoords.length; j++) {
+            if (i === j) continue;
+            const d = haversineKm(ownedCoords[i].lat, ownedCoords[i].lon, ownedCoords[j].lat, ownedCoords[j].lon);
+            if (d <= 0.35) neighbors.push(ownedCoords[j]);
+          }
+          if (neighbors.length >= 2) {
+            inMonopolyIds.add(ownedCoords[i].id);
+            for (const n of neighbors) {
+              inMonopolyIds.add(n.id);
+              if (ownedCoords[i].id < n.id) {
+                links.push([ownedCoords[i], n]);
+              }
+            }
+          }
+        }
+        return { inMonopolyIds, links, count: inMonopolyIds.size };
+      }
+
+      // === OFFRE FLASH / ENCHÈRE TEMPORELLE ===
+      maybeSpawnFlashEvent() {
+        const now = Date.now();
+        if (this.flashEvent && this.flashEvent.expiresAt > now) return;
+
+        const candidates = this.realAssets.filter(a => a.category !== 'territory');
+        if (candidates.length === 0) return;
+
+        const pick = candidates[Math.floor(Math.random() * candidates.length)];
+        const isDiscount = Math.random() < 0.55;
+        this.flashEvent = {
+          assetId: pick.id,
+          assetName: pick.name,
+          type: isDiscount ? 'discount' : 'boost',
+          label: isDiscount ? `🔥 Enchère Flash (-20%) : ${pick.name}` : `⚡ Affluence x2 : ${pick.name}`,
+          expiresAt: now + 3 * 60 * 1000
+        };
+      }
+
+      focusFlashEvent() {
+        if (!this.flashEvent) return;
+        const asset = this.getAssetById(this.flashEvent.assetId);
+        if (!asset) return;
+        this.switchTab('map');
+        this.map.lat = asset.lat;
+        this.map.lon = asset.lon;
+        this.map.zoom = 17.2;
+        this.openQuickSheet(asset.id);
+      }
+
+      tickLoop() {
+        this.renderHUD();
+        const now = Date.now();
+        const banner = document.getElementById('mapEventBanner');
+        if (this.flashEvent && this.flashEvent.expiresAt > now) {
+          if (banner) {
+            banner.classList.remove('hidden');
+            document.getElementById('mapEventIcon').textContent = this.flashEvent.type === 'discount' ? '🔥' : '⚡';
+            document.getElementById('mapEventTitle').textContent = this.flashEvent.label;
+            document.getElementById('mapEventSub').textContent = this.flashEvent.type === 'discount'
+              ? 'Prix de la part réduit de 20% pendant quelques minutes !'
+              : 'Loyers doublés sur ce commerce pendant l’événement !';
+            document.getElementById('mapEventTimer').textContent = fmtTime((this.flashEvent.expiresAt - now) / 1000);
+          }
+        } else if (banner) {
+          banner.classList.add('hidden');
+          if (this.realAssets.length > 3 && Math.random() < 0.08) {
+            this.maybeSpawnFlashEvent();
+          }
+        }
       }
 
       getEffectiveCoords() {
@@ -727,6 +1059,7 @@
               ? (realCount > 0 ? `📡 ${realCount} vrais lieux trouvés (≤ 1,5 km)` : '⚠️ Serveurs OSM occupés — réessayez dans 10 s')
               : `📡 ${realCount} lieux détectés (scan en cours...)`;
           }
+          if (final && realCount > 0) this.maybeSpawnFlashEvent();
           this.renderAssetList();
           this.renderMapCanvas();
         };
@@ -1052,7 +1385,7 @@
         const existing = this.state.portfolio[targetId];
         if (!existing && Object.keys(this.state.portfolio).length >= this.getMaxPropertySlots()) {
           sound.warn();
-          this.toast('📦 Emplacements pleins', 'Améliorez Magnat d\'Expansion dans Talents.', 'warn');
+          this.toast('📦 Emplacements pleins', 'Améliorez Magnat d\'Expansion dans Empire > Talents.', 'warn');
           return;
         }
         const currentShares = existing ? existing.shares : 0;
@@ -1079,6 +1412,7 @@
           this.state.portfolio[targetId].isJoint = true;
         }
 
+        this.advanceQuest('q_buy', qty);
         this.addXP(Math.max(30, Math.round(playerCost / 1500)));
         sound.buy();
         this.saveState();
@@ -1100,6 +1434,17 @@
         let incomeMult = 1 + (this.state.skills.landlord || 0) * 0.08;
         let upkeepMult = Math.max(0.25, 1 - (this.state.skills.innovator || 0) * 0.10);
 
+        // Bonus Monopole de quartier (+25% si dans un cluster de 3+ biens proches)
+        const monopolies = this.getNeighborhoodMonopolies();
+        const hasMonopoly = monopolies.inMonopolyIds.has(asset.id);
+        if (hasMonopoly) incomeMult += 0.25;
+
+        // Bonus Affluence Flash x2
+        const now = Date.now();
+        const isFlashBoost = this.flashEvent && this.flashEvent.expiresAt > now && this.flashEvent.assetId === asset.id && this.flashEvent.type === 'boost';
+        const isFlashDiscount = this.flashEvent && this.flashEvent.expiresAt > now && this.flashEvent.assetId === asset.id && this.flashEvent.type === 'discount';
+        if (isFlashBoost) incomeMult *= 2;
+
         if (owned?.isJoint || String(asset.id).startsWith('cong_')) {
           const cStats = this.getConglomerateStats();
           incomeMult += cStats.yieldBonus;
@@ -1116,12 +1461,17 @@
 
         const fullGrossPerHour = (asset.basePrice * asset.yieldRate / 24) * incomeMult;
         const fullUpkeepPerHour = (asset.basePrice * asset.upkeepRate / 24) * upkeepMult;
-        const sharePrice = Math.max(50, Math.round(asset.basePrice / TOTAL_SHARES));
+        const rawSharePrice = Math.max(50, Math.round(asset.basePrice / TOTAL_SHARES));
+        const sharePrice = isFlashDiscount ? Math.max(40, Math.round(rawSharePrice * 0.8)) : rawSharePrice;
 
         return {
           sharesOwned,
           ownershipRatio,
           sharePrice,
+          rawSharePrice,
+          isFlashDiscount,
+          isFlashBoost,
+          hasMonopoly,
           fullGrossPerHour,
           fullUpkeepPerHour,
           myGrossPerHour: fullGrossPerHour * ownershipRatio,
@@ -1174,7 +1524,7 @@
         }
       }
 
-      buyShares(assetId, qtyToBuy) {
+      buyShares(assetId, qtyToBuy, keepQuickSheet = false) {
         const asset = this.getAssetById(assetId);
         if (!asset) return;
         const existing = this.state.portfolio[assetId];
@@ -1203,11 +1553,16 @@
           this.state.portfolio[assetId].shares += qty;
           this.state.portfolio[assetId].invested += cost;
         }
+        this.advanceQuest('q_buy', qty);
         this.addXP(Math.max(15, Math.round(cost / 2000)));
         sound.buy();
         this.saveState();
         this.renderAll();
-        this.openPropertyModal(assetId);
+        if (keepQuickSheet) {
+          this.openQuickSheet(assetId);
+        } else {
+          this.openPropertyModal(assetId);
+        }
         this.toast('🏢 Achat confirmé', `+${qty} parts de ${asset.name}`, 'success');
       }
 
@@ -1217,7 +1572,7 @@
         if (!owned || !asset) return;
         const qty = Math.min(owned.shares, Math.max(1, Math.floor(qtyToSell)));
         const fin = this.getAssetFinances(asset);
-        const payout = Math.round(fin.sharePrice * qty * 0.95);
+        const payout = Math.round(fin.rawSharePrice * qty * 0.95);
         this.state.player.cash += payout;
         owned.shares -= qty;
         if (owned.shares <= 0) delete this.state.portfolio[assetId];
@@ -1263,11 +1618,73 @@
         const credited = Math.min(space, accrued);
         this.state.player.cash += credited;
         this.state.player.lastRentTick = now;
+        this.advanceQuest('q_rent', 1);
         this.addXP(Math.max(10, Math.round(credited / 500)));
         sound.coin();
         this.saveState();
         this.renderHUD();
         this.toast('💵 Loyers encaissés', `+${fmtMoney(credited)}`, 'success');
+      }
+
+      // === MINI-FICHE TACTILE GLISSANTE EN BAS DE CARTE ===
+      openQuickSheet(assetId) {
+        const asset = this.getAssetById(assetId);
+        if (!asset) return;
+        this.selectedQuickAssetId = assetId;
+        this.map.hoveredId = assetId;
+        this.renderMapCanvas();
+
+        const sheet = document.getElementById('mapQuickSheet');
+        const pill = document.getElementById('mapBottomStatusPill');
+        const zoomCtrl = document.getElementById('mapZoomControls');
+        if (!sheet) return;
+
+        const fin = this.getAssetFinances(asset);
+        const eff = this.getEffectiveCoords();
+        const distKm = haversineKm(eff.lat, eff.lon, asset.lat, asset.lon);
+        const distStr = distKm < 1 ? `${Math.round(distKm * 1000)} m` : `${distKm.toFixed(2)} km`;
+        const ownedPct = ((fin.sharesOwned / TOTAL_SHARES) * 100).toFixed(1);
+
+        sheet.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-11 h-11 rounded-xl bg-slate-900 border border-amber-400/40 flex items-center justify-center text-2xl shrink-0">${asset.icon}</div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-xs font-black text-white truncate">${asset.name}</span>
+                  ${fin.isFlashDiscount ? `<span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[9px] font-black">-20% FLASH</span>` : ''}
+                  ${fin.hasMonopoly ? `<span class="px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 text-[9px] font-black">👑 MONOPOLE</span>` : ''}
+                </div>
+                <div class="text-[11px] text-slate-400 truncate mt-0.5">${asset.categoryLabel} • ${distStr} • Détenu : <strong class="text-amber-300">${ownedPct}%</strong></div>
+              </div>
+            </div>
+            <button onclick="game.closeQuickSheet()" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-black cursor-pointer shrink-0">✕</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="game.buyShares('${asset.id}', 1, true)"
+              class="py-2 px-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs cursor-pointer">
+              +1 part (${fmtMoney(fin.sharePrice)})
+            </button>
+            <button onclick="game.openPropertyModal('${asset.id}')"
+              class="py-2 px-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs cursor-pointer">
+              Gérer &amp; Rénover ›
+            </button>
+          </div>
+        `;
+
+        sheet.classList.remove('hidden');
+        if (pill) pill.classList.add('hidden');
+        if (zoomCtrl) zoomCtrl.style.bottom = '155px';
+      }
+
+      closeQuickSheet() {
+        this.selectedQuickAssetId = null;
+        this.map.hoveredId = null;
+        document.getElementById('mapQuickSheet')?.classList.add('hidden');
+        document.getElementById('mapBottomStatusPill')?.classList.remove('hidden');
+        const zoomCtrl = document.getElementById('mapZoomControls');
+        if (zoomCtrl) zoomCtrl.style.bottom = '56px';
+        this.renderMapCanvas();
       }
 
       cycleMapStyle() {
@@ -1382,6 +1799,24 @@
         ctx.stroke();
         ctx.setLineDash([]);
 
+        // Lignes dorées reliant les Monopoles de quartier (3+ biens à ≤ 350 m)
+        const monopolies = this.getNeighborhoodMonopolies();
+        if (monopolies.links.length > 0) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(251, 191, 36, 0.75)';
+          ctx.lineWidth = 3;
+          ctx.setLineDash([6, 4]);
+          for (const [a1, a2] of monopolies.links) {
+            const w1 = this.latLonToWorldPx(a1.lat, a1.lon, this.map.zoom);
+            const w2 = this.latLonToWorldPx(a2.lat, a2.lon, this.map.zoom);
+            ctx.beginPath();
+            ctx.moveTo(w1.x - topLeftX, w1.y - topLeftY);
+            ctx.lineTo(w2.x - topLeftX, w2.y - topLeftY);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
         ctx.font = '800 11px Inter, sans-serif';
         const badgeText = eff.active ? '🎩 Radar Majordome 1,5 km' : '📡 Radar GPS 1,5 km';
         const btw = ctx.measureText(badgeText).width + 14;
@@ -1393,53 +1828,61 @@
         ctx.textBaseline = 'middle';
         ctx.fillText(badgeText, px, py - radiusPx - 12);
 
+        // Préparation des marqueurs visibles + Regroupement (Clustering) au dézoom
         this.map.markers = [];
+        this.map.clusters = [];
+        const visiblePoints = [];
         for (const a of this.realAssets) {
           if (a.category === 'territory') continue;
           const wPos = this.latLonToWorldPx(a.lat, a.lon, this.map.zoom);
           const sx = wPos.x - topLeftX;
           const sy = wPos.y - topLeftY;
           if (sx < -40 || sx > rect.width + 40 || sy < -40 || sy > rect.height + 40) continue;
-
-          const owned = Boolean(this.state.portfolio[a.id]);
-          const hovered = this.map.hoveredId === a.id;
-          const r = hovered ? 18 : 15;
-
-          ctx.beginPath();
-          ctx.arc(sx, sy + 2, r, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
-          ctx.fill();
-
-          ctx.beginPath();
-          ctx.arc(sx, sy, r, 0, Math.PI * 2);
-          ctx.fillStyle = owned ? '#F59E0B' : '#0F172A';
-          ctx.fill();
-          ctx.lineWidth = 2.5;
-          ctx.strokeStyle = owned ? '#FEF3C7' : (a.category === 'landmark' ? '#A855F7' : '#38BDF8');
-          ctx.stroke();
-
-          ctx.font = '14px Inter, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillStyle = '#FFFFFF';
-          ctx.fillText(a.icon, sx, sy + 0.5);
-
-          if (this.map.zoom >= 15.2 || hovered) {
-            ctx.font = '700 11px Inter, sans-serif';
-            const label = a.name.length > 24 ? a.name.slice(0, 23) + '…' : a.name;
-            const tw = ctx.measureText(label).width + 12;
-            const bx = sx - tw / 2;
-            const by = sy + r + 4;
-            ctx.fillStyle = 'rgba(9, 14, 26, 0.9)';
-            drawRoundedBox(ctx, bx, by, tw, 18, 6);
-            ctx.fill();
-            ctx.fillStyle = owned ? '#FCD34D' : '#F8FAFC';
-            ctx.fillText(label, sx, by + 9.5);
-          }
-
-          this.map.markers.push({ id: a.id, x: sx, y: sy, r: r + 8 });
+          visiblePoints.push({ asset: a, sx, sy });
         }
 
+        if (this.map.zoom < 14.8 && visiblePoints.length > 25) {
+          const cell = 54;
+          const buckets = new Map();
+          for (const pt of visiblePoints) {
+            const key = `${Math.floor(pt.sx / cell)}_${Math.floor(pt.sy / cell)}`;
+            if (!buckets.has(key)) buckets.set(key, []);
+            buckets.get(key).push(pt);
+          }
+          for (const group of buckets.values()) {
+            if (group.length === 1) {
+              this.drawSingleMarker(ctx, group[0].asset, group[0].sx, group[0].sy);
+            } else {
+              const avgX = group.reduce((s, p) => s + p.sx, 0) / group.length;
+              const avgY = group.reduce((s, p) => s + p.sy, 0) / group.length;
+              const centerLat = group.reduce((s, p) => s + p.asset.lat, 0) / group.length;
+              const centerLon = group.reduce((s, p) => s + p.asset.lon, 0) / group.length;
+              const r = 19;
+
+              ctx.beginPath();
+              ctx.arc(avgX, avgY, r, 0, Math.PI * 2);
+              ctx.fillStyle = '#0F172A';
+              ctx.fill();
+              ctx.lineWidth = 3;
+              ctx.strokeStyle = '#F59E0B';
+              ctx.stroke();
+
+              ctx.font = '900 12px Inter, sans-serif';
+              ctx.fillStyle = '#FCD34D';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(`${group.length}`, avgX, avgY);
+
+              this.map.clusters.push({ x: avgX, y: avgY, r: r + 6, lat: centerLat, lon: centerLon });
+            }
+          }
+        } else {
+          for (const pt of visiblePoints) {
+            this.drawSingleMarker(ctx, pt.asset, pt.sx, pt.sy);
+          }
+        }
+
+        // Curseur joueur
         ctx.beginPath();
         ctx.arc(px, py, 18, 0, Math.PI * 2);
         ctx.fillStyle = eff.active ? 'rgba(245, 158, 11, 0.25)' : 'rgba(16, 185, 129, 0.25)';
@@ -1454,6 +1897,47 @@
         ctx.stroke();
 
         ctx.restore();
+      }
+
+      drawSingleMarker(ctx, a, sx, sy) {
+        const owned = Boolean(this.state.portfolio[a.id]);
+        const isFlash = this.flashEvent && this.flashEvent.expiresAt > Date.now() && this.flashEvent.assetId === a.id;
+        const hovered = this.map.hoveredId === a.id || this.selectedQuickAssetId === a.id;
+        const r = hovered ? 19 : (isFlash ? 17 : 15);
+
+        ctx.beginPath();
+        ctx.arc(sx, sy + 2, r, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(sx, sy, r, 0, Math.PI * 2);
+        ctx.fillStyle = isFlash ? '#7F1D1D' : (owned ? '#F59E0B' : '#0F172A');
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = isFlash ? '#FBBF24' : (owned ? '#FEF3C7' : (a.category === 'landmark' ? '#A855F7' : '#38BDF8'));
+        ctx.stroke();
+
+        ctx.font = '14px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillText(isFlash ? '🔥' : a.icon, sx, sy + 0.5);
+
+        if (this.map.zoom >= 15.3 || hovered || isFlash) {
+          ctx.font = '700 11px Inter, sans-serif';
+          const label = a.name.length > 24 ? a.name.slice(0, 23) + '…' : a.name;
+          const tw = ctx.measureText(label).width + 12;
+          const bx = sx - tw / 2;
+          const by = sy + r + 4;
+          ctx.fillStyle = 'rgba(9, 14, 26, 0.9)';
+          drawRoundedBox(ctx, bx, by, tw, 18, 6);
+          ctx.fill();
+          ctx.fillStyle = isFlash ? '#FDE047' : (owned ? '#FCD34D' : '#F8FAFC');
+          ctx.fillText(label, sx, by + 9.5);
+        }
+
+        this.map.markers.push({ id: a.id, x: sx, y: sy, r: r + 8 });
       }
 
       bindCanvasEvents() {
@@ -1482,7 +1966,6 @@
             this.map.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
           }
 
-          // Pinch-to-zoom tactile à 2 doigts
           if (this.map.pointers.size === 2) {
             const pts = [...this.map.pointers.values()];
             const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
@@ -1505,7 +1988,7 @@
               const m = this.map.markers[i];
               if (Math.hypot(cx - m.x, cy - m.y) <= m.r) { found = m.id; break; }
             }
-            if (found !== this.map.hoveredId) {
+            if (found !== this.map.hoveredId && !this.selectedQuickAssetId) {
               this.map.hoveredId = found;
               canvas.style.cursor = found ? 'pointer' : 'grab';
               this.renderMapCanvas();
@@ -1542,12 +2025,30 @@
             const rect = canvas.getBoundingClientRect();
             const cx = e.clientX - rect.left;
             const cy = e.clientY - rect.top;
+
+            // 1. Clic sur un cluster -> Zoom sur le groupe
+            for (const cl of this.map.clusters) {
+              if (Math.hypot(cx - cl.x, cy - cl.y) <= cl.r) {
+                this.map.lat = cl.lat;
+                this.map.lon = cl.lon;
+                this.map.zoom = Math.min(17.5, this.map.zoom + 1.8);
+                this.renderMapCanvas();
+                return;
+              }
+            }
+
+            // 2. Clic sur un marqueur -> Ouverture de la mini-fiche tactile
             for (let i = this.map.markers.length - 1; i >= 0; i--) {
               const m = this.map.markers[i];
               if (Math.hypot(cx - m.x, cy - m.y) <= m.r) {
-                this.openPropertyModal(m.id);
+                this.openQuickSheet(m.id);
                 return;
               }
+            }
+
+            // 3. Clic sur le fond de carte -> Ferme la mini-fiche
+            if (this.selectedQuickAssetId) {
+              this.closeQuickSheet();
             }
           }
         };
@@ -1673,6 +2174,7 @@
         this.map.lat = lat;
         this.map.lon = lon;
         this.map.zoom = 16.0;
+        this.advanceQuest('q_butler', 1);
         sound.buy();
         this.saveState();
         this.updateLocationUI();
@@ -1701,6 +2203,7 @@
         if (tab === 'portfolio') this.renderPortfolio();
         if (tab === 'butler') this.renderButler();
         if (tab === 'empire') {
+          this.renderDailyQuests();
           this.renderConglomerate();
           this.renderSkills();
         }
@@ -1708,22 +2211,54 @@
 
       switchEmpireSubTab(sub) {
         this.empireSubTab = sub;
-        const cView = document.getElementById('empire-sub-conglomerate');
-        const sView = document.getElementById('empire-sub-skills');
-        const cBtn = document.getElementById('subtab-btn-conglomerate');
-        const sBtn = document.getElementById('subtab-btn-skills');
-        if (cView) cView.classList.toggle('hidden', sub !== 'conglomerate');
-        if (sView) sView.classList.toggle('hidden', sub !== 'skills');
-        if (cBtn) {
-          cBtn.className = sub === 'conglomerate'
-            ? 'tab-active py-2.5 px-3 rounded-xl text-xs font-black cursor-pointer transition'
-            : 'py-2.5 px-3 rounded-xl text-xs font-black text-slate-300 hover:bg-white/5 cursor-pointer transition';
+        for (const s of ['quests', 'conglomerate', 'skills']) {
+          const view = document.getElementById(`empire-sub-${s}`);
+          const btn = document.getElementById(`subtab-btn-${s}`);
+          if (view) view.classList.toggle('hidden', s !== sub);
+          if (btn) {
+            btn.className = s === sub
+              ? 'tab-active py-2.5 px-2 rounded-xl text-[11px] sm:text-xs font-black cursor-pointer transition'
+              : 'py-2.5 px-2 rounded-xl text-[11px] sm:text-xs font-black text-slate-300 hover:bg-white/5 cursor-pointer transition';
+          }
         }
-        if (sBtn) {
-          sBtn.className = sub === 'skills'
-            ? 'tab-active py-2.5 px-3 rounded-xl text-xs font-black cursor-pointer transition'
-            : 'py-2.5 px-3 rounded-xl text-xs font-black text-slate-300 hover:bg-white/5 cursor-pointer transition';
-        }
+      }
+
+      renderDailyQuests() {
+        this.ensureDailyQuests();
+        const container = document.getElementById('dailyQuestsContainer');
+        const badge = document.getElementById('questsDailyResetBadge');
+        if (!container) return;
+
+        const items = this.state.dailyQuests.items || [];
+        const completedCount = items.filter(q => q.progress >= q.target).length;
+        if (badge) badge.textContent = `${completedCount} / ${items.length} terminées`;
+
+        container.innerHTML = items.map(q => {
+          const done = q.progress >= q.target;
+          const pct = Math.min(100, Math.round((q.progress / q.target) * 100));
+          return `<div class="glass-card ${done && !q.claimed ? 'border-amber-400' : ''} rounded-2xl p-4 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0 flex-1">
+              <div class="w-11 h-11 rounded-xl bg-slate-950 border border-white/10 flex items-center justify-center text-xl shrink-0">${q.icon}</div>
+              <div class="min-w-0 flex-1">
+                <div class="text-sm font-black text-white">${q.title}</div>
+                <div class="text-xs text-slate-400 mt-0.5">${q.desc}</div>
+                <div class="flex items-center gap-2 mt-2">
+                  <div class="flex-1 h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                    <div class="h-full bg-amber-400 transition-all" style="width: ${pct}%"></div>
+                  </div>
+                  <span class="text-[11px] font-bold text-slate-300 tabular-nums">${q.progress}/${q.target}</span>
+                </div>
+              </div>
+            </div>
+            <div class="shrink-0">
+              ${q.claimed
+                ? `<span class="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 font-black text-xs">✓ Reçu</span>`
+                : (done
+                  ? `<button onclick="game.claimDailyQuest('${q.id}')" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs cursor-pointer shadow">Réclamer +${q.rewardCoins} 🪙</button>`
+                  : `<span class="px-3 py-1.5 rounded-xl bg-white/5 text-amber-300 font-black text-xs">+${q.rewardCoins} 🪙</span>`)}
+            </div>
+          </div>`;
+        }).join('');
       }
 
       renderAssetList() {
@@ -1734,6 +2269,14 @@
         const query = (document.getElementById('assetSearchInput')?.value || '').toLowerCase().trim();
         const catFilter = document.getElementById('assetCatFilter')?.value || 'all';
         const sortMode = document.getElementById('assetSortSelect')?.value || 'distance';
+        const monopolies = this.getNeighborhoodMonopolies();
+
+        const monoBadge = document.getElementById('monopolyStatusBadge');
+        if (monoBadge) {
+          monoBadge.textContent = monopolies.count > 0
+            ? `👑 ${monopolies.count} biens en Monopole (+25%)`
+            : `👑 0 Monopole (3 biens ≤ 350m)`;
+        }
 
         let list = this.realAssets.map(a => ({
           ...a,
@@ -1742,6 +2285,8 @@
 
         if (catFilter === 'owned') {
           list = list.filter(a => Boolean(this.state.portfolio[a.id]));
+        } else if (catFilter === 'flash') {
+          list = list.filter(a => this.flashEvent && this.flashEvent.expiresAt > Date.now() && this.flashEvent.assetId === a.id);
         } else if (catFilter !== 'all') {
           list = list.filter(a => a.category === catFilter);
         }
@@ -1783,7 +2328,8 @@
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5">
                   <span class="text-xs font-extrabold text-white truncate">${a.name}</span>
-                  <span class="px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 text-[9px] font-black shrink-0">OSM</span>
+                  ${fin.isFlashDiscount ? `<span class="px-1.5 py-0.2 rounded bg-rose-500/20 text-rose-300 text-[9px] font-black shrink-0">-20%</span>` : ''}
+                  ${fin.hasMonopoly ? `<span class="px-1.5 py-0.2 rounded bg-amber-400/20 text-amber-300 text-[9px] font-black shrink-0">👑 +25%</span>` : ''}
                 </div>
                 <div class="text-[11px] text-slate-400 truncate mt-0.5">${a.categoryLabel} • ${distStr}</div>
                 ${fin.sharesOwned > 0 ? `<div class="text-[10px] font-extrabold text-amber-300 mt-0.5">♛ Détenu : ${ownedPct}% (+${fmtMoney(fin.myNetPerHour)}/h)</div>` : ''}
@@ -1805,10 +2351,10 @@
           this.map.lat = asset.lat;
           this.map.lon = asset.lon;
           this.map.zoom = 17.5;
-          this.map.hoveredId = asset.id;
-          this.renderMapCanvas();
+          this.openQuickSheet(assetId);
+        } else {
+          this.openPropertyModal(assetId);
         }
-        this.openPropertyModal(assetId);
       }
 
       openPropertyModal(assetId) {
@@ -1826,8 +2372,9 @@
             <div class="flex items-center gap-3 min-w-0">
               <div class="w-12 h-12 rounded-2xl bg-slate-950 border border-amber-400/30 flex items-center justify-center text-2xl shrink-0">${asset.icon}</div>
               <div class="min-w-0">
-                <div class="flex items-center gap-2">
+                <div class="flex items-center gap-2 flex-wrap">
                   <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-amber-400/15 text-amber-300">${asset.categoryLabel}</span>
+                  ${fin.hasMonopoly ? `<span class="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">👑 Monopole +25%</span>` : ''}
                   <span class="text-xs text-amber-300">${'★'.repeat(asset.stars || 3)}</span>
                 </div>
                 <h3 class="text-base sm:text-lg font-black text-white truncate mt-0.5">${asset.name}</h3>
@@ -1893,7 +2440,7 @@
             <div class="pt-2 border-t border-white/10 flex items-center justify-between">
               <span class="text-xs text-slate-400">Revendre vos parts (95%)</span>
               <button onclick="game.sellShares('${asset.id}', ${fin.sharesOwned})" class="px-3 py-1.5 rounded-xl bg-rose-600/80 hover:bg-rose-500 text-white font-black text-xs cursor-pointer">
-                Vendre tout (${fmtMoney(fin.sharePrice * fin.sharesOwned * 0.95)})
+                Vendre tout (${fmtMoney(fin.rawSharePrice * fin.sharesOwned * 0.95)})
               </button>
             </div>` : ''}
           </div>
@@ -1902,16 +2449,29 @@
       }
 
       closeModal() {
-        const backdrop = document.getElementById('propertyModalBackdrop');
-        if (backdrop) backdrop.classList.add('hidden');
+        document.getElementById('propertyModalBackdrop')?.classList.add('hidden');
       }
 
       renderPortfolio() {
         const summary = this.getEmpireSummary();
+        const monopolies = this.getNeighborhoodMonopolies();
         document.getElementById('portTotalValue').textContent = fmtMoney(summary.portfolioValue);
         document.getElementById('portGrossHour').textContent = `+${fmtMoney(summary.grossHour)} / h`;
         document.getElementById('portCostHour').textContent = `-${fmtMoney(summary.upkeepHour)} / h`;
         document.getElementById('portSlotsSummary').textContent = `${summary.ownedCount} / ${this.getMaxPropertySlots()}`;
+
+        const monoCard = document.getElementById('portfolioMonopolyCard');
+        if (monoCard) {
+          monoCard.innerHTML = `
+            <div>
+              <div class="text-xs font-black text-amber-300 uppercase">👑 Synergies de Quartier (Monopoles locaux)</div>
+              <div class="text-xs text-slate-300 mt-0.5">Possédez au moins <strong>3 biens à moins de 350 m</strong> l’un de l’autre pour déclencher <strong class="text-emerald-400">+25% de loyers</strong> sur toute la zone.</div>
+            </div>
+            <span class="px-3 py-1.5 rounded-xl ${monopolies.count > 0 ? 'bg-emerald-500/20 text-emerald-300' : 'bg-white/10 text-slate-400'} font-black text-xs">
+              ${monopolies.count > 0 ? `✓ ${monopolies.count} biens boostés (+25%)` : 'Aucun monopole actif'}
+            </span>
+          `;
+        }
 
         const listEl = document.getElementById('portfolioListContainer');
         const ids = Object.keys(this.state.portfolio);
@@ -1928,8 +2488,9 @@
             <div class="flex items-center gap-3 min-w-0">
               <span class="text-2xl">${a.icon}</span>
               <div class="min-w-0">
-                <div class="flex items-center gap-1.5">
+                <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="text-sm font-black text-white truncate">${a.name}</span>
+                  ${fin.hasMonopoly ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[9px] font-black shrink-0">👑 MONOPOLE +25%</span>` : ''}
                   ${isJoint ? `<span class="px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 text-[9px] font-black shrink-0">🤝 CONGLOMÉRAT</span>` : ''}
                 </div>
                 <div class="text-xs text-slate-400">${fin.sharesOwned} / 1000 parts (${((fin.sharesOwned / TOTAL_SHARES) * 100).toFixed(1)}%)</div>
