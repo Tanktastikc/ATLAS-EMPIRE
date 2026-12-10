@@ -4,9 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#050811" />
-  <link id="appleTouchIconLink" rel="apple-touch-icon" />
-  <link id="pwaManifestLink" rel="manifest" />
-  <title>LANDLORD TYCOON — Édition Mondiale 50M Actifs (Vrais Noms OSM)</title>
+  <title>LANDLORD TYCOON — Vrais Lieux GPS & Carte HD</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -22,13 +20,10 @@
       padding: 0;
     }
     .safe-bottom-nav { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
-    .glass-panel { background: rgba(10, 16, 30, 0.92); backdrop-filter: blur(14px); }
-    .glass-card { background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px); }
-    .gold-border { border-color: rgba(251, 191, 36, 0.42); }
+    .glass-panel { background: rgba(9, 14, 26, 0.94); backdrop-filter: blur(16px); }
+    .glass-card { background: rgba(15, 23, 42, 0.88); border: 1px solid rgba(255, 255, 255, 0.09); backdrop-filter: blur(12px); }
+    .gold-border { border-color: rgba(251, 191, 36, 0.45); }
     .tab-active { background: linear-gradient(135deg, #F59E0B, #D97706); color: #090D16; font-weight: 900; }
-    .flash-banner-glow { background: linear-gradient(90deg, #450A0A, #7F1D1D, #450A0A); border-bottom: 1px solid rgba(251, 191, 36, 0.5); }
-    @keyframes pulseUrgent { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
-    .animate-urgent { animation: pulseUrgent 1s infinite; }
     @keyframes modalPop { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
     .animate-modal { animation: modalPop 0.16s ease-out; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -40,23 +35,22 @@
 </head>
 <body class="h-[100dvh] w-screen flex flex-col select-none overflow-hidden">
 
-  <!-- COCKPIT FINANCIER & STATUT DU MAGNAT -->
-  <header class="glass-panel border-b border-white/10 px-2.5 sm:px-5 py-2 flex items-center justify-between gap-1.5 sm:gap-2.5 z-30 shrink-0">
-    <div class="flex items-center gap-2 shrink-0">
+  <!-- HEADER COCKPIT -->
+  <header class="glass-panel border-b border-white/10 px-3 sm:px-5 py-2 flex items-center justify-between gap-2 z-30 shrink-0">
+    <div class="flex items-center gap-2.5 shrink-0">
       <div class="relative">
-        <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-gradient-to-br from-amber-400 via-yellow-500 to-amber-700 p-[2px] shadow-lg">
-          <div class="w-full h-full rounded-[10px] sm:rounded-[14px] bg-slate-950 flex items-center justify-center text-base sm:text-lg">♛</div>
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-400 via-yellow-500 to-amber-700 p-[2px] shadow-lg">
+          <div class="w-full h-full rounded-[14px] bg-slate-950 flex items-center justify-center text-lg">♛</div>
         </div>
-        <span id="hudLevelBadge" class="absolute -bottom-1 -right-1 px-1 py-0.2 text-[9px] sm:text-[10px] font-black rounded-md bg-amber-400 text-slate-950 shadow">N.1</span>
+        <span id="hudLevelBadge" class="absolute -bottom-1 -right-1 px-1.5 text-[10px] font-black rounded-md bg-amber-400 text-slate-950 shadow">N.1</span>
       </div>
       <div class="hidden md:block">
         <div class="flex items-center gap-2">
-          <span class="font-extrabold text-xs sm:text-sm tracking-wide text-white">THIBAUT</span>
-          <span id="hudRankTitle" class="text-[10px] sm:text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/30">Investisseur Privé</span>
-          <span id="hudWorldRank" class="hidden sm:inline-block text-[10px] font-black px-2 py-0.5 rounded-full bg-sky-400/15 text-sky-300 border border-sky-400/30 tabular-nums">#250 000 / 500 001</span>
+          <span class="font-extrabold text-sm tracking-wide text-white">THIBAUT</span>
+          <span id="hudRankTitle" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/30">Investisseur Privé</span>
         </div>
         <div class="flex items-center gap-2 mt-1">
-          <div class="w-24 sm:w-32 h-1.5 bg-slate-800 rounded-full overflow-hidden">
+          <div class="w-28 h-1.5 bg-slate-800 rounded-full overflow-hidden">
             <div id="hudXpBar" class="h-full bg-gradient-to-r from-amber-400 to-yellow-200 transition-all duration-500" style="width: 30%"></div>
           </div>
           <span id="hudXpText" class="text-[10px] text-slate-400 tabular-nums">180 / 600 XP</span>
@@ -64,46 +58,37 @@
       </div>
     </div>
 
-    <div class="flex items-center gap-1.5 sm:gap-3 flex-1 justify-center min-w-0 max-w-2xl">
-      <div class="glass-card rounded-xl sm:rounded-2xl px-2.5 sm:px-3 py-1 sm:py-1.5 flex-1 min-w-0">
-        <div class="flex items-center justify-between text-[9px] sm:text-[10px] uppercase tracking-wider text-slate-400 font-bold">
-          <span>Cash (Coffre Loyers)</span>
+    <div class="flex items-center gap-2 sm:gap-3 flex-1 justify-center min-w-0 max-w-2xl">
+      <div class="glass-card rounded-2xl px-3 py-1.5 flex-1 min-w-0">
+        <div class="flex items-center justify-between text-[10px] uppercase tracking-wider text-slate-400 font-bold">
+          <span>Cash Disponible</span>
           <span id="cashLimitWarn" class="hidden text-rose-400 font-extrabold">COFFRE PLEIN</span>
         </div>
         <div class="flex items-baseline justify-between gap-1 mt-0.5">
-          <span id="hudCash" class="text-xs sm:text-base font-black text-white tabular-nums truncate">120 000 €</span>
+          <span id="hudCash" class="text-sm sm:text-base font-black text-white tabular-nums truncate">120 000 €</span>
           <span id="hudCashLimit" class="hidden sm:inline text-[10px] text-slate-400 tabular-nums">/ 200 000 €</span>
         </div>
         <div class="w-full h-1 bg-slate-800 rounded-full overflow-hidden mt-1">
           <div id="hudCashLimitBar" class="h-full bg-emerald-400 transition-all duration-300" style="width: 60%"></div>
         </div>
-        <div id="hudEscrowRow" class="hidden text-[9px] text-amber-300 font-bold mt-0.5 tabular-nums truncate">
-          🔒 Bloquées : <span id="hudEscrowAmount">0 €</span>
-        </div>
       </div>
 
       <button onclick="game.collectAccruedRent()"
-        class="group relative rounded-xl sm:rounded-2xl px-2.5 sm:px-4 py-1.5 sm:py-2 bg-gradient-to-br from-emerald-500 to-emerald-700 hover:from-emerald-400 hover:to-emerald-600 text-slate-950 font-black shadow-lg active:scale-95 transition flex items-center gap-1.5 cursor-pointer shrink-0">
-        <span class="text-sm sm:text-lg">💵</span>
+        class="rounded-2xl px-3 sm:px-4 py-2 bg-gradient-to-br from-emerald-500 to-emerald-700 hover:from-emerald-400 hover:to-emerald-600 text-slate-950 font-black shadow-lg active:scale-95 transition flex items-center gap-1.5 cursor-pointer shrink-0">
+        <span class="text-base sm:text-lg">💵</span>
         <div class="text-left">
-          <div class="text-[8px] sm:text-[9px] uppercase tracking-wider font-extrabold text-emerald-950/80">Loyers</div>
-          <div id="hudPendingRent" class="text-[11px] sm:text-sm font-black text-white tabular-nums">+1 850 €</div>
+          <div class="text-[9px] uppercase tracking-wider font-extrabold text-emerald-950/80">Loyers</div>
+          <div id="hudPendingRent" class="text-xs sm:text-sm font-black text-white tabular-nums">+1 850 €</div>
         </div>
       </button>
 
-      <div class="glass-card gold-border rounded-xl sm:rounded-2xl px-2 sm:px-3 py-1 sm:py-1.5 flex items-center gap-1.5 shrink-0">
-        <span class="text-sm sm:text-lg">🪙</span>
+      <div class="glass-card gold-border rounded-2xl px-2.5 sm:px-3 py-1.5 flex items-center gap-1.5 shrink-0">
+        <span class="text-base sm:text-lg">🪙</span>
         <div>
           <div class="hidden sm:block text-[9px] uppercase tracking-wider text-amber-300/80 font-bold">Or</div>
           <div id="hudCoins" class="text-xs sm:text-sm font-black text-amber-300 tabular-nums">220</div>
         </div>
       </div>
-
-      <button id="installAppBtn" onclick="game.promptInstallApp()"
-        class="px-2.5 sm:px-3 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-slate-950 font-black text-[11px] sm:text-xs shadow-lg cursor-pointer flex items-center gap-1 shrink-0"
-        title="Installer l'application">
-        <span>📲</span><span>Installer</span>
-      </button>
     </div>
 
     <div class="hidden xl:flex items-center gap-3">
@@ -112,62 +97,40 @@
         <div id="hudEmpireValue" class="text-sm font-black text-white tabular-nums">120 000 €</div>
         <div id="hudNetPerHour" class="text-[11px] font-bold text-emerald-400 tabular-nums">+0 € / h</div>
       </div>
-      <button id="muteBtn" onclick="sound.toggleMute()" class="w-9 h-9 rounded-xl glass-card flex items-center justify-center text-sm hover:border-amber-400/50 cursor-pointer" title="Activer/Couper le son">🔊</button>
+      <button id="muteBtn" onclick="sound.toggleMute()" class="w-9 h-9 rounded-xl glass-card flex items-center justify-center text-sm hover:border-amber-400/50 cursor-pointer">🔊</button>
     </div>
   </header>
 
-  <!-- BANDEAU ÉVÉNEMENT FLASH EN DIRECT -->
-  <div id="flashDropBanner" class="hidden flash-banner-glow px-3 sm:px-5 py-1.5 flex items-center justify-between gap-2 text-xs z-20 shrink-0">
-    <div class="flex items-center gap-2 min-w-0">
-      <span class="px-2 py-0.5 rounded bg-amber-400 text-slate-950 font-black text-[10px] uppercase animate-urgent shrink-0">⚡ SAISIE FLASH -35%</span>
-      <span id="flashDropText" class="font-extrabold text-white truncate">Monument 5★ saisi à un magnat en faillite !</span>
-    </div>
-    <div class="flex items-center gap-2 shrink-0">
-      <span id="flashDropTimer" class="font-black text-amber-300 tabular-nums text-sm">00:30</span>
-      <button onclick="game.teleportToFlashDrop()" class="px-3 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-[11px] cursor-pointer shadow">
-        🚀 Voir &amp; Enchérir
-      </button>
-    </div>
-  </div>
-
-  <!-- ZONE CENTRALE DES VUES -->
+  <!-- ZONE CENTRALE -->
   <main class="relative flex-1 min-h-0 overflow-hidden">
 
-    <!-- VUE 1 : PLANISPHÈRE MONDIAL CONTINU & EXPLORATEUR D'ACTIFS -->
+    <!-- VUE 1 : CARTE HD & RADAR VRAIS LIEUX -->
     <section id="view-map" class="w-full h-full flex flex-col lg:flex-row overflow-hidden">
-      <div class="relative flex-1 min-h-[42%] lg:h-full bg-[#040916]">
+      <div class="relative flex-1 min-h-[45%] lg:h-full bg-[#060B19]">
         <canvas id="cityCanvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
 
-        <div class="absolute top-2 left-2 right-2 flex flex-wrap items-center gap-1.5 z-10 pointer-events-auto">
+        <!-- Barre d'outils carte -->
+        <div class="absolute top-2.5 left-2.5 right-2.5 flex flex-wrap items-center gap-1.5 z-10 pointer-events-auto">
           <button onclick="game.detectRealGPS(false)"
-            class="px-2.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-[11px] sm:text-xs shadow-lg cursor-pointer flex items-center gap-1 shrink-0">
-            <span>📡</span><span>GPS</span>
+            class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs shadow-lg cursor-pointer flex items-center gap-1.5 shrink-0">
+            <span>📡</span><span>Ma Position GPS</span>
           </button>
           <button onclick="game.refreshRealPlacesNow()"
-            class="px-2.5 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-[11px] sm:text-xs shadow-lg cursor-pointer flex items-center gap-1 shrink-0">
-            <span>🔄</span><span>Vrais Lieux</span>
+            class="px-3 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs shadow-lg cursor-pointer flex items-center gap-1.5 shrink-0">
+            <span>🔄</span><span>Scanner Vrais Magasins</span>
           </button>
-          <button onclick="game.switchTab('butler')"
-            class="px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-[11px] sm:text-xs shadow-lg cursor-pointer flex items-center gap-1 shrink-0">
-            <span>🎩</span><span id="mapButlerBadge">Majordome (4/4)</span>
+          <button id="mapStyleToggleBtn" onclick="game.cycleMapStyle()"
+            class="px-3 py-1.5 rounded-xl glass-card hover:border-amber-400/50 text-amber-300 font-extrabold text-xs shadow-lg cursor-pointer shrink-0">
+            🗺️ Carte Claire
           </button>
-          <button onclick="game.resetWorldOverview()"
-            class="hidden sm:inline-flex px-2.5 py-1.5 rounded-xl glass-card hover:border-amber-400/50 text-white font-extrabold text-xs shadow-lg cursor-pointer shrink-0">
-            🌍 Monde
-          </button>
-          <button id="mapStyleToggleBtn" onclick="game.toggleMapTileStyle()"
-            class="px-2.5 py-1.5 rounded-xl glass-card hover:border-amber-400/50 text-amber-300 font-extrabold text-[11px] sm:text-xs shadow-lg cursor-pointer shrink-0">
-            🛰️ Satellite
-          </button>
-          <div class="relative flex-1 min-w-[180px] sm:max-w-xs">
+          <div class="relative flex-1 min-w-[190px] sm:max-w-xs">
             <div class="flex items-center glass-card border-white/15 rounded-xl px-2.5 py-1.5 shadow-lg focus-within:border-amber-400">
-              <span class="text-xs mr-1.5">📍</span>
+              <span class="text-xs mr-1.5">🔍</span>
               <input id="mapSearchInput" type="text" autocomplete="off"
-                oninput="game.onPlaceAutocompleteInput(this.value, 'map')"
-                onfocus="game.onPlaceAutocompleteInput(this.value, 'map')"
-                placeholder="Adresse ou lieu (ex: Saint-Cloud, Rue Dailly)..."
+                oninput="game.onPlaceAutocompleteInput(this.value)"
+                placeholder="Aller à une adresse ou ville..."
                 class="w-full bg-transparent text-xs text-white placeholder-slate-400 focus:outline-none min-w-0" />
-              <button id="mapSearchClearBtn" onclick="game.clearPlaceAutocomplete('map')"
+              <button id="mapSearchClearBtn" onclick="game.clearPlaceAutocomplete()"
                 class="hidden text-slate-400 hover:text-white text-xs ml-1 cursor-pointer">✕</button>
             </div>
             <div id="mapAutocompleteList"
@@ -176,250 +139,132 @@
           </div>
         </div>
 
-        <div class="absolute bottom-2.5 left-2.5 flex flex-col gap-1.5 z-10">
-          <button onclick="game.zoomMap(1.35)" class="w-9 h-9 rounded-xl glass-card hover:border-amber-400 text-white font-black text-base cursor-pointer shadow-lg">+</button>
-          <button onclick="game.zoomMap(0.74)" class="w-9 h-9 rounded-xl glass-card hover:border-amber-400 text-white font-black text-base cursor-pointer shadow-lg">−</button>
+        <!-- Boutons Zoom -->
+        <div class="absolute bottom-3 left-3 flex flex-col gap-1.5 z-10">
+          <button onclick="game.zoomMap(1)" class="w-9 h-9 rounded-xl glass-card hover:border-amber-400 text-white font-black text-base cursor-pointer shadow-lg">+</button>
+          <button onclick="game.zoomMap(-1)" class="w-9 h-9 rounded-xl glass-card hover:border-amber-400 text-white font-black text-base cursor-pointer shadow-lg">−</button>
         </div>
 
-        <div id="gpsAccuracyPill" class="absolute bottom-3 right-3 px-3 py-1 rounded-xl bg-slate-950/85 border border-white/10 text-[11px] text-slate-300">
-          📍 Initialisation GPS...
+        <!-- Pilule GPS exacte -->
+        <div id="gpsAccuracyPill" class="absolute bottom-3 right-3 px-3.5 py-1.5 rounded-xl bg-slate-950/90 border border-emerald-400/30 text-xs font-bold text-white shadow-lg max-w-[75vw] truncate">
+          📍 Localisation en cours...
         </div>
       </div>
 
-      <aside class="w-full lg:w-[410px] h-[58%] lg:h-full glass-panel border-t lg:border-t-0 lg:border-l border-white/10 flex flex-col shrink-0 min-h-0">
-        <div class="p-2.5 sm:p-3 border-b border-white/10 space-y-1.5 sm:space-y-2 shrink-0">
-          <div class="flex items-center justify-between text-[11px] px-0.5 gap-2">
-            <span id="radarSourceLabel" class="font-extrabold text-emerald-400 truncate">📡 Radar GPS : ≤ 1,0 km</span>
-            <span id="nearbyRadiusCount" class="text-slate-400 font-bold tabular-nums shrink-0">Chargement...</span>
+      <!-- Panneau latéral des vrais commerces & lieux -->
+      <aside class="w-full lg:w-[420px] h-[55%] lg:h-full glass-panel border-t lg:border-t-0 lg:border-l border-white/10 flex flex-col shrink-0 min-h-0">
+        <div class="p-3 border-b border-white/10 space-y-2 shrink-0">
+          <div class="flex items-center justify-between text-xs gap-2">
+            <span id="radarSourceLabel" class="font-extrabold text-emerald-400 truncate">📡 Scan OpenStreetMap...</span>
+            <span id="nearbyRadiusCount" class="text-slate-300 font-bold tabular-nums shrink-0">0 lieu</span>
           </div>
-          <div id="territorialZoneBadge" class="text-[10px] text-amber-300/90 font-semibold truncate px-0.5">
-            🌍 Zone actuelle : France • Île-de-France • Hauts-de-Seine
+          <div id="territorialZoneBadge" class="text-[11px] text-amber-300 font-semibold truncate">
+            🌍 Zone : Détection GPS...
           </div>
-          <input id="assetSearchInput" oninput="game.onSearchOrFilterChange()" type="text"
-            placeholder="Rechercher un vrai commerce, rue, parc, lieu..."
-            class="w-full bg-slate-950 border border-white/15 rounded-xl px-3 py-1.5 sm:py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+          <input id="assetSearchInput" oninput="game.renderAssetList()" type="text"
+            placeholder="Filtrer par nom (ex: Carrefour, Boulangerie, Rue...)"
+            class="w-full bg-slate-950 border border-white/15 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
           <div class="grid grid-cols-2 gap-1.5">
-            <select id="assetCatFilter" onchange="game.onSearchOrFilterChange()"
-              class="bg-slate-950 border border-white/15 rounded-xl px-2 py-1.5 text-xs font-bold text-slate-200 focus:outline-none focus:border-amber-400 cursor-pointer">
-              <option value="all">🌐 Tous accessibles ici</option>
-              <option value="territory">🗺️ Pays, Région &amp; Dép. (Dedans)</option>
-              <option value="city">🏘️ Communes alentour</option>
-              <option value="country">🌍 Pays (Strictement dedans)</option>
-              <option value="region">🧭 Région (Strictement dedans)</option>
-              <option value="department">🏛️ Département (Strictement dedans)</option>
-              <option value="landmark">🗿 Monuments &amp; Parcs (≤ 1 km)</option>
-              <option value="street">🛣️ Rues &amp; Avenues (≤ 1 km)</option>
-              <option value="retail">🛍️ Commerces &amp; Lieux (≤ 1 km)</option>
-              <option value="auctions">🔨 Enchères IA</option>
+            <select id="assetCatFilter" onchange="game.renderAssetList()"
+              class="bg-slate-950 border border-white/15 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-200 focus:outline-none focus:border-amber-400 cursor-pointer">
+              <option value="all">🌐 Tous les vrais lieux</option>
+              <option value="retail">🛍️ Magasins &amp; Restos</option>
+              <option value="landmark">🗿 Monuments &amp; Parcs</option>
+              <option value="street">🛣️ Rues &amp; Avenues</option>
+              <option value="territory">🗺️ Ville, Dép. &amp; Pays</option>
               <option value="owned">♛ Mes Biens</option>
             </select>
-            <select id="assetSortSelect" onchange="game.onSearchOrFilterChange()"
-              class="bg-slate-950 border border-white/15 rounded-xl px-2 py-1.5 text-xs font-bold text-amber-300 focus:outline-none focus:border-amber-400 cursor-pointer">
+            <select id="assetSortSelect" onchange="game.renderAssetList()"
+              class="bg-slate-950 border border-white/15 rounded-xl px-2.5 py-1.5 text-xs font-bold text-amber-300 focus:outline-none focus:border-amber-400 cursor-pointer">
               <option value="distance">📍 Plus proche</option>
               <option value="price_desc">💎 Plus cher</option>
               <option value="price_asc">🏷️ Moins cher</option>
-              <option value="recent">🆕 Plus récent</option>
-              <option value="yield_desc">📈 Meilleur rendement</option>
             </select>
           </div>
         </div>
-        <div id="assetListContainer" class="flex-1 overflow-y-auto p-2.5 sm:p-3 space-y-2 pb-4"></div>
+        <div id="assetListContainer" class="flex-1 overflow-y-auto p-3 space-y-2 pb-6"></div>
       </aside>
     </section>
 
-    <!-- VUE 2 : MON PORTEFEUILLE IMMOBILIER -->
-    <section id="view-portfolio" class="hidden w-full h-full overflow-y-auto p-3 sm:p-6 pb-20 bg-[#060912]">
-      <div class="max-w-6xl mx-auto space-y-4 sm:space-y-5">
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
-          <div class="glass-card rounded-2xl p-3 sm:p-4">
-            <div class="text-[10px] sm:text-[11px] uppercase tracking-wider text-slate-400 font-bold">Valeur Portefeuille</div>
-            <div id="portTotalValue" class="text-base sm:text-2xl font-black text-white mt-1 tabular-nums">0 €</div>
-            <div id="portGainLoss" class="text-xs font-bold text-emerald-400 mt-1 tabular-nums">+0.0 %</div>
+    <!-- VUE 2 : PORTEFEUILLE -->
+    <section id="view-portfolio" class="hidden w-full h-full overflow-y-auto p-4 sm:p-6 pb-20 bg-[#060912]">
+      <div class="max-w-5xl mx-auto space-y-4">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="glass-card rounded-2xl p-4">
+            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Valeur Portefeuille</div>
+            <div id="portTotalValue" class="text-xl font-black text-white mt-1 tabular-nums">0 €</div>
           </div>
-          <div class="glass-card rounded-2xl p-3 sm:p-4">
-            <div class="text-[10px] sm:text-[11px] uppercase tracking-wider text-slate-400 font-bold">Revenus Bruts / h</div>
-            <div id="portGrossHour" class="text-base sm:text-2xl font-black text-emerald-400 mt-1 tabular-nums">+0 € / h</div>
-            <div class="text-xs text-slate-400 mt-1">Boosté par Collections &amp; Landlord</div>
+          <div class="glass-card rounded-2xl p-4">
+            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Revenus Bruts / h</div>
+            <div id="portGrossHour" class="text-xl font-black text-emerald-400 mt-1 tabular-nums">+0 € / h</div>
           </div>
-          <div class="glass-card rounded-2xl p-3 sm:p-4">
-            <div class="text-[10px] sm:text-[11px] uppercase tracking-wider text-slate-400 font-bold">Charges &amp; Dividendes / h</div>
-            <div id="portCostHour" class="text-base sm:text-2xl font-black text-rose-400 mt-1 tabular-nums">-0 € / h</div>
-            <div id="portDividendSub" class="text-xs text-slate-400 mt-1">Réduit par Innovateur</div>
+          <div class="glass-card rounded-2xl p-4">
+            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Charges / h</div>
+            <div id="portCostHour" class="text-xl font-black text-rose-400 mt-1 tabular-nums">-0 € / h</div>
           </div>
-          <div class="glass-card rounded-2xl p-3 sm:p-4">
-            <div class="text-[10px] sm:text-[11px] uppercase tracking-wider text-slate-400 font-bold">Emplacements Biens</div>
-            <div id="portSlotsSummary" class="text-base sm:text-2xl font-black text-amber-300 mt-1 tabular-nums">0 / 15</div>
-            <div class="text-xs text-slate-400 mt-1">Compétence Magnat (+5/niv)</div>
+          <div class="glass-card rounded-2xl p-4">
+            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Emplacements</div>
+            <div id="portSlotsSummary" class="text-xl font-black text-amber-300 mt-1 tabular-nums">0 / 15</div>
           </div>
         </div>
         <div id="portfolioListContainer" class="space-y-2.5"></div>
       </div>
     </section>
 
-    <!-- VUE 3 : MAJORDOME & EXPÉDITIONS MONDIALES -->
-    <section id="view-butler" class="hidden w-full h-full overflow-y-auto p-3 sm:p-6 pb-20 bg-[#060912]">
+    <!-- VUE 3 : MAJORDOME -->
+    <section id="view-butler" class="hidden w-full h-full overflow-y-auto p-4 sm:p-6 pb-20 bg-[#060912]">
       <div class="max-w-4xl mx-auto space-y-4">
-        <div id="butlerDashboardCard" class="glass-card gold-border rounded-2xl p-4 sm:p-5 space-y-4"></div>
-        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
-          <h3 class="text-sm sm:text-base font-black text-white">🧭 Envoyer le Majordome à une adresse précise</h3>
-          <form onsubmit="event.preventDefault(); game.dispatchButlerFromInput();" class="flex flex-col sm:flex-row gap-2">
-            <div class="relative flex-1">
-              <input id="butlerAddressInput" type="text" autocomplete="off"
-                oninput="game.onPlaceAutocompleteInput(this.value, 'butler')"
-                onfocus="game.onPlaceAutocompleteInput(this.value, 'butler')"
-                placeholder="Ex: 24 Rue de Rivoli Paris, 5th Avenue New York..."
-                class="w-full bg-slate-950 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
-              <div id="butlerAutocompleteList"
-                class="hidden absolute left-0 right-0 mt-1.5 rounded-2xl bg-slate-950/95 border border-white/15 shadow-2xl overflow-hidden z-30 max-h-64 overflow-y-auto backdrop-blur-xl">
-              </div>
-            </div>
-            <button type="submit" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs cursor-pointer shrink-0">
-              🎩 Envoyer le Majordome
-            </button>
-          </form>
-        </div>
-        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
-          <h3 class="text-sm sm:text-base font-black text-white">✈️ Destinations Express du Majordome</h3>
+        <div id="butlerDashboardCard" class="glass-card gold-border rounded-2xl p-5 space-y-3"></div>
+        <div class="glass-card rounded-2xl p-5 space-y-3">
+          <h3 class="text-base font-black text-white">✈️ Destinations Express</h3>
           <div id="butlerPresetsGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
         </div>
       </div>
     </section>
 
-    <!-- VUE 4 : DIPLOMATIE, CARTELS & IPO -->
-    <section id="view-diplomacy" class="hidden w-full h-full overflow-y-auto p-3 sm:p-6 pb-20 bg-[#060912]">
-      <div class="max-w-5xl mx-auto space-y-5">
-        <div id="ipoDashboardCard" class="glass-card gold-border rounded-2xl p-4 sm:p-5"></div>
-        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
-          <div class="flex items-center justify-between">
-            <div>
-              <h3 class="text-sm sm:text-base font-black text-white">🤝 Cartel Immobilier (Max 3 Alliés)</h3>
-              <p class="text-xs text-slate-400">Partagez le coût des OPA conjointes sur les monuments, communes, départements, régions et pays.</p>
-            </div>
-            <span id="cartelCountBadge" class="px-2.5 py-1 rounded-full bg-purple-500/20 text-purple-300 font-black text-xs">0 / 3 alliés actifs</span>
-          </div>
-          <div id="activeCartelMembersGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
-          <div class="pt-2 border-t border-white/10 space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-black text-slate-300">Magnats disponibles</span>
-              <button onclick="game.refreshDiplomacyCandidates()" class="px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold text-white cursor-pointer">🔄 Autres candidats</button>
-            </div>
-            <div id="cartelCandidatesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- VUE 5 : SALLE DES ENCHÈRES RÉALISTES IA & 500 000 MAGNATS -->
-    <section id="view-rivals" class="hidden w-full h-full overflow-y-auto p-3 sm:p-6 pb-20 bg-[#060912]">
-      <div class="max-w-6xl mx-auto space-y-6">
-        <div class="glass-card gold-border rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="px-2.5 py-0.5 rounded-md text-xs font-black bg-amber-400 text-slate-950">🔨 SALLE DES ENCHÈRES PRESTIGE</span>
-              <span class="text-xs font-extrabold text-emerald-400 tabular-nums">Marché secondaire : 2 500 000 / 50 000 000 (1/20e exact)</span>
-            </div>
-            <h2 class="text-base sm:text-lg font-black text-white mt-1.5">
-              Enchères réalistes en temps réel contre les 500 000 Magnats IA
-            </h2>
-          </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <button onclick="game.triggerFlashDrop(true)" class="px-3.5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-black text-xs cursor-pointer">
-              ⚡ Saisie Flash 5★
-            </button>
-            <button onclick="game.refreshAuctionRoomShowcase()" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs cursor-pointer">
-              🔄 Nouveaux lots
-            </button>
-          </div>
-        </div>
-
-        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
-          <h3 class="text-sm sm:text-base font-black text-amber-300">🔨 Lots aux Enchères en Direct (les IA surenchérissent en temps réel)</h3>
-          <div id="auctionRoomGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
-            <div class="flex items-center justify-between">
-              <h3 class="text-sm font-black text-white">📩 Offres Privées de Rachat (<span id="incomingOffersCount">0</span>)</h3>
-              <button onclick="game.generateIncomingOffer(true)" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-bold text-amber-300 cursor-pointer">+ Simuler offre</button>
-            </div>
-            <div id="incomingOffersList" class="space-y-2"></div>
-          </div>
-          <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
-            <h3 class="text-sm font-black text-white">🏆 Top Magnats Mondiaux</h3>
-            <div id="rivalsLeaderboardList" class="space-y-2"></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- VUE 6 : COMPÉTENCES & TALENTS -->
-    <section id="view-skills" class="hidden w-full h-full overflow-y-auto p-3 sm:p-6 pb-20 bg-[#060912]">
+    <!-- VUE 4 : TALENTS -->
+    <section id="view-skills" class="hidden w-full h-full overflow-y-auto p-4 sm:p-6 pb-20 bg-[#060912]">
       <div class="max-w-3xl mx-auto space-y-4">
-        <div class="glass-card gold-border rounded-2xl p-4 sm:p-5">
-          <h2 class="text-base sm:text-lg font-black text-white">🎓 Académie des Magnats</h2>
-          <p class="text-xs text-slate-400 mt-1">Dépensez vos pièces d'or 🪙 pour augmenter vos revenus locatifs, réduire vos charges et débloquer plus d'emplacements.</p>
+        <div class="glass-card gold-border rounded-2xl p-5">
+          <h2 class="text-lg font-black text-white">🎓 Académie des Magnats</h2>
+          <p class="text-xs text-slate-400 mt-1">Améliorez vos compétences avec vos pièces d'or 🪙.</p>
         </div>
         <div id="skillsListContainer" class="space-y-3"></div>
       </div>
     </section>
   </main>
 
-  <!-- BARRE DE NAVIGATION INFÉRIEURE -->
-  <nav class="glass-panel border-t border-white/10 px-1.5 sm:px-4 pt-1.5 safe-bottom-nav flex items-center justify-around gap-1 z-30 shrink-0 overflow-x-auto no-scrollbar">
-    <button id="tab-btn-map" onclick="game.switchTab('map')" class="tab-active flex-1 min-w-[54px] max-w-[160px] py-2 px-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold transition cursor-pointer flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5">
-      <span>🗺️</span><span>Carte</span>
+  <!-- BARRE DE NAVIGATION -->
+  <nav class="glass-panel border-t border-white/10 px-2 sm:px-4 pt-1.5 safe-bottom-nav flex items-center justify-around gap-1.5 z-30 shrink-0">
+    <button id="tab-btn-map" onclick="game.switchTab('map')" class="tab-active flex-1 max-w-[180px] py-2 px-2 rounded-xl text-xs font-extrabold transition cursor-pointer flex items-center justify-center gap-1.5">
+      <span>🗺️</span><span>Carte &amp; Lieux</span>
     </button>
-    <button id="tab-btn-portfolio" onclick="game.switchTab('portfolio')" class="flex-1 min-w-[54px] max-w-[160px] py-2 px-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold text-slate-300 hover:bg-white/5 transition cursor-pointer flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5">
-      <span>🏢</span><span>Biens</span>
+    <button id="tab-btn-portfolio" onclick="game.switchTab('portfolio')" class="flex-1 max-w-[180px] py-2 px-2 rounded-xl text-xs font-extrabold text-slate-300 hover:bg-white/5 transition cursor-pointer flex items-center justify-center gap-1.5">
+      <span>🏢</span><span>Mes Biens</span>
     </button>
-    <button id="tab-btn-butler" onclick="game.switchTab('butler')" class="flex-1 min-w-[60px] max-w-[160px] py-2 px-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold text-slate-300 hover:bg-white/5 transition cursor-pointer flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5">
+    <button id="tab-btn-butler" onclick="game.switchTab('butler')" class="flex-1 max-w-[180px] py-2 px-2 rounded-xl text-xs font-extrabold text-slate-300 hover:bg-white/5 transition cursor-pointer flex items-center justify-center gap-1.5">
       <span>🎩</span><span>Majordome</span>
     </button>
-    <button id="tab-btn-diplomacy" onclick="game.switchTab('diplomacy')" class="flex-1 min-w-[54px] max-w-[160px] py-2 px-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold text-slate-300 hover:bg-white/5 transition cursor-pointer flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5">
-      <span>🤝</span><span>Cartels</span>
-    </button>
-    <button id="tab-btn-rivals" onclick="game.switchTab('rivals')" class="flex-1 min-w-[56px] max-w-[160px] py-2 px-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold text-slate-300 hover:bg-white/5 transition cursor-pointer flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5">
-      <span>🔨</span><span>Enchères</span>
-    </button>
-    <button id="tab-btn-skills" onclick="game.switchTab('skills')" class="flex-1 min-w-[54px] max-w-[160px] py-2 px-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold text-slate-300 hover:bg-white/5 transition cursor-pointer flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5">
+    <button id="tab-btn-skills" onclick="game.switchTab('skills')" class="flex-1 max-w-[180px] py-2 px-2 rounded-xl text-xs font-extrabold text-slate-300 hover:bg-white/5 transition cursor-pointer flex items-center justify-center gap-1.5">
       <span>🎓</span><span>Talents</span>
     </button>
   </nav>
 
-  <!-- MODALE FICHE ACTIF -->
+  <!-- MODALE PROPRIÉTÉ -->
   <div id="propertyModalBackdrop" onclick="if(event.target===this) game.closeModal()" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-40 flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div id="propertyModalCard" class="animate-modal w-full sm:max-w-xl max-h-[88dvh] bg-slate-900 border border-white/15 rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden"></div>
   </div>
 
-  <!-- MODALE INSPECTEUR MAGNAT IA -->
-  <div id="aiInspectorBackdrop" onclick="if(event.target===this) this.classList.add('hidden')" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-40 flex items-center justify-center p-4">
-    <div id="aiInspectorCard" class="animate-modal w-full max-w-md bg-slate-900 border border-white/15 rounded-3xl shadow-2xl overflow-hidden"></div>
-  </div>
-
-  <!-- NOTIFICATIONS TOAST -->
+  <!-- TOASTS -->
   <div id="toastContainer" class="fixed top-20 right-3 left-3 sm:left-auto sm:w-96 flex flex-col gap-2 z-50 pointer-events-none"></div>
 
   <script>
-    const STORAGE_KEY = 'landlord_tycoon_world_50m_v7_osm_fixed';
+    const STORAGE_KEY = 'landlord_tycoon_real_osm_v9';
     const TOTAL_SHARES = 1000;
     const GPS_RADIUS_KM = 1.0;
-    const SURROUNDING_CITY_RADIUS_KM = 12.0;
-    const COUNTRY_COUNT = 195;
-    const REGION_START_ID = 195;
-    const DEPT_START_ID = 15000;
-    const CITY_START_ID = 100000;
-    const LOCAL_START_ID = 1400000;
-    const TOTAL_WORLD_ASSETS = 50000000;
-    const LOCAL_TOTAL = TOTAL_WORLD_ASSETS - LOCAL_START_ID;
-    const TOTAL_AI_MAGNATES = 500000;
-    const IPO_THRESHOLD = 2500000;
 
     class SoundEngine {
-      constructor() {
-        this.ctx = null;
-        this.muted = false;
-      }
+      constructor() { this.ctx = null; this.muted = false; }
       init() {
         if (!this.ctx) {
           const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -432,7 +277,7 @@
         const btn = document.getElementById('muteBtn');
         if (btn) btn.textContent = this.muted ? '🔇' : '🔊';
       }
-      play(freqs, type = 'sine', dur = 0.17) {
+      play(freqs, type = 'sine', dur = 0.16) {
         if (this.muted) return;
         this.init();
         if (!this.ctx) return;
@@ -442,7 +287,7 @@
           const gain = this.ctx.createGain();
           osc.type = type;
           osc.frequency.setValueAtTime(f, now + i * 0.05);
-          gain.gain.setValueAtTime(0.06, now + i * 0.05);
+          gain.gain.setValueAtTime(0.05, now + i * 0.05);
           gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.05 + dur);
           osc.connect(gain);
           gain.connect(this.ctx.destination);
@@ -450,21 +295,11 @@
           osc.stop(now + i * 0.05 + dur);
         });
       }
-      coin() { this.play([987.77, 1318.51], 'sine', 0.19); }
-      bid() { this.play([659.25, 880], 'triangle', 0.14); }
-      gavel() { this.play([523.25, 659.25, 783.99, 1046.5, 1318.51], 'triangle', 0.25); }
-      flashAlert() { this.play([880, 1174.66, 880, 1318.51, 1567.98], 'sawtooth', 0.14); }
-      buy() { this.play([523.25, 659.25, 783.99, 1046.5], 'triangle', 0.21); }
+      coin() { this.play([987.77, 1318.51], 'sine', 0.18); }
+      buy() { this.play([523.25, 659.25, 783.99, 1046.5], 'triangle', 0.2); }
       warn() { this.play([240, 190], 'sawtooth', 0.15); }
     }
     const sound = new SoundEngine();
-
-    function hash32(n) {
-      let x = (n ^ 0x9e3779b9) >>> 0;
-      x = Math.imul(x ^ (x >>> 16), 0x85ebca6b) >>> 0;
-      x = Math.imul(x ^ (x >>> 13), 0xc2b2ae35) >>> 0;
-      return (x ^ (x >>> 16)) >>> 0;
-    }
 
     function hashString(str) {
       let h = 2166136261 >>> 0;
@@ -480,7 +315,6 @@
       const val = Math.round(v || 0);
       const abs = Math.abs(val);
       const sign = val < 0 ? '-' : '';
-      if (abs >= 1e12) return `${sign}${(abs / 1e12).toFixed(2)} T€`;
       if (abs >= 1e9) return `${sign}${(abs / 1e9).toFixed(2)} Md€`;
       if (abs >= 1e6) return `${sign}${(abs / 1e6).toFixed(2)} M€`;
       return `${val.toLocaleString('fr-FR')} €`;
@@ -502,173 +336,15 @@
       return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
-    const WORLD_COUNTRIES = [
-      { id: 0, name: 'France', region: "Europe de l'Ouest", lat: 46.2276, lon: 2.2137, mult: 2.3, bbox: [41.3, 51.1, -5.2, 9.6] },
-      { id: 1, name: 'États-Unis', region: 'Amérique du Nord', lat: 39.8283, lon: -98.5795, mult: 3.1, bbox: [24.5, 49.4, -125.0, -66.9] },
-      { id: 2, name: 'Royaume-Uni', region: "Europe de l'Ouest", lat: 52.3555, lon: -1.1743, mult: 2.5, bbox: [49.9, 58.7, -8.2, 1.8] },
-      { id: 3, name: 'Allemagne', region: "Europe de l'Ouest", lat: 51.1657, lon: 10.4515, mult: 2.3, bbox: [47.2, 55.1, 5.8, 15.1] },
-      { id: 4, name: 'Italie', region: 'Europe du Sud', lat: 41.8719, lon: 12.5674, mult: 2.0, bbox: [36.6, 47.1, 6.6, 18.6] },
-      { id: 5, name: 'Espagne', region: 'Europe du Sud', lat: 40.4637, lon: -3.7492, mult: 1.9, bbox: [36.0, 43.8, -9.3, 3.4] },
-      { id: 6, name: 'Suisse', region: "Europe de l'Ouest", lat: 46.8182, lon: 8.2275, mult: 3.4, bbox: [45.8, 47.8, 5.9, 10.5] },
-      { id: 7, name: 'Belgique', region: "Europe de l'Ouest", lat: 50.5039, lon: 4.4699, mult: 2.1, bbox: [49.5, 51.5, 2.5, 6.4] },
-      { id: 8, name: 'Pays-Bas', region: "Europe de l'Ouest", lat: 52.1326, lon: 5.2913, mult: 2.3, bbox: [50.7, 53.6, 3.3, 7.2] },
-      { id: 9, name: 'Portugal', region: 'Europe du Sud', lat: 39.3999, lon: -8.2245, mult: 1.7, bbox: [36.9, 42.2, -9.5, -6.2] },
-      { id: 10, name: 'Canada', region: 'Amérique du Nord', lat: 56.1304, lon: -106.3468, mult: 2.2, bbox: [41.7, 70.0, -141.0, -52.6] },
-      { id: 11, name: 'Japon', region: "Asie de l'Est", lat: 36.2048, lon: 138.2529, mult: 2.8, bbox: [30.0, 45.6, 129.0, 146.0] },
-      { id: 12, name: 'Chine', region: "Asie de l'Est", lat: 35.8617, lon: 104.1954, mult: 2.4, bbox: [18.0, 53.6, 73.5, 135.0] },
-      { id: 13, name: 'Corée du Sud', region: "Asie de l'Est", lat: 35.9078, lon: 127.7669, mult: 2.2, bbox: [33.1, 38.6, 125.0, 130.0] },
-      { id: 14, name: 'Singapour', region: 'Asie du Sud-Est', lat: 1.3521, lon: 103.8198, mult: 3.6, bbox: [1.15, 1.48, 103.6, 104.1] },
-      { id: 15, name: 'Émirats arabes unis', region: 'Moyen-Orient', lat: 23.4241, lon: 53.8478, mult: 3.2, bbox: [22.6, 26.1, 51.5, 56.4] },
-      { id: 16, name: 'Arabie saoudite', region: 'Moyen-Orient', lat: 23.8859, lon: 45.0792, mult: 2.2, bbox: [16.3, 32.2, 34.5, 55.7] },
-      { id: 17, name: 'Australie', region: 'Océanie', lat: -25.2744, lon: 133.7751, mult: 2.3, bbox: [-43.7, -10.6, 113.0, 154.0] },
-      { id: 18, name: 'Brésil', region: 'Amérique du Sud', lat: -14.2350, lon: -51.9253, mult: 1.6, bbox: [-33.8, 5.3, -74.0, -34.7] },
-      { id: 19, name: 'Mexique', region: 'Amérique du Nord', lat: 23.6345, lon: -102.5528, mult: 1.5, bbox: [14.5, 32.7, -118.4, -86.7] }
-    ];
-
-    const EXTRA_COUNTRY_NAMES = [
-      'Norvège', 'Suède', 'Danemark', 'Finlande', 'Irlande', 'Pologne', 'Autriche', 'Grèce', 'République tchèque', 'Hongrie',
-      'Roumanie', 'Bulgarie', 'Croatie', 'Slovaquie', 'Slovénie', 'Estonie', 'Lettonie', 'Lituanie', 'Luxembourg', 'Islande',
-      'Malte', 'Chypre', 'Ukraine', 'Biélorussie', 'Serbie', 'Bosnie-Herzégovine', 'Monténégro', 'Albanie', 'Macédoine du Nord', 'Moldavie',
-      'Turquie', 'Maroc', 'Algérie', 'Tunisie', 'Égypte', 'Afrique du Sud', 'Nigeria', 'Kenya', 'Éthiopie', 'Ghana',
-      'Sénégal', "Côte d'Ivoire", 'Cameroun', 'Tanzanie', 'Ouganda', 'Rwanda', 'Botswana', 'Namibie', 'Maurice', 'Madagascar',
-      'Inde', 'Indonésie', 'Thaïlande', 'Vietnam', 'Malaisie', 'Philippines', 'Taïwan', 'Hong Kong', 'Pakistan', 'Bangladesh',
-      'Sri Lanka', 'Népal', 'Kazakhstan', 'Ouzbékistan', 'Qatar', 'Koweït', 'Bahreïn', 'Oman', 'Jordanie', 'Israël',
-      'Liban', 'Argentine', 'Chili', 'Colombie', 'Pérou', 'Équateur', 'Uruguay', 'Paraguay', 'Bolivie', 'Venezuela',
-      'Costa Rica', 'Panama', 'République dominicaine', 'Jamaïque', 'Bahamas', 'Barbade', 'Cuba', 'Nouvelle-Zélande', 'Fidji', 'Papouasie-Nouvelle-Guinée',
-      'Andorre', 'Monaco', 'Liechtenstein', 'Saint-Marin', 'Vatican', 'Arménie', 'Géorgie', 'Azerbaïdjan', 'Mongolie', 'Cambodge',
-      'Laos', 'Myanmar', 'Brunei', 'Maldives', 'Bhoutan', 'Afghanistan', 'Irak', 'Iran', 'Syrie', 'Yémen',
-      'Libye', 'Soudan', 'Soudan du Sud', 'Tchad', 'Niger', 'Mali', 'Burkina Faso', 'Guinée', 'Sierra Leone', 'Liberia',
-      'Togo', 'Bénin', 'Gabon', 'Congo', 'RD Congo', 'Angola', 'Zambie', 'Zimbabwe', 'Mozambique', 'Malawi',
-      'Somalie', 'Djibouti', 'Érythrée', 'Cap-Vert', 'Comores', 'Seychelles', 'São Tomé-et-Principe', 'Lesotho', 'Eswatini', 'Belize',
-      'Guatemala', 'Honduras', 'El Salvador', 'Nicaragua', 'Haïti', 'Trinité-et-Tobago', 'Sainte-Lucie', 'Grenade', 'Saint-Vincent-et-les-Grenadines', 'Antigua-et-Barbuda',
-      'Dominique', 'Saint-Kitts-et-Nevis', 'Suriname', 'Guyana', 'Kiribati', 'Tonga', 'Samoa', 'Vanuatu', 'Îles Salomon', 'Tuvalu',
-      'Nauru', 'Palaos', 'Micronésie', 'Îles Marshall', 'Timor oriental', 'Russie', 'Saint-Vincent', "Côte d'Ivoire Est", 'Somaliland', 'Kosovo',
-      'Aruba', 'Curaçao', 'Guadeloupe', 'Martinique', 'Guyane française', 'La Réunion', 'Nouvelle-Calédonie', 'Polynésie française', 'Porto Rico', 'Groenland',
-      'Îles Féroé', 'Gibraltar', 'Îles Caïmans', 'Bermudes', 'Îles Vierges', 'Île de Man'
-    ];
-
-    for (let i = WORLD_COUNTRIES.length; i < COUNTRY_COUNT; i++) {
-      const h = hash32(i * 977 + 13);
-      const lat = ((h % 13000) / 100) - 55;
-      const lon = (((h >>> 13) % 35600) / 100) - 178;
-      const mult = Number((1.1 + ((h >>> 22) % 24) * 0.1).toFixed(1));
-      WORLD_COUNTRIES.push({
-        id: i,
-        name: EXTRA_COUNTRY_NAMES[i - 20] || `Nation ${i + 1}`,
-        region: 'Monde',
-        lat,
-        lon,
-        mult
-      });
+    function drawRoundedBox(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
     }
-
-    const FRENCH_REGIONS = [
-      { code: '11', name: 'Île-de-France', lat: 48.8499, lon: 2.6370, mult: 2.9, depts: ['75', '77', '78', '91', '92', '93', '94', '95'] },
-      { code: '84', name: 'Auvergne-Rhône-Alpes', lat: 45.5152, lon: 4.5280, mult: 2.1, depts: ['01', '03', '07', '15', '26', '38', '42', '43', '63', '69', '73', '74'] },
-      { code: '93', name: "Provence-Alpes-Côte d'Azur", lat: 43.9352, lon: 6.0679, mult: 2.4, depts: ['04', '05', '06', '13', '83', '84'] },
-      { code: '75', name: 'Nouvelle-Aquitaine', lat: 44.8378, lon: -0.5792, mult: 1.8, depts: ['16', '17', '19', '23', '24', '33', '40', '47', '64', '79', '86', '87'] },
-      { code: '76', name: 'Occitanie', lat: 43.6047, lon: 1.4442, mult: 1.8, depts: ['09', '11', '12', '30', '31', '32', '34', '46', '48', '65', '66', '81', '82'] },
-      { code: '52', name: 'Pays de la Loire', lat: 47.7633, lon: -0.3299, mult: 1.8, depts: ['44', '49', '53', '72', '85'] },
-      { code: '53', name: 'Bretagne', lat: 48.2020, lon: -2.9326, mult: 1.8, depts: ['22', '29', '35', '56'] },
-      { code: '28', name: 'Normandie', lat: 49.1829, lon: -0.3707, mult: 1.7, depts: ['14', '27', '50', '61', '76'] },
-      { code: '44', name: 'Grand Est', lat: 48.6998, lon: 6.1878, mult: 1.7, depts: ['08', '10', '51', '52', '54', '55', '57', '67', '68', '88'] },
-      { code: '32', name: 'Hauts-de-France', lat: 50.2910, lon: 2.7772, mult: 1.7, depts: ['02', '59', '60', '62', '80'] },
-      { code: '27', name: 'Bourgogne-Franche-Comté', lat: 47.2805, lon: 4.9994, mult: 1.6, depts: ['21', '25', '39', '58', '70', '71', '89', '90'] },
-      { code: '24', name: 'Centre-Val de Loire', lat: 47.7516, lon: 1.6751, mult: 1.6, depts: ['18', '28', '36', '37', '41', '45'] },
-      { code: '94', name: 'Corse', lat: 42.0396, lon: 9.0129, mult: 2.0, depts: ['2A', '2B'] }
-    ];
-
-    const FRENCH_DEPARTMENTS = {
-      '75': { name: 'Paris', lat: 48.8566, lon: 2.3522, mult: 3.4 },
-      '92': { name: 'Hauts-de-Seine', lat: 48.8328, lon: 2.2105, mult: 2.9 },
-      '93': { name: 'Seine-Saint-Denis', lat: 48.9106, lon: 2.4810, mult: 2.0 },
-      '94': { name: 'Val-de-Marne', lat: 48.7833, lon: 2.4667, mult: 2.1 },
-      '78': { name: 'Yvelines', lat: 48.8014, lon: 1.8065, mult: 2.2 },
-      '91': { name: 'Essonne', lat: 48.5226, lon: 2.1966, mult: 1.9 },
-      '95': { name: "Val-d'Oise", lat: 49.0804, lon: 2.1578, mult: 1.8 },
-      '77': { name: 'Seine-et-Marne', lat: 48.6064, lon: 2.9896, mult: 1.8 },
-      '69': { name: 'Rhône', lat: 45.7640, lon: 4.8357, mult: 2.3 },
-      '06': { name: 'Alpes-Maritimes', lat: 43.9352, lon: 7.0679, mult: 2.7 },
-      '13': { name: 'Bouches-du-Rhône', lat: 43.5297, lon: 5.1000, mult: 2.2 },
-      '33': { name: 'Gironde', lat: 44.8378, lon: -0.5792, mult: 2.1 },
-      '31': { name: 'Haute-Garonne', lat: 43.6047, lon: 1.4442, mult: 2.0 },
-      '34': { name: 'Hérault', lat: 43.6108, lon: 3.8767, mult: 2.0 },
-      '44': { name: 'Loire-Atlantique', lat: 47.2184, lon: -1.5536, mult: 2.0 },
-      '59': { name: 'Nord', lat: 50.6292, lon: 3.0573, mult: 1.9 },
-      '67': { name: 'Bas-Rhin', lat: 48.5734, lon: 7.7521, mult: 2.0 },
-      '74': { name: 'Haute-Savoie', lat: 45.9237, lon: 6.6320, mult: 2.5 },
-      '35': { name: 'Ille-et-Vilaine', lat: 48.1173, lon: -1.6778, mult: 1.9 },
-      '83': { name: 'Var', lat: 43.4677, lon: 6.2356, mult: 2.2 }
-    };
-
-    const REAL_COMMUNES_BY_DEPT = {
-      '92': [
-        { name: 'Saint-Cloud', lat: 48.8435, lon: 2.2175, mult: 2.8, pop: 29800 },
-        { name: 'Boulogne-Billancourt', lat: 48.8352, lon: 2.2409, mult: 3.1, pop: 121000 },
-        { name: 'Neuilly-sur-Seine', lat: 48.8846, lon: 2.2685, mult: 3.6, pop: 60000 },
-        { name: 'Rueil-Malmaison', lat: 48.8768, lon: 2.1896, mult: 2.7, pop: 78000 },
-        { name: 'Sèvres', lat: 48.8235, lon: 2.2122, mult: 2.6, pop: 23500 },
-        { name: 'Garches', lat: 48.8458, lon: 2.1872, mult: 2.7, pop: 18000 },
-        { name: "Ville-d'Avray", lat: 48.8266, lon: 2.1869, mult: 2.7, pop: 11200 },
-        { name: 'Courbevoie', lat: 48.8967, lon: 2.2567, mult: 3.0, pop: 82000 },
-        { name: 'Nanterre', lat: 48.8924, lon: 2.2071, mult: 2.5, pop: 96000 },
-        { name: 'Suresnes', lat: 48.8712, lon: 2.2266, mult: 2.7, pop: 49000 },
-        { name: 'Meudon', lat: 48.8138, lon: 2.2354, mult: 2.5, pop: 46000 },
-        { name: 'Issy-les-Moulineaux', lat: 48.8238, lon: 2.2700, mult: 2.9, pop: 70000 },
-        { name: 'Levallois-Perret', lat: 48.8932, lon: 2.2879, mult: 3.2, pop: 66000 },
-        { name: 'Asnières-sur-Seine', lat: 48.9107, lon: 2.2886, mult: 2.5, pop: 88000 },
-        { name: 'Clichy', lat: 48.9044, lon: 2.3067, mult: 2.5, pop: 63000 },
-        { name: 'Colombes', lat: 48.9236, lon: 2.2528, mult: 2.3, pop: 87000 }
-      ],
-      '75': [
-        { name: 'Paris 1er Louvre', lat: 48.8606, lon: 2.3376, mult: 3.8, pop: 16000 },
-        { name: 'Paris 8e Champs-Élysées', lat: 48.8721, lon: 2.3054, mult: 4.0, pop: 37000 },
-        { name: 'Paris 16e Passy', lat: 48.8637, lon: 2.2769, mult: 3.7, pop: 165000 },
-        { name: 'Paris 7e Invalides', lat: 48.8565, lon: 2.3121, mult: 3.8, pop: 51000 },
-        { name: 'Paris 6e Saint-Germain', lat: 48.8534, lon: 2.3338, mult: 3.7, pop: 41000 },
-        { name: 'Paris 18e Montmartre', lat: 48.8867, lon: 2.3431, mult: 3.1, pop: 194000 },
-        { name: 'Paris 15e Grenelle', lat: 48.8412, lon: 2.2983, mult: 3.1, pop: 233000 },
-        { name: 'Paris 9e Opéra', lat: 48.8768, lon: 2.3374, mult: 3.4, pop: 60000 }
-      ],
-      '78': [
-        { name: 'Versailles', lat: 48.8014, lon: 2.1301, mult: 2.7, pop: 84000 },
-        { name: 'Saint-Germain-en-Laye', lat: 48.8989, lon: 2.0938, mult: 2.6, pop: 44000 },
-        { name: 'Le Chesnay-Rocquencourt', lat: 48.8235, lon: 2.1342, mult: 2.5, pop: 28000 },
-        { name: 'Vaucresson', lat: 48.8428, lon: 2.1592, mult: 2.7, pop: 8600 },
-        { name: 'Marly-le-Roi', lat: 48.8655, lon: 2.0942, mult: 2.5, pop: 16500 },
-        { name: 'Bougival', lat: 48.8656, lon: 2.1422, mult: 2.5, pop: 8900 }
-      ]
-    };
-
-    const REAL_STREETS_BY_CITY = {
-      'Saint-Cloud': [
-        'Rue Dailly', 'Avenue Pozzo di Borgo', 'Boulevard de la République', 'Rue du Mont-Valérien',
-        'Avenue de Longchamp', 'Place Charles de Gaulle', 'Rue Royale', 'Rue Gounod',
-        'Avenue du Maréchal Foch', 'Rue des Tennerolles', 'Quai du Président Carnot', 'Rue de Garches'
-      ],
-      'Boulogne-Billancourt': [
-        'Avenue Jean-Baptiste Clément', 'Avenue Édouard Vaillant', 'Boulevard Jean Jaurès',
-        'Rue de Sèvres', 'Route de la Reine', 'Avenue du Général Leclerc', 'Rue du Château'
-      ],
-      'Neuilly-sur-Seine': [
-        'Avenue Charles de Gaulle', 'Boulevard Victor Hugo', 'Rue Madeleine Michelis',
-        'Avenue de Madrid', "Boulevard d'Argenson", 'Rue Perronet'
-      ],
-      'Versailles': [
-        'Avenue de Paris', 'Rue de la Paroisse', 'Boulevard de la Reine',
-        'Rue Royale', 'Avenue de Saint-Cloud', 'Rue Carnot'
-      ]
-    };
-
-    const ASSET_TEMPLATES = {
-      country: { icon: '🌍', label: 'Pays Souverain', basePrice: 12000000000, yieldRate: 0.085, upkeepRate: 0.015, stars: 5 },
-      region: { icon: '🧭', label: 'Région Stratégique', basePrice: 1400000000, yieldRate: 0.095, upkeepRate: 0.016, stars: 5 },
-      department: { icon: '🏛️', label: 'Département', basePrice: 280000000, yieldRate: 0.105, upkeepRate: 0.017, stars: 4 },
-      city: { icon: '🏙️', label: 'Commune', basePrice: 48000000, yieldRate: 0.115, upkeepRate: 0.018, stars: 4 },
-      landmark: { icon: '🗿', label: 'Lieu & Parc', basePrice: 4200000, yieldRate: 0.125, upkeepRate: 0.020, stars: 4 },
-      street: { icon: '🛣️', label: 'Rue & Avenue', basePrice: 850000, yieldRate: 0.135, upkeepRate: 0.022, stars: 3 },
-      retail: { icon: '🛍️', label: 'Commerce & Lieu', basePrice: 240000, yieldRate: 0.145, upkeepRate: 0.024, stars: 2 }
-    };
 
     const UPGRADE_MODULES = [
       { id: 'solar', name: 'Panneaux Solaires & Smart Grid', icon: '⚡', costMult: 0.35, incomeBoost: 0.12, upkeepDelta: -0.10 },
@@ -677,113 +353,65 @@
     ];
 
     const SKILLS_CATALOG = [
-      { id: 'landlord', name: 'Baron Immobilier', icon: '🏢', maxLevel: 10, baseCost: 35, desc: '+8% de revenus locatifs bruts par niveau sur tous vos biens.' },
-      { id: 'innovator', name: 'Architecte Innovateur', icon: '⚡', maxLevel: 10, baseCost: 30, desc: "-10% de charges d'entretien et de dividendes par niveau." },
-      { id: 'tycoon', name: "Magnat d'Expansion", icon: '📦', maxLevel: 15, baseCost: 25, desc: '+5 emplacements de biens supplémentaires par niveau.' },
-      { id: 'vault', name: 'Coffre-Fort Suisse', icon: '🏦', maxLevel: 10, baseCost: 30, desc: '+150 000 € de capacité max du Cash avant blocage des loyers par niveau.' }
-    ];
-
-    const MAGNATE_FIRST_NAMES = ['Alexandre', 'Camille', 'Elena', 'Marcus', 'Sophia', 'Julian', 'Chloé', 'Victor', 'Léa', 'Henrik', 'Aria', 'Mateo', 'Nadia', 'Lucas', 'Sienna', 'Gabriel'];
-    const MAGNATE_LAST_NAMES = ['Vance', 'Moreau', 'Sterling', 'Kovacs', 'Delacroix', 'Mercer', 'Lindqvist', 'Rostova', 'Beaumont', 'Alvarez', 'Thorne', 'Valk', 'Keller', 'Laurent', 'Solis', 'Bauer'];
-    const CARTEL_ARCHETYPES = [
-      { role: 'Fonds Souverain', bonusLabel: '+12% loyers sur Pays/Régions', incomeMult: 1.12, costShare: 0.68 },
-      { role: "Banque d'Affaires", bonusLabel: "-15% frais & charges d'exploitation", incomeMult: 1.05, costShare: 0.62 },
-      { role: 'Promoteur Prestige', bonusLabel: '+15% loyers sur Communes/Lieux', incomeMult: 1.15, costShare: 0.65 }
+      { id: 'landlord', name: 'Baron Immobilier', icon: '🏢', maxLevel: 10, baseCost: 35, desc: '+8% de revenus locatifs bruts par niveau.' },
+      { id: 'innovator', name: 'Architecte Innovateur', icon: '⚡', maxLevel: 10, baseCost: 30, desc: "-10% de charges d'entretien par niveau." },
+      { id: 'tycoon', name: "Magnat d'Expansion", icon: '📦', maxLevel: 15, baseCost: 25, desc: '+5 emplacements de biens par niveau.' },
+      { id: 'vault', name: 'Coffre-Fort Suisse', icon: '🏦', maxLevel: 10, baseCost: 30, desc: '+150 000 € de capacité de Cash par niveau.' }
     ];
 
     const BUTLER_PRESETS = [
-      { name: 'Paris — Champs-Élysées', lat: 48.8721, lon: 2.3054, country: 'France', region: 'Île-de-France', dept: '75', city: 'Paris 8e Champs-Élysées' },
-      { name: 'Saint-Cloud — Parc & Centre', lat: 48.8435, lon: 2.2175, country: 'France', region: 'Île-de-France', dept: '92', city: 'Saint-Cloud' },
-      { name: 'New York — Manhattan', lat: 40.7580, lon: -73.9855, country: 'États-Unis', region: 'New York', dept: 'NY', city: 'Manhattan' },
-      { name: 'Londres — City & West End', lat: 51.5155, lon: -0.0922, country: 'Royaume-Uni', region: 'Greater London', dept: 'LDN', city: 'City of London' },
-      { name: 'Tokyo — Shibuya / Ginza', lat: 35.6695, lon: 139.7036, country: 'Japon', region: 'Kantō', dept: 'TYO', city: 'Shibuya' },
-      { name: 'Dubaï — Downtown', lat: 25.1972, lon: 55.2744, country: 'Émirats arabes unis', region: 'Dubaï', dept: 'DXB', city: 'Downtown Dubai' }
+      { name: 'Paris — Champs-Élysées', lat: 48.8698, lon: 2.3078, country: 'France', region: 'Île-de-France', city: 'Paris' },
+      { name: 'Saint-Cloud — Centre', lat: 48.8435, lon: 2.2175, country: 'France', region: 'Île-de-France', city: 'Saint-Cloud' },
+      { name: 'Lyon — Place Bellecour', lat: 45.7578, lon: 4.8320, country: 'France', region: 'Auvergne-Rhône-Alpes', city: 'Lyon' },
+      { name: 'New York — Times Square', lat: 40.7580, lon: -73.9855, country: 'États-Unis', region: 'New York', city: 'New York' },
+      { name: 'Londres — Piccadilly', lat: 51.5098, lon: -0.1342, country: 'Royaume-Uni', region: 'Greater London', city: 'Londres' },
+      { name: 'Tokyo — Shibuya', lat: 35.6595, lon: 139.7004, country: 'Japon', region: 'Kantō', city: 'Tokyo' }
     ];
 
     class LandlordGame {
       constructor() {
         this.state = this.loadState();
         this.activeTab = 'map';
-        this.selectedAssetId = null;
         this.gpsAccuracyMeters = null;
-        this.exactStreetHere = '';
+        this.exactAddressLabel = '';
         this.map = {
           lat: this.state.player.lat,
           lon: this.state.player.lon,
-          zoom: 16.2,
+          zoom: 16.5,
           dragging: false,
           dragMoved: false,
           lastX: 0,
           lastY: 0,
           markers: [],
-          tileStyle: 'street',
+          hoveredId: null,
+          tileStyle: 'voyager',
           tiles: new Map()
         };
-        this.realOsmCache = {
-          key: '',
-          items: [],
-          loading: false,
-          lastUpdated: 0,
-          sourceSummary: 'Initialisation...'
-        };
+        this.realAssets = [];
+        this.isScanning = false;
         this.autocompleteTimer = null;
-        this.autocompleteSeq = 0;
-        this.currentAutocompleteResults = { map: [], butler: [] };
-        this.nearbyCache = { key: '', list: [] };
-        this.auctionRoomIds = [];
-        this.initPWA();
+        this.currentAutocompleteResults = [];
+
         this.bindCanvasEvents();
-        this.refreshAuctionRoomShowcase();
-        this.ensureFlashDrop();
         this.detectRealGPS(true);
-        this.fetchRealNearbyOSM(true);
         this.renderAll();
         requestAnimationFrame(() => this.renderMapCanvas());
-        setTimeout(() => this.renderMapCanvas(), 150);
-        this.startLoops();
-      }
-
-      initPWA() {
-        try {
-          const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="42" fill="#050811"/><circle cx="96" cy="96" r="68" fill="none" stroke="#FBBF24" stroke-width="6"/><text x="96" y="118" text-anchor="middle" font-size="78" fill="#FBBF24">♛</text></svg>`;
-          const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
-          const appleLink = document.getElementById('appleTouchIconLink');
-          if (appleLink) appleLink.href = iconUrl;
-          const manifest = {
-            name: 'Landlord Tycoon — Édition Mondiale',
-            short_name: 'Landlord Tycoon',
-            start_url: './',
-            display: 'standalone',
-            background_color: '#050811',
-            theme_color: '#050811',
-            icons: [{ src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' }]
-          };
-          const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-          const manifestLink = document.getElementById('pwaManifestLink');
-          if (manifestLink) manifestLink.href = URL.createObjectURL(blob);
-        } catch (e) {}
-      }
-
-      promptInstallApp() {
-        sound.coin();
-        this.toast('📲 Astuce', 'Pour installer l\'app : menu du navigateur → "Ajouter à l\'écran d\'accueil" ou "Installer l\'application".', 'info');
+        setInterval(() => this.renderHUD(), 1000);
       }
 
       defaultState() {
         return {
           player: {
-            name: 'THIBAUT',
             cash: 120000,
             coins: 220,
             xp: 180,
             level: 1,
-            lat: 48.8435,
-            lon: 2.2175,
+            lat: 48.8566,
+            lon: 2.3522,
             countryName: 'France',
             regionName: 'Île-de-France',
-            deptCode: '92',
-            deptName: 'Hauts-de-Seine',
-            cityName: 'Saint-Cloud',
+            deptName: 'Paris',
+            cityName: 'Paris',
             lastRentTick: Date.now()
           },
           butler: {
@@ -795,29 +423,11 @@
             lon: null,
             countryName: null,
             regionName: null,
-            deptCode: null,
-            deptName: null,
             cityName: null
           },
-          ipo: {
-            listed: false,
-            ticker: 'THBT',
-            sharePrice: 100,
-            publicFloatPct: 20,
-            dividendRatePerHour: 0.004,
-            totalRaised: 0
-          },
-          cartel: {
-            allies: []
-          },
-          diplomacySeed: 1,
           portfolio: {},
-          aiOwners: {},
-          auctions: {},
-          flashDrop: null,
-          incomingOffers: [],
-          skills: { landlord: 0, innovator: 0, tycoon: 0, vault: 0 },
-          stats: { totalEarnedRent: 0, totalBought: 0, totalSold: 0, auctionsWon: 0 }
+          savedAssets: {},
+          skills: { landlord: 0, innovator: 0, tycoon: 0, vault: 0 }
         };
       }
 
@@ -832,10 +442,8 @@
             ...parsed,
             player: { ...def.player, ...(parsed.player || {}) },
             butler: { ...def.butler, ...(parsed.butler || {}) },
-            ipo: { ...def.ipo, ...(parsed.ipo || {}) },
-            cartel: { ...def.cartel, ...(parsed.cartel || {}) },
             skills: { ...def.skills, ...(parsed.skills || {}) },
-            stats: { ...def.stats, ...(parsed.stats || {}) }
+            savedAssets: parsed.savedAssets || {}
           };
         } catch (e) {
           return this.defaultState();
@@ -843,24 +451,20 @@
       }
 
       saveState() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state));
-        } catch (e) {}
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state)); } catch (e) {}
       }
 
       getEffectiveCoords() {
         const now = Date.now();
-        if (this.state.butler.activeUntil > now && this.state.butler.lat != null && this.state.butler.lon != null) {
+        if (this.state.butler.activeUntil > now && this.state.butler.lat != null) {
           return {
             active: true,
             lat: this.state.butler.lat,
             lon: this.state.butler.lon,
             remainingMs: this.state.butler.activeUntil - now,
-            destName: this.state.butler.destName || this.state.butler.cityName || 'Mission Majordome',
+            destName: this.state.butler.destName,
             countryName: this.state.butler.countryName || this.state.player.countryName,
             regionName: this.state.butler.regionName || this.state.player.regionName,
-            deptCode: this.state.butler.deptCode || this.state.player.deptCode,
-            deptName: this.state.butler.deptName || this.state.player.deptName,
             cityName: this.state.butler.cityName || this.state.player.cityName
           };
         }
@@ -872,647 +476,306 @@
           destName: null,
           countryName: this.state.player.countryName,
           regionName: this.state.player.regionName,
-          deptCode: this.state.player.deptCode,
           deptName: this.state.player.deptName,
           cityName: this.state.player.cityName
         };
       }
 
-      detectTerritoryForCoords(lat, lon) {
-        let bestCountry = null;
-
-        // 1. Vérification stricte par boîte englobante (évite que le nord de la France soit rattaché au centre de la Belgique)
-        for (const c of WORLD_COUNTRIES) {
-          if (c.bbox && lat >= c.bbox[0] && lat <= c.bbox[1] && lon >= c.bbox[2] && lon <= c.bbox[3]) {
-            if (c.name === 'France' && lat > 49.55 && lon > 2.55) continue;
-            bestCountry = c;
-            break;
-          }
+      // 1. Géolocalisation GPS haute précision avec secours réseau instantané
+      detectRealGPS(silent = false) {
+        if (!navigator.geolocation) {
+          this.reverseGeocodeExact(this.state.player.lat, this.state.player.lon);
+          this.scanRealNearbyPlaces(true);
+          return;
         }
+        const pill = document.getElementById('gpsAccuracyPill');
+        if (pill) pill.textContent = '📡 Recherche position GPS...';
 
-        // 2. Repli par distance uniquement si hors boîtes définies
-        if (!bestCountry) {
-          bestCountry = WORLD_COUNTRIES[0];
-          let bestDist = Infinity;
-          for (const c of WORLD_COUNTRIES) {
-            const d = haversineKm(lat, lon, c.lat, c.lon);
-            if (d < bestDist) {
-              bestDist = d;
-              bestCountry = c;
-            }
+        const onSuccess = (pos) => {
+          const { latitude, longitude, accuracy } = pos.coords;
+          this.gpsAccuracyMeters = accuracy;
+          this.state.player.lat = latitude;
+          this.state.player.lon = longitude;
+          this.map.lat = latitude;
+          this.map.lon = longitude;
+          this.map.zoom = 16.8;
+          this.saveState();
+          this.renderMapCanvas();
+          this.reverseGeocodeExact(latitude, longitude);
+          this.scanRealNearbyPlaces(true);
+          if (!silent) {
+            sound.coin();
+            this.toast('📡 GPS Verrouillé', `Précision ±${Math.round(accuracy)} m`, 'success');
           }
-        }
-
-        if (bestCountry.name === 'France') {
-          let bestDeptCode = '75';
-          let bestDeptDist = Infinity;
-          for (const [code, info] of Object.entries(FRENCH_DEPARTMENTS)) {
-            const d = haversineKm(lat, lon, info.lat, info.lon);
-            if (d < bestDeptDist) {
-              bestDeptDist = d;
-              bestDeptCode = code;
-            }
-          }
-          const deptInfo = FRENCH_DEPARTMENTS[bestDeptCode] || FRENCH_DEPARTMENTS['75'];
-          const regInfo = FRENCH_REGIONS.find(r => r.depts.includes(bestDeptCode)) || FRENCH_REGIONS[0];
-          const communes = REAL_COMMUNES_BY_DEPT[bestDeptCode] || REAL_COMMUNES_BY_DEPT['92'];
-          let bestCity = communes[0];
-          let bestCityDist = Infinity;
-          for (const cm of communes) {
-            const d = haversineKm(lat, lon, cm.lat, cm.lon);
-            if (d < bestCityDist) {
-              bestCityDist = d;
-              bestCity = cm;
-            }
-          }
-          return {
-            countryName: 'France',
-            regionName: regInfo.name,
-            deptCode: bestDeptCode,
-            deptName: deptInfo.name,
-            cityName: bestCity.name
-          };
-        }
-
-        return {
-          countryName: bestCountry.name,
-          regionName: bestCountry.region,
-          deptCode: bestCountry.name.slice(0, 3).toUpperCase(),
-          deptName: `Province de ${bestCountry.name}`,
-          cityName: `Métropole de ${bestCountry.name}`
         };
+
+        navigator.geolocation.getCurrentPosition(
+          onSuccess,
+          () => {
+            // Deuxième tentative rapide sans attendre la puce satellite
+            navigator.geolocation.getCurrentPosition(
+              onSuccess,
+              () => {
+                this.reverseGeocodeExact(this.state.player.lat, this.state.player.lon);
+                this.scanRealNearbyPlaces(true);
+                if (!silent) this.toast('📡 GPS bloqué', 'Autorisez la localisation ou utilisez la barre de recherche.', 'warn');
+              },
+              { enableHighAccuracy: false, timeout: 6000, maximumAge: 60000 }
+            );
+          },
+          { enableHighAccuracy: true, timeout: 6000, maximumAge: 15000 }
+        );
       }
 
+      // 2. Géocodage inversé exact (Photon + Nominatim)
       async reverseGeocodeExact(lat, lon) {
         try {
           const resp = await fetch(`https://photon.komoot.io/reverse?lon=${lon}&lat=${lat}`);
-          if (!resp.ok) return;
-          const data = await resp.json();
-          const f = data && data.features && data.features[0];
-          if (!f || !f.properties) return;
-
-          const p = f.properties;
-          const exactCity = p.city || p.town || p.village || p.municipality || p.locality || p.district;
-          const exactCountry = p.country;
-          const exactRegion = p.state;
-          const postcode = p.postcode || '';
-          const deptFromZip = (exactCountry === 'France' && postcode.length >= 2) ? postcode.slice(0, 2) : null;
-
-          if (exactCountry) this.state.player.countryName = exactCountry;
-          if (exactRegion) this.state.player.regionName = exactRegion;
-          if (exactCity) this.state.player.cityName = exactCity;
-          if (deptFromZip && FRENCH_DEPARTMENTS[deptFromZip]) {
-            this.state.player.deptCode = deptFromZip;
-            this.state.player.deptName = FRENCH_DEPARTMENTS[deptFromZip].name;
+          if (resp.ok) {
+            const data = await resp.json();
+            const p = data?.features?.[0]?.properties || {};
+            if (p.country) this.state.player.countryName = p.country;
+            if (p.state) this.state.player.regionName = p.state;
+            if (p.county) this.state.player.deptName = p.county;
+            const city = p.city || p.town || p.village || p.municipality || p.locality;
+            if (city) this.state.player.cityName = city;
+            const road = [p.housenumber, p.street || p.name].filter(Boolean).join(' ');
+            this.exactAddressLabel = road ? `${road}, ${this.state.player.cityName}` : `${this.state.player.cityName} (${this.state.player.countryName})`;
+            this.saveState();
+            this.updateLocationUI();
+            return;
           }
+        } catch (e) {}
 
-          const streetLine = [p.housenumber, p.street || p.name].filter(Boolean).join(' ');
-          this.exactStreetHere = streetLine ? `${streetLine}${exactCity ? ', ' + exactCity : ''}` : (exactCity || '');
-          this.nearbyCache.key = '';
-          this.saveState();
-          this.renderAssetList();
-          this.updateGpsPill();
-          this.fetchRealNearbyOSM(true);
+        try {
+          const resp2 = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&accept-language=fr`);
+          if (resp2.ok) {
+            const data2 = await resp2.json();
+            const a = data2.address || {};
+            const city = a.city || a.town || a.village || a.municipality || a.suburb || 'Commune';
+            this.state.player.countryName = a.country || 'France';
+            this.state.player.regionName = a.state || a.region || '';
+            this.state.player.deptName = a.county || '';
+            this.state.player.cityName = city;
+            const road = [a.house_number, a.road].filter(Boolean).join(' ');
+            this.exactAddressLabel = road ? `${road}, ${city}` : city;
+            this.saveState();
+            this.updateLocationUI();
+          }
         } catch (e) {}
       }
 
-      updateGpsPill() {
+      updateLocationUI() {
+        const eff = this.getEffectiveCoords();
         const pill = document.getElementById('gpsAccuracyPill');
-        if (!pill) return;
-        const accStr = this.gpsAccuracyMeters ? ` (±${Math.round(this.gpsAccuracyMeters)} m)` : '';
-        const placeStr = this.exactStreetHere || `${this.state.player.cityName} (${this.state.player.deptCode})`;
-        pill.textContent = `📍 ${placeStr}${accStr}`;
-      }
-
-      getLevelInfo() {
-        const lvl = this.state.player.level;
-        const needed = Math.round(600 * Math.pow(1.28, lvl - 1));
-        const ranks = ['Investisseur Privé', 'Courtier Urbain', 'Promoteur Avisé', 'Baron Immobilier', 'Magnat Régional', 'Souverain des Capitales', 'Empereur Mondial'];
-        const title = ranks[Math.min(ranks.length - 1, Math.floor((lvl - 1) / 2))];
-        return { level: lvl, xp: this.state.player.xp, needed, title };
-      }
-
-      addXP(amount) {
-        this.state.player.xp += Math.max(1, Math.round(amount));
-        let info = this.getLevelInfo();
-        while (this.state.player.xp >= info.needed) {
-          this.state.player.xp -= info.needed;
-          this.state.player.level += 1;
-          this.state.player.coins += 25;
-          info = this.getLevelInfo();
-          this.toast('🎉 Niveau Supérieur !', `Niveau ${info.level} (${info.title}) • +25 🪙 offerts !`, 'gold');
+        const zoneBadge = document.getElementById('territorialZoneBadge');
+        const acc = this.gpsAccuracyMeters ? ` (±${Math.round(this.gpsAccuracyMeters)} m)` : '';
+        if (pill) {
+          pill.textContent = eff.active
+            ? `🎩 Majordome : ${eff.destName}`
+            : `📍 ${this.exactAddressLabel || eff.cityName}${acc}`;
+        }
+        if (zoneBadge) {
+          const parts = [eff.countryName, eff.regionName, eff.deptName, eff.cityName].filter(Boolean);
+          zoneBadge.textContent = `🌍 ${[...new Set(parts)].join(' • ')}`;
         }
       }
 
-      getCashCap() {
-        return 200000 + (this.state.skills.vault || 0) * 150000;
-      }
-
-      getMaxPropertySlots() {
-        return 15 + (this.state.skills.tycoon || 0) * 5;
-      }
-
-      getMagnateProfile(magnateId) {
-        const id = Math.max(1, Math.min(TOTAL_AI_MAGNATES, Math.floor(magnateId || 1)));
-        const h = hash32(id * 2654435761);
-        const fn = MAGNATE_FIRST_NAMES[h % MAGNATE_FIRST_NAMES.length];
-        const ln = MAGNATE_LAST_NAMES[(h >>> 8) % MAGNATE_LAST_NAMES.length];
-        const country = WORLD_COUNTRIES[(h >>> 16) % WORLD_COUNTRIES.length];
-        const tierRoll = (h >>> 24) % 100;
-        let tier = 'Challenger', netWorth = 250000 + (h % 2500000), aggression = 0.45, badgeColor = 'text-sky-300 bg-sky-500/15 border-sky-400/30';
-        if (id <= 25 || tierRoll >= 96) {
-          tier = 'Titan Mondial';
-          netWorth = 450000000 + (h % 2500000000);
-          aggression = 0.92;
-          badgeColor = 'text-amber-300 bg-amber-500/20 border-amber-400/40';
-        } else if (id <= 500 || tierRoll >= 80) {
-          tier = "Baron d'Affaires";
-          netWorth = 35000000 + (h % 180000000);
-          aggression = 0.74;
-          badgeColor = 'text-purple-300 bg-purple-500/20 border-purple-400/35';
-        } else if (tierRoll >= 45) {
-          tier = 'Investisseur Actif';
-          netWorth = 4500000 + (h % 22000000);
-          aggression = 0.58;
-          badgeColor = 'text-emerald-300 bg-emerald-500/15 border-emerald-400/30';
-        }
-        return { id, name: `${fn} ${ln}`, country: country.name, tier, netWorth, aggression, badgeColor };
-      }
-
-      getWorldRankInfo(netWorth) {
-        const nw = Math.max(0, netWorth || 0);
-        let rank = TOTAL_AI_MAGNATES + 1;
-        if (nw >= 2500000000) rank = 1;
-        else if (nw >= 450000000) rank = Math.max(2, Math.round(25 - ((nw - 450000000) / 2050000000) * 23));
-        else if (nw >= 35000000) rank = Math.max(26, Math.round(500 - ((nw - 35000000) / 415000000) * 474));
-        else if (nw >= 4500000) rank = Math.max(501, Math.round(220000 - ((nw - 4500000) / 30500000) * 219499));
-        else if (nw >= 250000) rank = Math.max(220001, Math.round(490000 - ((nw - 250000) / 4250000) * 269999));
-        else rank = Math.max(490001, Math.round(500001 - (nw / 250000) * 10000));
-        return { rank, total: TOTAL_AI_MAGNATES + 1 };
-      }
-
-      getDeterministicOwner(assetId) {
-        if (this.state.aiOwners[assetId]) return this.state.aiOwners[assetId];
-        const h = hash32(assetId * 1103515245 + 12345);
-        if ((h % 100) < 5) {
-          const magnateId = ((h >>> 8) % TOTAL_AI_MAGNATES) + 1;
-          const m = this.getMagnateProfile(magnateId);
-          return { magnateId: m.id, name: m.name, tier: m.tier, country: m.country, shares: 1000 };
-        }
-        return null;
-      }
-
-      getAssetById(id) {
-        const numId = Number(id);
-        if (!Number.isFinite(numId) || numId < 0 || numId >= TOTAL_WORLD_ASSETS) return null;
-
-        // 1. Pays souverains (0..194)
-        if (numId < COUNTRY_COUNT) {
-          const c = WORLD_COUNTRIES[numId] || WORLD_COUNTRIES[0];
-          const tpl = ASSET_TEMPLATES.country;
-          const price = Math.round(tpl.basePrice * c.mult);
-          const owner = this.getDeterministicOwner(numId);
-          return {
-            id: numId,
-            name: c.name,
-            category: 'country',
-            categoryLabel: tpl.label,
-            icon: tpl.icon,
-            lat: c.lat,
-            lon: c.lon,
-            countryName: c.name,
-            regionName: c.region,
-            deptCode: '',
-            deptName: '',
-            cityName: c.name,
-            basePrice: price,
-            yieldRate: tpl.yieldRate,
-            upkeepRate: tpl.upkeepRate,
-            stars: tpl.stars,
-            aiOwner: owner,
-            realOsm: true
-          };
-        }
-
-        // 2. Régions (195..14999)
-        if (numId < DEPT_START_ID) {
-          const idx = numId - REGION_START_ID;
-          const frReg = FRENCH_REGIONS[idx];
-          const tpl = ASSET_TEMPLATES.region;
-          if (frReg) {
-            return {
-              id: numId,
-              name: frReg.name,
-              category: 'region',
-              categoryLabel: tpl.label,
-              icon: tpl.icon,
-              lat: frReg.lat,
-              lon: frReg.lon,
-              countryName: 'France',
-              regionName: frReg.name,
-              deptCode: '',
-              deptName: '',
-              cityName: frReg.name,
-              basePrice: Math.round(tpl.basePrice * frReg.mult),
-              yieldRate: tpl.yieldRate,
-              upkeepRate: tpl.upkeepRate,
-              stars: tpl.stars,
-              aiOwner: this.getDeterministicOwner(numId),
-              realOsm: true
-            };
-          }
-          const c = WORLD_COUNTRIES[idx % WORLD_COUNTRIES.length];
-          const h = hash32(numId);
-          return {
-            id: numId,
-            name: `Région ${c.name} #${idx + 1}`,
-            category: 'region',
-            categoryLabel: tpl.label,
-            icon: tpl.icon,
-            lat: c.lat + ((h % 100) - 50) * 0.03,
-            lon: c.lon + (((h >>> 8) % 100) - 50) * 0.03,
-            countryName: c.name,
-            regionName: `Région ${c.name} #${idx + 1}`,
-            deptCode: '',
-            deptName: '',
-            cityName: c.name,
-            basePrice: Math.round(tpl.basePrice * c.mult),
-            yieldRate: tpl.yieldRate,
-            upkeepRate: tpl.upkeepRate,
-            stars: tpl.stars,
-            aiOwner: this.getDeterministicOwner(numId),
-            realOsm: false
-          };
-        }
-
-        // 3. Départements (15000..99999)
-        if (numId < CITY_START_ID) {
-          const idx = numId - DEPT_START_ID;
-          const deptEntries = Object.entries(FRENCH_DEPARTMENTS);
-          const tpl = ASSET_TEMPLATES.department;
-          if (idx < deptEntries.length) {
-            const [code, info] = deptEntries[idx];
-            const reg = FRENCH_REGIONS.find(r => r.depts.includes(code)) || FRENCH_REGIONS[0];
-            return {
-              id: numId,
-              name: `${info.name} (${code})`,
-              category: 'department',
-              categoryLabel: tpl.label,
-              icon: tpl.icon,
-              lat: info.lat,
-              lon: info.lon,
-              countryName: 'France',
-              regionName: reg.name,
-              deptCode: code,
-              deptName: info.name,
-              cityName: info.name,
-              basePrice: Math.round(tpl.basePrice * info.mult),
-              yieldRate: tpl.yieldRate,
-              upkeepRate: tpl.upkeepRate,
-              stars: tpl.stars,
-              aiOwner: this.getDeterministicOwner(numId),
-              realOsm: true
-            };
-          }
-          const c = WORLD_COUNTRIES[idx % WORLD_COUNTRIES.length];
-          return {
-            id: numId,
-            name: `Province ${c.name} #${idx + 1}`,
-            category: 'department',
-            categoryLabel: tpl.label,
-            icon: tpl.icon,
-            lat: c.lat,
-            lon: c.lon,
-            countryName: c.name,
-            regionName: c.region,
-            deptCode: String(idx),
-            deptName: `Province ${c.name} #${idx + 1}`,
-            cityName: c.name,
-            basePrice: Math.round(tpl.basePrice * c.mult),
-            yieldRate: tpl.yieldRate,
-            upkeepRate: tpl.upkeepRate,
-            stars: tpl.stars,
-            aiOwner: this.getDeterministicOwner(numId),
-            realOsm: false
-          };
-        }
-
-        // 4. Communes (100000..1399999)
-        if (numId < LOCAL_START_ID) {
-          const idx = numId - CITY_START_ID;
-          const allCommunes = [];
-          for (const [dCode, list] of Object.entries(REAL_COMMUNES_BY_DEPT)) {
-            for (const cm of list) allCommunes.push({ ...cm, deptCode: dCode });
-          }
-          const tpl = ASSET_TEMPLATES.city;
-          if (idx < allCommunes.length) {
-            const cm = allCommunes[idx];
-            const deptInfo = FRENCH_DEPARTMENTS[cm.deptCode] || FRENCH_DEPARTMENTS['92'];
-            const reg = FRENCH_REGIONS.find(r => r.depts.includes(cm.deptCode)) || FRENCH_REGIONS[0];
-            return {
-              id: numId,
-              name: cm.name,
-              category: 'city',
-              categoryLabel: tpl.label,
-              icon: tpl.icon,
-              lat: cm.lat,
-              lon: cm.lon,
-              countryName: 'France',
-              regionName: reg.name,
-              deptCode: cm.deptCode,
-              deptName: deptInfo.name,
-              cityName: cm.name,
-              basePrice: Math.round(tpl.basePrice * cm.mult),
-              yieldRate: tpl.yieldRate,
-              upkeepRate: tpl.upkeepRate,
-              stars: tpl.stars,
-              aiOwner: this.getDeterministicOwner(numId),
-              realOsm: true
-            };
-          }
-          const c = WORLD_COUNTRIES[idx % WORLD_COUNTRIES.length];
-          return {
-            id: numId,
-            name: `Ville ${c.name} #${idx + 1}`,
-            category: 'city',
-            categoryLabel: tpl.label,
-            icon: tpl.icon,
-            lat: c.lat,
-            lon: c.lon,
-            countryName: c.name,
-            regionName: c.region,
-            deptCode: '',
-            deptName: '',
-            cityName: `Ville ${c.name} #${idx + 1}`,
-            basePrice: Math.round(tpl.basePrice * c.mult),
-            yieldRate: tpl.yieldRate,
-            upkeepRate: tpl.upkeepRate,
-            stars: tpl.stars,
-            aiOwner: this.getDeterministicOwner(numId),
-            realOsm: false
-          };
-        }
-
-        // 5. Actifs locaux (1400000..49999999) — priorité aux vrais lieux OSM en cache
-        const cachedOsm = this.realOsmCache.items.find(it => it.id === numId);
-        if (cachedOsm) {
-          const tpl = ASSET_TEMPLATES[cachedOsm.category] || ASSET_TEMPLATES.retail;
-          const h = hash32(numId);
-          const variance = 0.85 + ((h % 45) / 100);
-          return {
-            id: numId,
-            name: cachedOsm.name,
-            category: cachedOsm.category,
-            categoryLabel: cachedOsm.subtype || tpl.label,
-            icon: cachedOsm.icon || tpl.icon,
-            lat: cachedOsm.lat,
-            lon: cachedOsm.lon,
-            countryName: this.state.player.countryName,
-            regionName: this.state.player.regionName,
-            deptCode: this.state.player.deptCode,
-            deptName: this.state.player.deptName,
-            cityName: this.state.player.cityName,
-            basePrice: Math.round(tpl.basePrice * variance),
-            yieldRate: tpl.yieldRate,
-            upkeepRate: tpl.upkeepRate,
-            stars: tpl.stars,
-            aiOwner: this.getDeterministicOwner(numId),
-            realOsm: true
-          };
-        }
-
-        const h = hash32(numId);
+      // 3. Scan multi-sources (Overpass + Photon) des VRAIS magasins et rues autour du joueur
+      async scanRealNearbyPlaces(force = false) {
+        if (this.isScanning && !force) return;
+        this.isScanning = true;
         const eff = this.getEffectiveCoords();
-        const cats = ['retail', 'street', 'landmark'];
-        const cat = cats[h % cats.length];
-        const tpl = ASSET_TEMPLATES[cat];
-        const streets = REAL_STREETS_BY_CITY[eff.cityName] || REAL_STREETS_BY_CITY['Saint-Cloud'];
-        const streetName = streets[h % streets.length];
-        const dLat = (((h >>> 8) % 1400) - 700) * 0.00001;
-        const dLon = (((h >>> 18) % 1400) - 700) * 0.000014;
-        const name = cat === 'street'
-          ? `${streetName} (${eff.cityName})`
-          : cat === 'landmark'
-            ? `Square & Parc ${streetName}`
-            : `Commerce ${streetName} n°${(h % 88) + 2}`;
-
-        return {
-          id: numId,
-          name,
-          category: cat,
-          categoryLabel: tpl.label,
-          icon: tpl.icon,
-          lat: eff.lat + dLat,
-          lon: eff.lon + dLon,
-          countryName: eff.countryName,
-          regionName: eff.regionName,
-          deptCode: eff.deptCode,
-          deptName: eff.deptName,
-          cityName: eff.cityName,
-          basePrice: Math.round(tpl.basePrice * (0.8 + ((h % 50) / 100))),
-          yieldRate: tpl.yieldRate,
-          upkeepRate: tpl.upkeepRate,
-          stars: tpl.stars,
-          aiOwner: this.getDeterministicOwner(numId),
-          realOsm: false
-        };
-      }
-
-      async fetchRealNearbyOSM(force = false) {
-        const eff = this.getEffectiveCoords();
-        const key = `${eff.lat.toFixed(3)}_${eff.lon.toFixed(3)}`;
-        if (!force && this.realOsmCache.key === key && this.realOsmCache.items.length > 0) return;
-        if (this.realOsmCache.loading) return;
-
-        this.realOsmCache.loading = true;
         const label = document.getElementById('radarSourceLabel');
-        if (label) label.textContent = '📡 Recherche des vrais lieux OSM...';
+        if (label) label.textContent = '📡 Recherche des vrais magasins...';
 
         const seen = new Set();
-        const parsed = [];
+        const list = [];
 
-        const pushPlace = (name, cat, subtype, icon, lat, lon) => {
+        const territoryItems = [
+          {
+            id: `terr_city_${eff.cityName}`,
+            name: eff.cityName || 'Commune actuelle',
+            category: 'territory',
+            categoryLabel: 'Commune',
+            icon: '🏙️',
+            lat: eff.lat,
+            lon: eff.lon,
+            basePrice: 45000000,
+            yieldRate: 0.115,
+            upkeepRate: 0.018,
+            stars: 4
+          },
+          {
+            id: `terr_country_${eff.countryName}`,
+            name: eff.countryName || 'Pays actuel',
+            category: 'territory',
+            categoryLabel: 'Pays Souverain',
+            icon: '🌍',
+            lat: eff.lat,
+            lon: eff.lon,
+            basePrice: 15000000000,
+            yieldRate: 0.085,
+            upkeepRate: 0.015,
+            stars: 5
+          }
+        ];
+        for (const t of territoryItems) {
+          this.state.savedAssets[t.id] = t;
+          list.push(t);
+        }
+
+        const pushRealAsset = (id, name, tags, itemLat, itemLon) => {
           const clean = String(name || '').trim();
           if (!clean || clean.length < 2) return;
-          const norm = clean.toLowerCase();
-          if (seen.has(norm)) return;
-          seen.add(norm);
-          const id = LOCAL_START_ID + (hashString(`${norm}_${lat.toFixed(4)}_${lon.toFixed(4)}`) % LOCAL_TOTAL);
-          parsed.push({ id, name: clean, category: cat, subtype, icon, lat, lon, realOsm: true });
+          const normKey = `${clean.toLowerCase()}_${itemLat.toFixed(4)}`;
+          if (seen.has(normKey)) return;
+          seen.add(normKey);
+
+          const meta = this.classifyOsmTags(tags);
+          const h = hashString(id);
+          const priceFactor = 0.85 + ((h % 45) / 100);
+          const asset = {
+            id,
+            name: clean,
+            category: meta.category,
+            categoryLabel: meta.label,
+            icon: meta.icon,
+            lat: itemLat,
+            lon: itemLon,
+            basePrice: Math.round(meta.basePrice * priceFactor),
+            yieldRate: meta.yieldRate,
+            upkeepRate: meta.upkeepRate,
+            stars: meta.stars,
+            address: [tags['addr:housenumber'], tags['addr:street']].filter(Boolean).join(' ')
+          };
+          this.state.savedAssets[id] = asset;
+          list.push(asset);
         };
 
-        try {
-          // 1. Requête Overpass rapide et légère (800m autour des coordonnées GPS exactes)
-          const overpassQuery = `[out:json][timeout:10];(
-            node(around:850,${eff.lat},${eff.lon})["name"]["shop"];
-            node(around:850,${eff.lat},${eff.lon})["name"]["amenity"];
-            node(around:850,${eff.lat},${eff.lon})["name"]["tourism"];
-            way(around:850,${eff.lat},${eff.lon})["name"]["highway"];
-            way(around:850,${eff.lat},${eff.lon})["name"]["leisure"];
-          );out center 150;`;
+        // Requête Overpass allégée (répond en < 1.5s)
+        const query = `[out:json][timeout:10];(
+          node(around:900,${eff.lat},${eff.lon})["name"]["shop"];
+          node(around:900,${eff.lat},${eff.lon})["name"]["amenity"];
+          way(around:900,${eff.lat},${eff.lon})["name"]["leisure"];
+          way(around:600,${eff.lat},${eff.lon})["name"]["highway"~"^(primary|secondary|tertiary|residential|pedestrian)$"];
+        );out center 120;`;
 
-          const overpassPromise = fetch('https://overpass-api.de/api/interpreter', {
-            method: 'POST',
-            body: 'data=' + encodeURIComponent(overpassQuery)
-          }).then(r => r.ok ? r.json() : null).catch(() => null);
+        const endpoints = [
+          'https://overpass-api.de/api/interpreter',
+          'https://overpass.kumi.systems/api/interpreter'
+        ];
 
-          // 2. Requête Photon en parallèle autour des coordonnées exactes (garantit des vrais lieux même si Overpass est lent)
-          const photonPromise = fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(eff.cityName || 'rue')}&lat=${eff.lat}&lon=${eff.lon}&limit=25`)
-            .then(r => r.ok ? r.json() : null).catch(() => null);
-
-          const [ovData, phData] = await Promise.all([overpassPromise, photonPromise]);
-
-          if (ovData && Array.isArray(ovData.elements)) {
-            for (const el of ovData.elements) {
-              const tags = el.tags || {};
-              const name = tags.name;
-              const itemLat = el.lat ?? el.center?.lat;
-              const itemLon = el.lon ?? el.center?.lon;
-              if (!name || !itemLat || !itemLon) continue;
-
-              let cat = 'retail';
-              let subtype = 'Commerce & Service';
-              let icon = '🛍️';
-              if (tags.highway) {
-                cat = 'street';
-                subtype = 'Rue & Avenue';
-                icon = '🛣️';
-              } else if (tags.leisure || tags.tourism || tags.historic) {
-                cat = 'landmark';
-                subtype = 'Parc & Monument';
-                icon = '🗿';
-              } else if (tags.amenity === 'restaurant' || tags.amenity === 'cafe' || tags.amenity === 'bakery') {
-                subtype = 'Restauration & Café';
-                icon = '☕';
-              } else if (tags.shop === 'bakery') {
-                subtype = 'Boulangerie';
-                icon = '🥖';
-              } else if (tags.amenity === 'pharmacy') {
-                subtype = 'Pharmacie';
-                icon = '💊';
-              } else if (tags.amenity === 'bank') {
-                subtype = 'Banque';
-                icon = '🏦';
+        for (const url of endpoints) {
+          try {
+            const resp = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+              body: 'data=' + encodeURIComponent(query)
+            });
+            if (resp.ok) {
+              const json = await resp.json();
+              if (json && Array.isArray(json.elements) && json.elements.length > 0) {
+                for (const el of json.elements) {
+                  const tags = el.tags || {};
+                  const itemLat = el.lat ?? el.center?.lat;
+                  const itemLon = el.lon ?? el.center?.lon;
+                  if (tags.name && itemLat && itemLon) {
+                    pushRealAsset(`osm_${el.type}_${el.id}`, tags.name, tags, itemLat, itemLon);
+                  }
+                }
+                break;
               }
-              pushPlace(name, cat, subtype, icon, itemLat, itemLon);
             }
-          }
-
-          if (phData && Array.isArray(phData.features)) {
-            for (const f of phData.features) {
-              const p = f.properties || {};
-              const coords = f.geometry && f.geometry.coordinates;
-              if (!coords || coords.length < 2) continue;
-              const pLon = coords[0], pLat = coords[1];
-              if (haversineKm(eff.lat, eff.lon, pLat, pLon) > 1.5) continue;
-              const name = p.name || p.street;
-              if (!name) continue;
-              const isStreet = p.osm_key === 'highway' || (!p.name && p.street);
-              pushPlace(
-                name,
-                isStreet ? 'street' : 'retail',
-                isStreet ? 'Rue & Avenue' : (p.osm_value || 'Lieu Réel'),
-                isStreet ? '🛣️' : '📍',
-                pLat,
-                pLon
-              );
-            }
-          }
-
-          if (parsed.length > 0) {
-            this.realOsmCache = {
-              key,
-              items: parsed,
-              loading: false,
-              lastUpdated: Date.now(),
-              sourceSummary: `${parsed.length} vrais lieux OSM`
-            };
-            this.nearbyCache.key = '';
-          }
-        } catch (e) {
-          console.warn('Erreur OSM:', e);
-        } finally {
-          this.realOsmCache.loading = false;
-          if (label) {
-            label.textContent = this.realOsmCache.items.length > 0
-              ? `📡 Vrais lieux OSM : ${this.realOsmCache.items.length} trouvés (≤ 1 km)`
-              : `📡 Radar GPS : ≤ ${GPS_RADIUS_KM.toFixed(1)} km`;
-          }
-          this.renderAssetList();
-          this.renderMapCanvas();
+          } catch (e) {}
         }
+
+        // Secours garanti via Photon autour des coordonnées exactes si Overpass est saturé
+        if (list.length <= 4) {
+          const keywords = ['boulangerie', 'restaurant', 'supermarché', 'pharmacie', 'café', 'banque', 'parc', 'rue'];
+          await Promise.all(keywords.map(async (kw) => {
+            try {
+              const r = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(kw)}&lat=${eff.lat}&lon=${eff.lon}&limit=8`);
+              if (!r.ok) return;
+              const d = await r.json();
+              for (const f of (d.features || [])) {
+                const coords = f.geometry?.coordinates;
+                const p = f.properties || {};
+                if (!coords || !p.name) continue;
+                const [pLon, pLat] = coords;
+                if (haversineKm(eff.lat, eff.lon, pLat, pLon) > 1.3) continue;
+                const tags = {
+                  shop: p.osm_key === 'shop' ? p.osm_value : undefined,
+                  amenity: p.osm_key === 'amenity' ? p.osm_value : undefined,
+                  leisure: p.osm_key === 'leisure' ? p.osm_value : undefined,
+                  highway: p.osm_key === 'highway' ? p.osm_value : undefined,
+                  'addr:street': p.street,
+                  'addr:housenumber': p.housenumber
+                };
+                pushRealAsset(`ph_${p.osm_id || hashString(p.name + pLat)}`, p.name, tags, pLat, pLon);
+              }
+            } catch (e) {}
+          }));
+        }
+
+        this.realAssets = list;
+        this.isScanning = false;
+        this.saveState();
+
+        if (label) {
+          const realCount = list.filter(x => x.category !== 'territory').length;
+          label.textContent = realCount > 0
+            ? `📡 ${realCount} vrais lieux trouvés (≤ 1 km)`
+            : '⚠️ Aucun lieu OSM reçu — cliquez sur Scanner';
+        }
+        this.renderAssetList();
+        this.renderMapCanvas();
+      }
+
+      classifyOsmTags(tags) {
+        if (tags.highway) {
+          return { category: 'street', label: 'Rue & Avenue', icon: '🛣️', basePrice: 850000, yieldRate: 0.135, upkeepRate: 0.022, stars: 3 };
+        }
+        if (tags.leisure || tags.tourism || tags.historic) {
+          return { category: 'landmark', label: 'Parc & Monument', icon: '🗿', basePrice: 3800000, yieldRate: 0.125, upkeepRate: 0.020, stars: 4 };
+        }
+        const shop = tags.shop || '';
+        const amenity = tags.amenity || '';
+        if (shop === 'supermarket' || shop === 'mall' || shop === 'department_store') {
+          return { category: 'retail', label: 'Supermarché & Galerie', icon: '🛒', basePrice: 1600000, yieldRate: 0.145, upkeepRate: 0.023, stars: 4 };
+        }
+        if (shop === 'bakery' || shop === 'pastry') {
+          return { category: 'retail', label: 'Boulangerie & Pâtisserie', icon: '🥖', basePrice: 280000, yieldRate: 0.155, upkeepRate: 0.024, stars: 3 };
+        }
+        if (amenity === 'restaurant' || amenity === 'fast_food') {
+          return { category: 'retail', label: 'Restaurant', icon: '🍽️', basePrice: 420000, yieldRate: 0.15, upkeepRate: 0.024, stars: 3 };
+        }
+        if (amenity === 'cafe' || amenity === 'bar' || amenity === 'pub') {
+          return { category: 'retail', label: 'Café & Brasserie', icon: '☕', basePrice: 340000, yieldRate: 0.15, upkeepRate: 0.024, stars: 3 };
+        }
+        if (amenity === 'pharmacy' || shop === 'chemist') {
+          return { category: 'retail', label: 'Pharmacie', icon: '💊', basePrice: 680000, yieldRate: 0.145, upkeepRate: 0.022, stars: 3 };
+        }
+        if (amenity === 'bank') {
+          return { category: 'retail', label: 'Agence Bancaire', icon: '🏦', basePrice: 950000, yieldRate: 0.14, upkeepRate: 0.021, stars: 3 };
+        }
+        if (shop === 'hairdresser' || shop === 'beauty') {
+          return { category: 'retail', label: 'Salon & Beauté', icon: '💇', basePrice: 210000, yieldRate: 0.15, upkeepRate: 0.024, stars: 2 };
+        }
+        if (shop === 'clothes' || shop === 'shoes' || shop === 'jewelry') {
+          return { category: 'retail', label: 'Boutique Mode', icon: '👗', basePrice: 480000, yieldRate: 0.145, upkeepRate: 0.023, stars: 3 };
+        }
+        return { category: 'retail', label: 'Commerce Local', icon: '🏪', basePrice: 320000, yieldRate: 0.145, upkeepRate: 0.024, stars: 2 };
       }
 
       refreshRealPlacesNow() {
         sound.coin();
-        this.realOsmCache.key = '';
-        this.nearbyCache.key = '';
-        this.fetchRealNearbyOSM(true);
-        this.toast('🔄 Scan OSM en cours', 'Récupération des vrais commerces, rues et parcs autour de vous...', 'info');
+        this.scanRealNearbyPlaces(true);
+        this.toast('🔄 Scan GPS en cours', 'Mise à jour des vrais magasins et rues autour de vous...', 'info');
       }
 
-      getAccessibleAssets() {
-        const eff = this.getEffectiveCoords();
-        const cacheKey = `${eff.lat.toFixed(4)}_${eff.lon.toFixed(4)}_${eff.countryName}_${eff.regionName}_${eff.deptCode}_${eff.cityName}_${this.realOsmCache.items.length}_${Object.keys(this.state.portfolio).length}`;
-        if (this.nearbyCache.key === cacheKey && this.nearbyCache.list.length > 0) {
-          return this.nearbyCache.list;
-        }
-
-        const mapById = new Map();
-        const addAsset = (asset) => {
-          if (!asset) return;
-          asset.distanceKm = haversineKm(eff.lat, eff.lon, asset.lat, asset.lon);
-          mapById.set(asset.id, asset);
-        };
-
-        // 1. Pays exact dans lequel on se trouve
-        const countryObj = WORLD_COUNTRIES.find(c => c.name.toLowerCase() === (eff.countryName || '').toLowerCase()) || WORLD_COUNTRIES[0];
-        addAsset(this.getAssetById(countryObj.id));
-
-        // 2. Région et Département (si en France)
-        if (countryObj.name === 'France') {
-          const regIdx = FRENCH_REGIONS.findIndex(r => r.name === eff.regionName || r.depts.includes(eff.deptCode));
-          if (regIdx >= 0) addAsset(this.getAssetById(REGION_START_ID + regIdx));
-
-          const deptKeys = Object.keys(FRENCH_DEPARTMENTS);
-          const deptIdx = deptKeys.indexOf(eff.deptCode);
-          if (deptIdx >= 0) addAsset(this.getAssetById(DEPT_START_ID + deptIdx));
-
-          // Communes alentour (≤ 12 km)
-          let cOffset = 0;
-          for (const [dCode, list] of Object.entries(REAL_COMMUNES_BY_DEPT)) {
-            for (const cm of list) {
-              const dist = haversineKm(eff.lat, eff.lon, cm.lat, cm.lon);
-              if (dist <= SURROUNDING_CITY_RADIUS_KM || cm.name === eff.cityName) {
-                addAsset(this.getAssetById(CITY_START_ID + cOffset));
-              }
-              cOffset++;
-            }
-          }
-        }
-
-        // 3. Vrais lieux OSM autour de soi (≤ 1,2 km)
-        for (const item of this.realOsmCache.items) {
-          addAsset(this.getAssetById(item.id));
-        }
-
-        // 4. Complément local déterministe si peu de résultats OSM
-        if (this.realOsmCache.items.length < 8) {
-          const baseSeed = hashString(`${eff.cityName}_${eff.lat.toFixed(3)}_${eff.lon.toFixed(3)}`);
-          for (let i = 0; i < 16; i++) {
-            const locId = LOCAL_START_ID + ((baseSeed + i * 7919) % LOCAL_TOTAL);
-            addAsset(this.getAssetById(locId));
-          }
-        }
-
-        // 5. Biens déjà possédés
-        for (const ownedId of Object.keys(this.state.portfolio)) {
-          addAsset(this.getAssetById(Number(ownedId)));
-        }
-
-        const list = Array.from(mapById.values());
-        this.nearbyCache = { key: cacheKey, list };
-        return list;
+      getAssetById(id) {
+        return this.realAssets.find(a => a.id === id) || this.state.savedAssets[id] || null;
       }
 
       getAssetFinances(asset) {
@@ -1531,13 +794,10 @@
             upkeepMult = Math.max(0.20, upkeepMult + mod.upkeepDelta);
           }
         }
-        for (const ally of this.state.cartel.allies) {
-          incomeMult *= (ally.incomeMult || 1);
-        }
 
         const fullGrossPerHour = (asset.basePrice * asset.yieldRate / 24) * incomeMult;
         const fullUpkeepPerHour = (asset.basePrice * asset.upkeepRate / 24) * upkeepMult;
-        const sharePrice = Math.max(100, Math.round(asset.basePrice / TOTAL_SHARES));
+        const sharePrice = Math.max(50, Math.round(asset.basePrice / TOTAL_SHARES));
 
         return {
           sharesOwned,
@@ -1553,130 +813,121 @@
       }
 
       getEmpireSummary() {
-        let portfolioValue = 0;
-        let grossHour = 0;
-        let upkeepHour = 0;
-        const ownedIds = Object.keys(this.state.portfolio);
-
-        for (const idStr of ownedIds) {
-          const asset = this.getAssetById(Number(idStr));
-          if (!asset) continue;
-          const fin = this.getAssetFinances(asset);
-          portfolioValue += asset.basePrice * fin.ownershipRatio;
+        let portfolioValue = 0, grossHour = 0, upkeepHour = 0;
+        const ids = Object.keys(this.state.portfolio);
+        for (const id of ids) {
+          const a = this.getAssetById(id);
+          if (!a) continue;
+          const fin = this.getAssetFinances(a);
+          portfolioValue += a.basePrice * fin.ownershipRatio;
           grossHour += fin.myGrossPerHour;
           upkeepHour += fin.myUpkeepPerHour;
         }
-
-        const dividendHour = this.state.ipo.listed
-          ? portfolioValue * (this.state.ipo.dividendRatePerHour || 0.004) * (this.state.ipo.publicFloatPct / 100)
-          : 0;
-
-        const netHour = grossHour - upkeepHour - dividendHour;
-        const netWorth = this.state.player.cash + portfolioValue;
         return {
-          ownedCount: ownedIds.length,
+          ownedCount: ids.length,
           portfolioValue,
           grossHour,
           upkeepHour,
-          dividendHour,
-          netHour,
-          netWorth
+          netHour: grossHour - upkeepHour,
+          netWorth: this.state.player.cash + portfolioValue
         };
       }
 
-      buyShares(assetId, sharesToBuy) {
+      getCashCap() { return 200000 + (this.state.skills.vault || 0) * 150000; }
+      getMaxPropertySlots() { return 15 + (this.state.skills.tycoon || 0) * 5; }
+
+      getLevelInfo() {
+        const lvl = this.state.player.level;
+        const needed = Math.round(600 * Math.pow(1.28, lvl - 1));
+        const ranks = ['Investisseur Privé', 'Courtier Urbain', 'Promoteur Avisé', 'Baron Immobilier', 'Magnat Régional', 'Empereur Mondial'];
+        return { level: lvl, xp: this.state.player.xp, needed, title: ranks[Math.min(ranks.length - 1, Math.floor((lvl - 1) / 2))] };
+      }
+
+      addXP(amount) {
+        this.state.player.xp += Math.max(1, Math.round(amount));
+        let info = this.getLevelInfo();
+        while (this.state.player.xp >= info.needed) {
+          this.state.player.xp -= info.needed;
+          this.state.player.level += 1;
+          this.state.player.coins += 25;
+          info = this.getLevelInfo();
+          this.toast('🎉 Niveau Supérieur !', `Niveau ${info.level} • +25 🪙 offerts !`, 'gold');
+        }
+      }
+
+      buyShares(assetId, qtyToBuy) {
         const asset = this.getAssetById(assetId);
         if (!asset) return;
         const existing = this.state.portfolio[assetId];
-        const currentShares = existing ? existing.shares : 0;
-
         if (!existing && Object.keys(this.state.portfolio).length >= this.getMaxPropertySlots()) {
           sound.warn();
-          this.toast('📦 Emplacements pleins', 'Améliorez la compétence Magnat d\'Expansion dans Talents !', 'warn');
+          this.toast('📦 Emplacements pleins', 'Améliorez Magnat d\'Expansion dans Talents.', 'warn');
           return;
         }
-
-        const maxBuyable = TOTAL_SHARES - currentShares;
-        const qty = Math.min(maxBuyable, Math.max(1, Math.floor(sharesToBuy)));
+        const currentShares = existing ? existing.shares : 0;
+        const qty = Math.min(TOTAL_SHARES - currentShares, Math.max(1, Math.floor(qtyToBuy)));
         if (qty <= 0) return;
 
         const fin = this.getAssetFinances(asset);
-        const totalCost = fin.sharePrice * qty;
-
-        if (this.state.player.cash < totalCost) {
+        const cost = fin.sharePrice * qty;
+        if (this.state.player.cash < cost) {
           sound.warn();
-          this.toast('💸 Cash insuffisant', `Il vous manque ${fmtMoney(totalCost - this.state.player.cash)}.`, 'warn');
+          this.toast('💸 Cash insuffisant', `Il manque ${fmtMoney(cost - this.state.player.cash)}.`, 'warn');
           return;
         }
 
-        this.state.player.cash -= totalCost;
+        this.state.player.cash -= cost;
+        this.state.savedAssets[assetId] = asset;
         if (!this.state.portfolio[assetId]) {
-          this.state.portfolio[assetId] = {
-            shares: qty,
-            invested: totalCost,
-            boughtAt: Date.now(),
-            upgrades: []
-          };
+          this.state.portfolio[assetId] = { shares: qty, invested: cost, upgrades: [] };
         } else {
           this.state.portfolio[assetId].shares += qty;
-          this.state.portfolio[assetId].invested += totalCost;
+          this.state.portfolio[assetId].invested += cost;
         }
-
-        this.state.stats.totalBought += totalCost;
-        this.addXP(Math.max(15, Math.round(totalCost / 2500)));
-        this.nearbyCache.key = '';
+        this.addXP(Math.max(15, Math.round(cost / 2000)));
         sound.buy();
         this.saveState();
         this.renderAll();
         this.openPropertyModal(assetId);
-        this.toast('🏢 Acquisition réussie !', `+${qty} parts de ${asset.name} (${fmtMoney(totalCost)})`, 'success');
+        this.toast('🏢 Achat confirmé', `+${qty} parts de ${asset.name}`, 'success');
       }
 
-      sellShares(assetId, sharesToSell) {
+      sellShares(assetId, qtyToSell) {
         const owned = this.state.portfolio[assetId];
-        if (!owned) return;
         const asset = this.getAssetById(assetId);
-        const qty = Math.min(owned.shares, Math.max(1, Math.floor(sharesToSell)));
+        if (!owned || !asset) return;
+        const qty = Math.min(owned.shares, Math.max(1, Math.floor(qtyToSell)));
         const fin = this.getAssetFinances(asset);
         const payout = Math.round(fin.sharePrice * qty * 0.95);
-
         this.state.player.cash += payout;
         owned.shares -= qty;
-        owned.invested = Math.max(0, owned.invested - Math.round((owned.invested / (owned.shares + qty)) * qty));
-        if (owned.shares <= 0) {
-          delete this.state.portfolio[assetId];
-        }
-        this.state.stats.totalSold += payout;
-        this.nearbyCache.key = '';
+        if (owned.shares <= 0) delete this.state.portfolio[assetId];
         sound.coin();
         this.saveState();
         this.renderAll();
         if (this.state.portfolio[assetId]) this.openPropertyModal(assetId);
         else this.closeModal();
-        this.toast('💰 Vente effectuée', `+${fmtMoney(payout)} encaissés sur ${asset.name}`, 'info');
+        this.toast('💰 Vente effectuée', `+${fmtMoney(payout)} encaissés`, 'info');
       }
 
       installUpgrade(assetId, upgradeId) {
         const owned = this.state.portfolio[assetId];
-        if (!owned) return;
         const asset = this.getAssetById(assetId);
         const mod = UPGRADE_MODULES.find(m => m.id === upgradeId);
-        if (!mod || owned.upgrades.includes(upgradeId)) return;
-
+        if (!owned || !asset || !mod || owned.upgrades.includes(upgradeId)) return;
         const cost = Math.round(asset.basePrice * (owned.shares / TOTAL_SHARES) * mod.costMult);
         if (this.state.player.cash < cost) {
           sound.warn();
-          this.toast('💸 Fonds insuffisants', `Coût de rénovation : ${fmtMoney(cost)}`, 'warn');
+          this.toast('💸 Cash insuffisant', `Coût : ${fmtMoney(cost)}`, 'warn');
           return;
         }
         this.state.player.cash -= cost;
         owned.upgrades.push(upgradeId);
-        this.addXP(60);
         sound.buy();
         this.saveState();
         this.renderAll();
         this.openPropertyModal(assetId);
-        this.toast('⚡ Rénovation terminée !', `${mod.name} installé sur ${asset.name}.`, 'success');
+        this.toast('⚡ Rénovation installée', mod.name, 'success');
       }
 
       collectAccruedRent() {
@@ -1684,83 +935,36 @@
         const now = Date.now();
         const elapsedHours = Math.max(0.01, (now - (this.state.player.lastRentTick || now)) / 3600000);
         const accrued = Math.max(1850, Math.round(summary.netHour * elapsedHours));
-        const cap = this.getCashCap();
-        const space = Math.max(0, cap - this.state.player.cash);
-
+        const space = Math.max(0, this.getCashCap() - this.state.player.cash);
         if (space <= 0) {
           sound.warn();
-          this.toast('🏦 Coffre plein !', 'Investissez votre Cash ou améliorez le Coffre-Fort Suisse.', 'warn');
+          this.toast('🏦 Coffre plein', 'Améliorez votre Coffre-Fort Suisse ou achetez un bien.', 'warn');
           return;
         }
-
         const credited = Math.min(space, accrued);
         this.state.player.cash += credited;
         this.state.player.lastRentTick = now;
-        this.state.stats.totalEarnedRent += credited;
         this.addXP(Math.max(10, Math.round(credited / 500)));
         sound.coin();
         this.saveState();
         this.renderHUD();
-        this.toast('💵 Loyers encaissés !', `+${fmtMoney(credited)} ajoutés à votre coffre.`, 'success');
+        this.toast('💵 Loyers encaissés', `+${fmtMoney(credited)}`, 'success');
       }
 
-      detectRealGPS(silent = false) {
-        if (!navigator.geolocation) {
-          if (!silent) this.toast('📡 GPS indisponible', 'Position par défaut utilisée.', 'warn');
-          return;
-        }
-        navigator.geolocation.getCurrentPosition(
-          (pos) => {
-            const { latitude, longitude, accuracy } = pos.coords;
-            this.gpsAccuracyMeters = accuracy;
-            this.state.player.lat = latitude;
-            this.state.player.lon = longitude;
-
-            const terr = this.detectTerritoryForCoords(latitude, longitude);
-            this.state.player.countryName = terr.countryName;
-            this.state.player.regionName = terr.regionName;
-            this.state.player.deptCode = terr.deptCode;
-            this.state.player.deptName = terr.deptName;
-            this.state.player.cityName = terr.cityName;
-
-            this.map.lat = latitude;
-            this.map.lon = longitude;
-            this.map.zoom = 16.4;
-            this.nearbyCache.key = '';
-            this.saveState();
-            this.updateGpsPill();
-            this.renderAll();
-            this.reverseGeocodeExact(latitude, longitude);
-            if (!silent) {
-              sound.coin();
-              this.toast('📡 Position GPS calibrée', `${terr.cityName} (${terr.countryName})`, 'success');
-            }
-          },
-          () => {
-            this.updateGpsPill();
-            if (!silent) this.toast('📡 Autorisation GPS refusée', 'Activez la géolocalisation dans votre navigateur.', 'warn');
-          },
-          { enableHighAccuracy: true, timeout: 8000, maximumAge: 15000 }
-        );
-      }
-
-      toggleMapTileStyle() {
-        this.map.tileStyle = this.map.tileStyle === 'street' ? 'satellite' : 'street';
+      // === RENDU CARTOGRAPHIQUE HD ===
+      cycleMapStyle() {
+        const order = ['voyager', 'dark', 'satellite'];
+        const labels = { voyager: '🗺️ Carte Claire', dark: '🌑 Carte Sombre', satellite: '🛰️ Satellite HD' };
+        const next = order[(order.indexOf(this.map.tileStyle) + 1) % order.length];
+        this.map.tileStyle = next;
         this.map.tiles.clear();
         const btn = document.getElementById('mapStyleToggleBtn');
-        if (btn) btn.textContent = this.map.tileStyle === 'street' ? '🛰️ Satellite' : '🗺️ Plan';
+        if (btn) btn.textContent = labels[next];
         this.renderMapCanvas();
       }
 
-      zoomMap(factor) {
-        this.map.zoom = Math.max(2.2, Math.min(18.5, this.map.zoom + (factor > 1 ? 1.1 : -1.1)));
-        this.renderMapCanvas();
-      }
-
-      resetWorldOverview() {
-        this.map.lat = 32.0;
-        this.map.lon = 8.0;
-        this.map.zoom = 2.6;
+      zoomMap(delta) {
+        this.map.zoom = Math.max(3, Math.min(18.5, this.map.zoom + delta));
         this.renderMapCanvas();
       }
 
@@ -1789,9 +993,13 @@
 
         const img = new Image();
         img.crossOrigin = 'anonymous';
-        img.src = this.map.tileStyle === 'satellite'
-          ? `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${wrappedX}`
-          : `https://a.basemaps.cartocdn.com/dark_all/${z}/${wrappedX}/${y}.png`;
+        if (this.map.tileStyle === 'satellite') {
+          img.src = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${wrappedX}`;
+        } else if (this.map.tileStyle === 'dark') {
+          img.src = `https://a.basemaps.cartocdn.com/dark_all/${z}/${wrappedX}/${y}@2x.png`;
+        } else {
+          img.src = `https://a.basemaps.cartocdn.com/rastertiles/voyager/${z}/${wrappedX}/${y}@2x.png`;
+        }
         img.onload = () => this.renderMapCanvas();
         this.map.tiles.set(key, img);
         return img;
@@ -1812,7 +1020,7 @@
         const ctx = canvas.getContext('2d');
         ctx.save();
         ctx.scale(dpr, dpr);
-        ctx.fillStyle = '#040916';
+        ctx.fillStyle = this.map.tileStyle === 'voyager' ? '#E5E9F0' : '#060B19';
         ctx.fillRect(0, 0, rect.width, rect.height);
 
         const zInt = Math.max(2, Math.min(18, Math.floor(this.map.zoom)));
@@ -1831,13 +1039,7 @@
           for (let row = startRow; row <= endRow; row++) {
             const img = this.getTileImage(zInt, col, row);
             if (img && img.complete && img.naturalWidth > 0) {
-              ctx.drawImage(
-                img,
-                col * tileSize - topLeftX,
-                row * tileSize - topLeftY,
-                tileSize + 0.6,
-                tileSize + 0.6
-              );
+              ctx.drawImage(img, col * tileSize - topLeftX, row * tileSize - topLeftY, tileSize + 0.5, tileSize + 0.5);
             }
           }
         }
@@ -1847,64 +1049,76 @@
         const px = playerWorld.x - topLeftX;
         const py = playerWorld.y - topLeftY;
 
-        // Cercle radar GPS 1 km
+        // Zone radar 1 km
         const metersPerPx = (156543.03392 * Math.cos(eff.lat * Math.PI / 180)) / Math.pow(2, this.map.zoom);
-        const radiusPx = Math.max(28, (GPS_RADIUS_KM * 1000) / Math.max(0.1, metersPerPx));
+        const radiusPx = Math.max(30, (GPS_RADIUS_KM * 1000) / Math.max(0.1, metersPerPx));
         ctx.beginPath();
         ctx.arc(px, py, radiusPx, 0, Math.PI * 2);
         ctx.fillStyle = 'rgba(16, 185, 129, 0.08)';
         ctx.fill();
-        ctx.lineWidth = 1.5;
-        ctx.setLineDash([6, 6]);
-        ctx.strokeStyle = 'rgba(52, 211, 153, 0.55)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([7, 5]);
+        ctx.strokeStyle = '#10B981';
         ctx.stroke();
         ctx.setLineDash([]);
 
-        // Marqueurs des actifs accessibles
-        const assets = this.getAccessibleAssets();
+        // Marqueurs des vrais lieux
         this.map.markers = [];
-
-        for (const a of assets) {
-          if (a.category === 'country' || a.category === 'region' || a.category === 'department') continue;
+        for (const a of this.realAssets) {
+          if (a.category === 'territory') continue;
           const wPos = this.latLonToWorldPx(a.lat, a.lon, this.map.zoom);
           const sx = wPos.x - topLeftX;
           const sy = wPos.y - topLeftY;
           if (sx < -40 || sx > rect.width + 40 || sy < -40 || sy > rect.height + 40) continue;
 
           const owned = Boolean(this.state.portfolio[a.id]);
-          const r = a.category === 'city' ? 14 : 11;
+          const hovered = this.map.hoveredId === a.id;
+          const r = hovered ? 16 : 13;
+
+          ctx.beginPath();
+          ctx.arc(sx, sy + 2, r, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+          ctx.fill();
 
           ctx.beginPath();
           ctx.arc(sx, sy, r, 0, Math.PI * 2);
-          ctx.fillStyle = owned ? '#F59E0B' : (a.realOsm ? '#0EA5E9' : '#1E293B');
+          ctx.fillStyle = owned ? '#F59E0B' : '#0F172A';
           ctx.fill();
-          ctx.lineWidth = 2;
-          ctx.strokeStyle = owned ? '#FEF3C7' : '#38BDF8';
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = owned ? '#FEF3C7' : (a.category === 'landmark' ? '#A855F7' : '#38BDF8');
           ctx.stroke();
 
-          ctx.font = '12px Inter, sans-serif';
+          ctx.font = '13px Inter, sans-serif';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillStyle = '#FFFFFF';
           ctx.fillText(a.icon, sx, sy + 0.5);
 
-          if (this.map.zoom >= 14.5) {
-            ctx.font = 'bold 10px Inter, sans-serif';
-            const label = a.name.length > 22 ? a.name.slice(0, 21) + '…' : a.name;
-            const tw = ctx.measureText(label).width + 10;
-            ctx.fillStyle = 'rgba(5, 8, 17, 0.85)';
-            ctx.fillRect(sx - tw / 2, sy + r + 3, tw, 16);
+          if (this.map.zoom >= 15.2 || hovered) {
+            ctx.font = '700 11px Inter, sans-serif';
+            const label = a.name.length > 24 ? a.name.slice(0, 23) + '…' : a.name;
+            const tw = ctx.measureText(label).width + 12;
+            const bx = sx - tw / 2;
+            const by = sy + r + 4;
+            ctx.fillStyle = 'rgba(9, 14, 26, 0.9)';
+            drawRoundedBox(ctx, bx, by, tw, 18, 6);
+            ctx.fill();
             ctx.fillStyle = owned ? '#FCD34D' : '#F8FAFC';
-            ctx.fillText(label, sx, sy + r + 11);
+            ctx.fillText(label, sx, by + 9.5);
           }
 
           this.map.markers.push({ id: a.id, x: sx, y: sy, r: r + 5 });
         }
 
-        // Point du joueur / Majordome
+        // Marqueur GPS du joueur
         ctx.beginPath();
-        ctx.arc(px, py, 10, 0, Math.PI * 2);
-        ctx.fillStyle = eff.active ? '#FBBF24' : '#10B981';
+        ctx.arc(px, py, 18, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.25)';
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(px, py, 9, 0, Math.PI * 2);
+        ctx.fillStyle = eff.active ? '#F59E0B' : '#10B981';
         ctx.fill();
         ctx.lineWidth = 3;
         ctx.strokeStyle = '#FFFFFF';
@@ -1925,7 +1139,24 @@
         });
 
         window.addEventListener('pointermove', (e) => {
-          if (!this.map.dragging) return;
+          const rect = canvas.getBoundingClientRect();
+          const cx = e.clientX - rect.left;
+          const cy = e.clientY - rect.top;
+
+          if (!this.map.dragging) {
+            let found = null;
+            for (let i = this.map.markers.length - 1; i >= 0; i--) {
+              const m = this.map.markers[i];
+              if (Math.hypot(cx - m.x, cy - m.y) <= m.r) { found = m.id; break; }
+            }
+            if (found !== this.map.hoveredId) {
+              this.map.hoveredId = found;
+              canvas.style.cursor = found ? 'pointer' : 'grab';
+              this.renderMapCanvas();
+            }
+            return;
+          }
+
           const dx = e.clientX - this.map.lastX;
           const dy = e.clientY - this.map.lastY;
           if (Math.abs(dx) > 3 || Math.abs(dy) > 3) this.map.dragMoved = true;
@@ -1933,9 +1164,9 @@
           this.map.lastY = e.clientY;
 
           const centerWorld = this.latLonToWorldPx(this.map.lat, this.map.lon, this.map.zoom);
-          const nextLatLon = this.worldPxToLatLon(centerWorld.x - dx, centerWorld.y - dy, this.map.zoom);
-          this.map.lat = Math.max(-82, Math.min(82, nextLatLon.lat));
-          this.map.lon = nextLatLon.lon;
+          const next = this.worldPxToLatLon(centerWorld.x - dx, centerWorld.y - dy, this.map.zoom);
+          this.map.lat = Math.max(-82, Math.min(82, next.lat));
+          this.map.lon = next.lon;
           this.renderMapCanvas();
         });
 
@@ -1958,39 +1189,37 @@
 
         canvas.addEventListener('wheel', (e) => {
           e.preventDefault();
-          this.zoomMap(e.deltaY < 0 ? 1.2 : 0.8);
+          this.zoomMap(e.deltaY < 0 ? 0.6 : -0.6);
         }, { passive: false });
 
         window.addEventListener('resize', () => this.renderMapCanvas());
       }
 
-      onPlaceAutocompleteInput(query, context) {
-        const clearBtn = document.getElementById(`${context}SearchClearBtn`);
-        const listEl = document.getElementById(`${context}AutocompleteList`);
+      onPlaceAutocompleteInput(query) {
+        const clearBtn = document.getElementById('mapSearchClearBtn');
+        const listEl = document.getElementById('mapAutocompleteList');
         if (clearBtn) clearBtn.classList.toggle('hidden', !query);
         if (!query || query.trim().length < 2) {
           if (listEl) listEl.classList.add('hidden');
           return;
         }
         clearTimeout(this.autocompleteTimer);
-        const seq = ++this.autocompleteSeq;
         this.autocompleteTimer = setTimeout(async () => {
           try {
             const resp = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(query.trim())}&limit=6`);
-            if (!resp.ok || seq !== this.autocompleteSeq) return;
+            if (!resp.ok) return;
             const data = await resp.json();
-            const features = (data && data.features) || [];
-            this.currentAutocompleteResults[context] = features;
+            this.currentAutocompleteResults = data.features || [];
             if (!listEl) return;
-            if (features.length === 0) {
+            if (this.currentAutocompleteResults.length === 0) {
               listEl.classList.add('hidden');
               return;
             }
-            listEl.innerHTML = features.map((f, idx) => {
+            listEl.innerHTML = this.currentAutocompleteResults.map((f, idx) => {
               const p = f.properties || {};
               const title = p.name || p.street || p.city || 'Lieu';
-              const sub = [p.postcode, p.city, p.state, p.country].filter(Boolean).join(', ');
-              return `<button type="button" onclick="game.selectAutocompletePlace('${context}', ${idx})"
+              const sub = [p.postcode, p.city, p.country].filter(Boolean).join(', ');
+              return `<button type="button" onclick="game.selectAutocompletePlace(${idx})"
                 class="w-full text-left px-3 py-2 hover:bg-white/10 border-b border-white/5 last:border-b-0 cursor-pointer">
                 <div class="text-xs font-extrabold text-white truncate">${title}</div>
                 <div class="text-[10px] text-slate-400 truncate">${sub}</div>
@@ -1998,38 +1227,37 @@
             }).join('');
             listEl.classList.remove('hidden');
           } catch (e) {}
-        }, 240);
+        }, 220);
       }
 
-      clearPlaceAutocomplete(context) {
-        const input = document.getElementById(context === 'map' ? 'mapSearchInput' : 'butlerAddressInput');
-        const listEl = document.getElementById(`${context}AutocompleteList`);
-        const clearBtn = document.getElementById(`${context}SearchClearBtn`);
+      clearPlaceAutocomplete() {
+        const input = document.getElementById('mapSearchInput');
+        const listEl = document.getElementById('mapAutocompleteList');
+        const clearBtn = document.getElementById('mapSearchClearBtn');
         if (input) input.value = '';
         if (listEl) listEl.classList.add('hidden');
         if (clearBtn) clearBtn.classList.add('hidden');
       }
 
-      selectAutocompletePlace(context, idx) {
-        const feat = (this.currentAutocompleteResults[context] || [])[idx];
+      selectAutocompletePlace(idx) {
+        const feat = this.currentAutocompleteResults[idx];
         if (!feat) return;
         const [lon, lat] = feat.geometry.coordinates;
         const p = feat.properties || {};
-        const label = p.name || p.city || p.street || 'Destination';
-        this.clearPlaceAutocomplete(context);
-
-        if (context === 'map') {
-          this.map.lat = lat;
-          this.map.lon = lon;
-          this.map.zoom = 16.2;
-          this.renderMapCanvas();
-          this.toast('🗺️ Caméra centrée', label, 'info');
-        } else {
-          this.dispatchButlerTo(lat, lon, label, p.country, p.state, p.city || label);
-        }
+        this.clearPlaceAutocomplete();
+        this.state.player.lat = lat;
+        this.state.player.lon = lon;
+        this.map.lat = lat;
+        this.map.lon = lon;
+        this.map.zoom = 16.5;
+        this.saveState();
+        this.reverseGeocodeExact(lat, lon);
+        this.scanRealNearbyPlaces(true);
+        this.renderMapCanvas();
+        this.toast('🗺️ Position déplacée', p.name || p.city || 'Lieu sélectionné', 'info');
       }
 
-      dispatchButlerTo(lat, lon, destName, countryName, regionName, cityName) {
+      dispatchButlerTo(lat, lon, destName, country, region, city) {
         const today = new Date().toISOString().slice(0, 10);
         if (this.state.butler.lastResetDay !== today) {
           this.state.butler.lastResetDay = today;
@@ -2037,63 +1265,45 @@
         }
         if (this.state.butler.remainingToday <= 0) {
           sound.warn();
-          this.toast('🎩 Majordome fatigué', 'Plus d\'expéditions gratuites aujourd\'hui.', 'warn');
+          this.toast('🎩 Majordome fatigué', 'Plus de missions disponibles aujourd\'hui.', 'warn');
           return;
         }
-
-        const terr = this.detectTerritoryForCoords(lat, lon);
         this.state.butler.remainingToday -= 1;
         this.state.butler.activeUntil = Date.now() + 20 * 60 * 1000;
         this.state.butler.destName = destName;
         this.state.butler.lat = lat;
         this.state.butler.lon = lon;
-        this.state.butler.countryName = countryName || terr.countryName;
-        this.state.butler.regionName = regionName || terr.regionName;
-        this.state.butler.deptCode = terr.deptCode;
-        this.state.butler.deptName = terr.deptName;
-        this.state.butler.cityName = cityName || terr.cityName;
+        this.state.butler.countryName = country;
+        this.state.butler.regionName = region;
+        this.state.butler.cityName = city;
 
         this.map.lat = lat;
         this.map.lon = lon;
-        this.map.zoom = 16.0;
-        this.nearbyCache.key = '';
-        this.realOsmCache.key = '';
+        this.map.zoom = 16.5;
         sound.buy();
         this.saveState();
-        this.fetchRealNearbyOSM(true);
+        this.updateLocationUI();
+        this.scanRealNearbyPlaces(true);
         this.switchTab('map');
-        this.toast('🎩 Majordome déployé !', `En mission à ${destName} pendant 20 min.`, 'gold');
-      }
-
-      dispatchButlerFromInput() {
-        const input = document.getElementById('butlerAddressInput');
-        if (!input || !input.value.trim()) return;
-        this.onPlaceAutocompleteInput(input.value, 'butler');
+        this.toast('🎩 Majordome en mission !', `Scan des vrais magasins à ${destName}.`, 'gold');
       }
 
       switchTab(tab) {
         this.activeTab = tab;
-        const tabs = ['map', 'portfolio', 'butler', 'diplomacy', 'rivals', 'skills'];
-        for (const t of tabs) {
+        for (const t of ['map', 'portfolio', 'butler', 'skills']) {
           const sec = document.getElementById(`view-${t}`);
           const btn = document.getElementById(`tab-btn-${t}`);
           if (sec) sec.classList.toggle('hidden', t !== tab);
           if (btn) {
             btn.className = t === tab
-              ? 'tab-active flex-1 min-w-[54px] max-w-[160px] py-2 px-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold transition cursor-pointer flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5'
-              : 'flex-1 min-w-[54px] max-w-[160px] py-2 px-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold text-slate-300 hover:bg-white/5 transition cursor-pointer flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5';
+              ? 'tab-active flex-1 max-w-[180px] py-2 px-2 rounded-xl text-xs font-extrabold transition cursor-pointer flex items-center justify-center gap-1.5'
+              : 'flex-1 max-w-[180px] py-2 px-2 rounded-xl text-xs font-extrabold text-slate-300 hover:bg-white/5 transition cursor-pointer flex items-center justify-center gap-1.5';
           }
         }
         if (tab === 'map') requestAnimationFrame(() => this.renderMapCanvas());
         if (tab === 'portfolio') this.renderPortfolio();
         if (tab === 'butler') this.renderButler();
-        if (tab === 'diplomacy') this.renderDiplomacy();
-        if (tab === 'rivals') this.renderRivals();
         if (tab === 'skills') this.renderSkills();
-      }
-
-      onSearchOrFilterChange() {
-        this.renderAssetList();
       }
 
       renderAssetList() {
@@ -2101,23 +1311,17 @@
         if (!container) return;
 
         const eff = this.getEffectiveCoords();
-        const zoneBadge = document.getElementById('territorialZoneBadge');
-        if (zoneBadge) {
-          zoneBadge.textContent = `🌍 Zone actuelle : ${eff.countryName} • ${eff.regionName} • ${eff.deptName || eff.cityName}`;
-        }
-
         const query = (document.getElementById('assetSearchInput')?.value || '').toLowerCase().trim();
         const catFilter = document.getElementById('assetCatFilter')?.value || 'all';
         const sortMode = document.getElementById('assetSortSelect')?.value || 'distance';
 
-        let list = this.getAccessibleAssets();
+        let list = this.realAssets.map(a => ({
+          ...a,
+          distanceKm: haversineKm(eff.lat, eff.lon, a.lat, a.lon)
+        }));
 
-        if (catFilter === 'territory') {
-          list = list.filter(a => ['country', 'region', 'department'].includes(a.category));
-        } else if (catFilter === 'owned') {
+        if (catFilter === 'owned') {
           list = list.filter(a => Boolean(this.state.portfolio[a.id]));
-        } else if (catFilter === 'auctions') {
-          list = list.filter(a => Boolean(this.state.auctions[a.id]));
         } else if (catFilter !== 'all') {
           list = list.filter(a => a.category === catFilter);
         }
@@ -2125,42 +1329,41 @@
         if (query) {
           list = list.filter(a =>
             a.name.toLowerCase().includes(query) ||
-            a.categoryLabel.toLowerCase().includes(query) ||
-            (a.cityName || '').toLowerCase().includes(query)
+            a.categoryLabel.toLowerCase().includes(query)
           );
         }
 
         list.sort((a, b) => {
           if (sortMode === 'price_desc') return b.basePrice - a.basePrice;
           if (sortMode === 'price_asc') return a.basePrice - b.basePrice;
-          if (sortMode === 'yield_desc') return b.yieldRate - a.yieldRate;
-          if (sortMode === 'recent') return b.id - a.id;
           return (a.distanceKm || 0) - (b.distanceKm || 0);
         });
 
         const countEl = document.getElementById('nearbyRadiusCount');
-        if (countEl) countEl.textContent = `${list.length} actifs`;
+        if (countEl) countEl.textContent = `${list.length} lieux`;
 
         if (list.length === 0) {
-          container.innerHTML = `<div class="glass-card rounded-2xl p-4 text-center text-xs text-slate-400">Aucun actif trouvé pour ce filtre.</div>`;
+          container.innerHTML = `<div class="glass-card rounded-2xl p-5 text-center text-xs text-slate-400">
+            Aucun lieu affiché pour ce filtre.<br>Cliquez sur <strong>🔄 Scanner Vrais Magasins</strong> pour relancer la recherche GPS.
+          </div>`;
           return;
         }
 
         container.innerHTML = list.map(a => {
           const fin = this.getAssetFinances(a);
           const ownedPct = ((fin.sharesOwned / TOTAL_SHARES) * 100).toFixed(1);
-          const distStr = ['country', 'region', 'department'].includes(a.category)
-            ? 'Vous êtes dedans'
+          const distStr = a.category === 'territory'
+            ? 'Territoire actuel'
             : `${a.distanceKm < 1 ? Math.round(a.distanceKm * 1000) + ' m' : a.distanceKm.toFixed(1) + ' km'}`;
 
-          return `<div onclick="game.openPropertyModal(${a.id})"
-            class="glass-card hover:border-amber-400/50 rounded-2xl p-3 cursor-pointer transition flex items-center justify-between gap-2.5">
-            <div class="flex items-center gap-2.5 min-w-0">
+          return `<div onclick="game.focusAndOpenAsset('${a.id}')"
+            class="glass-card hover:border-amber-400/60 rounded-2xl p-3 cursor-pointer transition flex items-center justify-between gap-2.5">
+            <div class="flex items-center gap-3 min-w-0">
               <div class="w-10 h-10 rounded-xl bg-slate-950 border border-white/10 flex items-center justify-center text-lg shrink-0">${a.icon}</div>
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5">
                   <span class="text-xs font-extrabold text-white truncate">${a.name}</span>
-                  ${a.realOsm ? '<span class="px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 text-[9px] font-black shrink-0">RÉEL</span>' : ''}
+                  <span class="px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 text-[9px] font-black shrink-0">OSM</span>
                 </div>
                 <div class="text-[11px] text-slate-400 truncate mt-0.5">${a.categoryLabel} • ${distStr}</div>
                 ${fin.sharesOwned > 0 ? `<div class="text-[10px] font-extrabold text-amber-300 mt-0.5">♛ Détenu : ${ownedPct}% (+${fmtMoney(fin.myNetPerHour)}/h)</div>` : ''}
@@ -2174,10 +1377,22 @@
         }).join('');
       }
 
+      focusAndOpenAsset(assetId) {
+        const asset = this.getAssetById(assetId);
+        if (!asset) return;
+        if (asset.category !== 'territory') {
+          this.map.lat = asset.lat;
+          this.map.lon = asset.lon;
+          this.map.zoom = 17.5;
+          this.map.hoveredId = asset.id;
+          this.renderMapCanvas();
+        }
+        this.openPropertyModal(assetId);
+      }
+
       openPropertyModal(assetId) {
         const asset = this.getAssetById(assetId);
         if (!asset) return;
-        this.selectedAssetId = assetId;
         const fin = this.getAssetFinances(asset);
         const remainingShares = TOTAL_SHARES - fin.sharesOwned;
         const maxAffordable = Math.min(remainingShares, Math.floor(this.state.player.cash / fin.sharePrice));
@@ -2192,10 +1407,10 @@
               <div class="min-w-0">
                 <div class="flex items-center gap-2">
                   <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-amber-400/15 text-amber-300">${asset.categoryLabel}</span>
-                  <span class="text-xs text-amber-300">${'★'.repeat(asset.stars)}</span>
+                  <span class="text-xs text-amber-300">${'★'.repeat(asset.stars || 3)}</span>
                 </div>
                 <h3 class="text-base sm:text-lg font-black text-white truncate mt-0.5">${asset.name}</h3>
-                <p class="text-xs text-slate-400 truncate">${asset.cityName}, ${asset.countryName}</p>
+                <p class="text-xs text-slate-400 truncate">${asset.address || this.state.player.cityName}</p>
               </div>
             </div>
             <button onclick="game.closeModal()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white font-black cursor-pointer shrink-0">✕</button>
@@ -2207,7 +1422,7 @@
                 <div class="text-xs sm:text-sm font-black text-white mt-0.5 tabular-nums">${fmtMoney(asset.basePrice)}</div>
               </div>
               <div class="glass-card rounded-xl p-2.5">
-                <div class="text-[10px] text-slate-400 font-bold uppercase">Prix / Part (1‰)</div>
+                <div class="text-[10px] text-slate-400 font-bold uppercase">Prix / Part</div>
                 <div class="text-xs sm:text-sm font-black text-amber-300 mt-0.5 tabular-nums">${fmtMoney(fin.sharePrice)}</div>
               </div>
               <div class="glass-card rounded-xl p-2.5">
@@ -2219,25 +1434,25 @@
             ${remainingShares > 0 ? `
             <div class="glass-card gold-border rounded-2xl p-3.5 space-y-2.5">
               <div class="flex items-center justify-between text-xs">
-                <span class="font-extrabold text-white">Acquérir des parts</span>
-                <span class="text-slate-400">Achetable avec votre Cash : <strong class="text-emerald-400">${maxAffordable} parts</strong></span>
+                <span class="font-extrabold text-white">Acheter des parts</span>
+                <span class="text-slate-400">Max achetable : <strong class="text-emerald-400">${maxAffordable} parts</strong></span>
               </div>
               <div class="grid grid-cols-3 gap-2">
-                <button onclick="game.buyShares(${asset.id}, 1)" class="py-2 px-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs cursor-pointer">
+                <button onclick="game.buyShares('${asset.id}', 1)" class="py-2 px-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs cursor-pointer">
                   +1 part<br><span class="text-[10px]">${fmtMoney(fin.sharePrice)}</span>
                 </button>
-                <button onclick="game.buyShares(${asset.id}, 10)" class="py-2 px-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs cursor-pointer">
+                <button onclick="game.buyShares('${asset.id}', 10)" class="py-2 px-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs cursor-pointer">
                   +10 parts<br><span class="text-[10px]">${fmtMoney(fin.sharePrice * 10)}</span>
                 </button>
-                <button onclick="game.buyShares(${asset.id}, ${Math.max(1, maxAffordable)})" class="py-2 px-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs cursor-pointer">
+                <button onclick="game.buyShares('${asset.id}', ${Math.max(1, maxAffordable)})" class="py-2 px-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs cursor-pointer">
                   Max (${Math.max(1, maxAffordable)})<br><span class="text-[10px]">${fmtMoney(fin.sharePrice * Math.max(1, maxAffordable))}</span>
                 </button>
               </div>
-            </div>` : `<div class="p-3 rounded-xl bg-amber-400/15 border border-amber-400/30 text-xs font-extrabold text-amber-300 text-center">♛ Vous détenez 100% de cet actif !</div>`}
+            </div>` : `<div class="p-3 rounded-xl bg-amber-400/15 border border-amber-400/30 text-xs font-extrabold text-amber-300 text-center">♛ Vous possédez 100% de ce lieu !</div>`}
 
             ${fin.sharesOwned > 0 ? `
             <div class="space-y-2">
-              <div class="text-xs font-black text-white">⚡ Rénovations &amp; Valorisation</div>
+              <div class="text-xs font-black text-white">⚡ Rénovations</div>
               <div class="grid grid-cols-1 gap-2">
                 ${UPGRADE_MODULES.map(mod => {
                   const installed = fin.upgrades.includes(mod.id);
@@ -2249,14 +1464,14 @@
                     </div>
                     ${installed
                       ? `<span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 text-[11px] font-black">✓ Installé</span>`
-                      : `<button onclick="game.installUpgrade(${asset.id}, '${mod.id}')" class="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-[11px] cursor-pointer">${fmtMoney(upgCost)}</button>`}
+                      : `<button onclick="game.installUpgrade('${asset.id}', '${mod.id}')" class="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-[11px] cursor-pointer">${fmtMoney(upgCost)}</button>`}
                   </div>`;
                 }).join('')}
               </div>
             </div>
             <div class="pt-2 border-t border-white/10 flex items-center justify-between">
-              <span class="text-xs text-slate-400">Revendre vos parts (95% valeur)</span>
-              <button onclick="game.sellShares(${asset.id}, ${fin.sharesOwned})" class="px-3 py-1.5 rounded-xl bg-rose-600/80 hover:bg-rose-500 text-white font-black text-xs cursor-pointer">
+              <span class="text-xs text-slate-400">Revendre vos parts (95%)</span>
+              <button onclick="game.sellShares('${asset.id}', ${fin.sharesOwned})" class="px-3 py-1.5 rounded-xl bg-rose-600/80 hover:bg-rose-500 text-white font-black text-xs cursor-pointer">
                 Vendre tout (${fmtMoney(fin.sharePrice * fin.sharesOwned * 0.95)})
               </button>
             </div>` : ''}
@@ -2268,26 +1483,26 @@
       closeModal() {
         const backdrop = document.getElementById('propertyModalBackdrop');
         if (backdrop) backdrop.classList.add('hidden');
-        this.selectedAssetId = null;
       }
 
       renderPortfolio() {
         const summary = this.getEmpireSummary();
         document.getElementById('portTotalValue').textContent = fmtMoney(summary.portfolioValue);
         document.getElementById('portGrossHour').textContent = `+${fmtMoney(summary.grossHour)} / h`;
-        document.getElementById('portCostHour').textContent = `-${fmtMoney(summary.upkeepHour + summary.dividendHour)} / h`;
+        document.getElementById('portCostHour').textContent = `-${fmtMoney(summary.upkeepHour)} / h`;
         document.getElementById('portSlotsSummary').textContent = `${summary.ownedCount} / ${this.getMaxPropertySlots()}`;
 
         const listEl = document.getElementById('portfolioListContainer');
         const ids = Object.keys(this.state.portfolio);
         if (ids.length === 0) {
-          listEl.innerHTML = `<div class="glass-card rounded-2xl p-6 text-center text-sm text-slate-400">Vous ne possédez encore aucun bien. Explorez la carte pour acheter vos premières parts !</div>`;
+          listEl.innerHTML = `<div class="glass-card rounded-2xl p-6 text-center text-sm text-slate-400">Aucun bien détenu pour le moment.</div>`;
           return;
         }
-        listEl.innerHTML = ids.map(idStr => {
-          const a = this.getAssetById(Number(idStr));
+        listEl.innerHTML = ids.map(id => {
+          const a = this.getAssetById(id);
+          if (!a) return '';
           const fin = this.getAssetFinances(a);
-          return `<div onclick="game.openPropertyModal(${a.id})" class="glass-card hover:border-amber-400/50 rounded-2xl p-3.5 cursor-pointer flex items-center justify-between gap-3">
+          return `<div onclick="game.openPropertyModal('${a.id}')" class="glass-card hover:border-amber-400/50 rounded-2xl p-3.5 cursor-pointer flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
               <span class="text-2xl">${a.icon}</span>
               <div class="min-w-0">
@@ -2310,178 +1525,28 @@
           dash.innerHTML = `
             <div class="flex items-center justify-between gap-3">
               <div>
-                <h2 class="text-base sm:text-lg font-black text-white">🎩 Majordome &amp; Expéditions Mondiales</h2>
-                <p class="text-xs text-slate-400 mt-1">Envoyez votre majordome acheter des biens à l'autre bout du monde pendant 20 minutes.</p>
+                <h2 class="text-lg font-black text-white">🎩 Majordome &amp; Expéditions</h2>
+                <p class="text-xs text-slate-400 mt-1">Déployez votre majordome dans n'importe quelle ville pour scanner et acheter ses vrais magasins.</p>
               </div>
               <span class="px-3 py-1.5 rounded-xl bg-amber-400/20 border border-amber-400/40 text-amber-300 font-black text-xs shrink-0">
-                ${this.state.butler.remainingToday} / 4 missions restantes
+                ${this.state.butler.remainingToday} / 4 missions
               </span>
             </div>
             ${eff.active ? `<div class="p-3 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-xs text-emerald-300 font-bold">
-              ✈️ En mission à <strong>${eff.destName}</strong> • Temps restant : ${fmtTime(eff.remainingMs / 1000)}
+              ✈️ En mission à <strong>${eff.destName}</strong> • Restant : ${fmtTime(eff.remainingMs / 1000)}
             </div>` : ''}
           `;
         }
         const grid = document.getElementById('butlerPresetsGrid');
         if (grid) {
-          grid.innerHTML = BUTLER_PRESETS.map((p, idx) => `
+          grid.innerHTML = BUTLER_PRESETS.map(p => `
             <button onclick="game.dispatchButlerTo(${p.lat}, ${p.lon}, '${p.name.replace(/'/g, "\\'")}', '${p.country}', '${p.region}', '${p.city.replace(/'/g, "\\'")}')"
-              class="glass-card hover:border-amber-400 rounded-2xl p-3 text-left cursor-pointer transition">
+              class="glass-card hover:border-amber-400 rounded-2xl p-3.5 text-left cursor-pointer transition">
               <div class="text-xs font-black text-white">${p.name}</div>
               <div class="text-[11px] text-slate-400 mt-0.5">${p.country}</div>
             </button>
           `).join('');
         }
-      }
-
-      renderDiplomacy() {
-        const summary = this.getEmpireSummary();
-        const ipoCard = document.getElementById('ipoDashboardCard');
-        if (ipoCard) {
-          ipoCard.innerHTML = `
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <h2 class="text-base font-black text-white">📈 Introduction en Bourse (IPO — THBT)</h2>
-                <p class="text-xs text-slate-400 mt-0.5">Disponible dès ${fmtMoney(IPO_THRESHOLD)} de patrimoine net. Patrimoine actuel : <strong class="text-white">${fmtMoney(summary.netWorth)}</strong>.</p>
-              </div>
-              ${this.state.ipo.listed
-                ? `<span class="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 font-black text-xs">✓ Coté en Bourse</span>`
-                : `<button onclick="game.launchIPO()" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs cursor-pointer">Lancer l'IPO (+300 000 €)</button>`}
-            </div>
-          `;
-        }
-        this.refreshDiplomacyCandidates();
-      }
-
-      launchIPO() {
-        const summary = this.getEmpireSummary();
-        if (summary.netWorth < IPO_THRESHOLD) {
-          sound.warn();
-          this.toast('📉 Patrimoine insuffisant', `Atteignez ${fmtMoney(IPO_THRESHOLD)} de patrimoine net.`, 'warn');
-          return;
-        }
-        this.state.ipo.listed = true;
-        this.state.player.cash += 300000;
-        sound.gavel();
-        this.saveState();
-        this.renderAll();
-        this.toast('🎉 IPO Réussie !', '+300 000 € levés en Bourse !', 'gold');
-      }
-
-      refreshDiplomacyCandidates() {
-        const grid = document.getElementById('cartelCandidatesGrid');
-        if (!grid) return;
-        this.state.diplomacySeed = (this.state.diplomacySeed || 1) + 1;
-        const items = [0, 1, 2].map(i => {
-          const m = this.getMagnateProfile(this.state.diplomacySeed * 37 + i * 19);
-          const arch = CARTEL_ARCHETYPES[i % CARTEL_ARCHETYPES.length];
-          return `<div class="glass-card rounded-2xl p-3 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-black text-white">${m.name}</span>
-              <span class="text-[10px] px-2 py-0.5 rounded border ${m.badgeColor}">${m.tier}</span>
-            </div>
-            <div class="text-[11px] text-emerald-400 font-bold">${arch.bonusLabel}</div>
-            <button onclick="game.recruitAlly('${m.name.replace(/'/g, "\\'")}', ${arch.incomeMult})" class="w-full py-1.5 rounded-xl bg-purple-500 hover:bg-purple-400 text-white font-black text-xs cursor-pointer">
-              🤝 Nouer une alliance
-            </button>
-          </div>`;
-        }).join('');
-        grid.innerHTML = items;
-      }
-
-      recruitAlly(name, incomeMult) {
-        if (this.state.cartel.allies.length >= 3) {
-          sound.warn();
-          this.toast('🤝 Cartel complet', 'Maximum 3 alliés actifs simultanément.', 'warn');
-          return;
-        }
-        this.state.cartel.allies.push({ name, incomeMult });
-        document.getElementById('cartelCountBadge').textContent = `${this.state.cartel.allies.length} / 3 alliés actifs`;
-        sound.coin();
-        this.saveState();
-        this.toast('🤝 Alliance signée !', `${name} rejoint votre cartel.`, 'success');
-      }
-
-      refreshAuctionRoomShowcase() {
-        const base = Math.floor(Date.now() / 60000);
-        this.auctionRoomIds = [0, 1, 2].map(i => CITY_START_ID + ((base + i * 3) % 12));
-        this.renderRivals();
-      }
-
-      renderRivals() {
-        const grid = document.getElementById('auctionRoomGrid');
-        if (grid) {
-          grid.innerHTML = this.auctionRoomIds.map(id => {
-            const a = this.getAssetById(id);
-            if (!a) return '';
-            const fin = this.getAssetFinances(a);
-            return `<div class="glass-card rounded-2xl p-3.5 space-y-2">
-              <div class="flex items-center gap-2">
-                <span class="text-xl">${a.icon}</span>
-                <div class="min-w-0">
-                  <div class="text-xs font-black text-white truncate">${a.name}</div>
-                  <div class="text-[10px] text-slate-400">${a.deptName || a.countryName}</div>
-                </div>
-              </div>
-              <div class="text-xs font-extrabold text-amber-300 tabular-nums">Mise actuelle : ${fmtMoney(fin.sharePrice * 10)} (10 parts)</div>
-              <button onclick="game.openPropertyModal(${a.id})" class="w-full py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs cursor-pointer">
-                🔨 Enchérir / Acheter
-              </button>
-            </div>`;
-          }).join('');
-        }
-
-        const lb = document.getElementById('rivalsLeaderboardList');
-        if (lb) {
-          const topIds = [1, 4, 9, 15, 22];
-          lb.innerHTML = topIds.map((id, idx) => {
-            const m = this.getMagnateProfile(id);
-            return `<div class="glass-card rounded-xl px-3 py-2 flex items-center justify-between text-xs">
-              <span class="font-extrabold text-white">#${idx + 1} ${m.name}</span>
-              <span class="font-black text-amber-300 tabular-nums">${fmtMoney(m.netWorth)}</span>
-            </div>`;
-          }).join('');
-        }
-      }
-
-      generateIncomingOffer(manual = false) {
-        if (manual) this.toast('📩 Marché calme', 'Aucune offre hostile reçue pour le moment.', 'info');
-      }
-
-      ensureFlashDrop() {
-        if (!this.state.flashDrop || this.state.flashDrop.expiresAt < Date.now()) {
-          this.triggerFlashDrop(false);
-        }
-      }
-
-      triggerFlashDrop(notify = true) {
-        const targetId = CITY_START_ID + (Math.floor(Math.random() * 12));
-        const asset = this.getAssetById(targetId);
-        if (!asset) return;
-        this.state.flashDrop = {
-          assetId: targetId,
-          expiresAt: Date.now() + 90 * 1000
-        };
-        const banner = document.getElementById('flashDropBanner');
-        const txt = document.getElementById('flashDropText');
-        if (banner) banner.classList.remove('hidden');
-        if (txt) txt.textContent = `${asset.name} (${asset.deptName}) en saisie flash !`;
-        if (notify) {
-          sound.flashAlert();
-          this.toast('⚡ Saisie Flash !', `${asset.name} disponible immédiatement.`, 'gold');
-        }
-      }
-
-      teleportToFlashDrop() {
-        if (!this.state.flashDrop) return;
-        const a = this.getAssetById(this.state.flashDrop.assetId);
-        if (!a) return;
-        this.switchTab('map');
-        this.map.lat = a.lat;
-        this.map.lon = a.lon;
-        this.map.zoom = 14.5;
-        this.renderMapCanvas();
-        this.openPropertyModal(a.id);
       }
 
       renderSkills() {
@@ -2509,7 +1574,6 @@
         const sk = SKILLS_CATALOG.find(s => s.id === skillId);
         if (!sk) return;
         const lvl = this.state.skills[skillId] || 0;
-        if (lvl >= sk.maxLevel) return;
         const cost = Math.round(sk.baseCost * Math.pow(1.35, lvl));
         if (this.state.player.coins < cost) {
           sound.warn();
@@ -2522,19 +1586,17 @@
         this.saveState();
         this.renderAll();
         this.renderSkills();
-        this.toast('🎓 Talent amélioré !', `${sk.name} passe niveau ${lvl + 1}.`, 'gold');
+        this.toast('🎓 Talent amélioré', `${sk.name} niveau ${lvl + 1}`, 'gold');
       }
 
       renderHUD() {
         const lvlInfo = this.getLevelInfo();
         const summary = this.getEmpireSummary();
-        const rankInfo = this.getWorldRankInfo(summary.netWorth);
         const cap = this.getCashCap();
         const capPct = Math.min(100, Math.round((this.state.player.cash / cap) * 100));
 
         document.getElementById('hudLevelBadge').textContent = `N.${lvlInfo.level}`;
         document.getElementById('hudRankTitle').textContent = lvlInfo.title;
-        document.getElementById('hudWorldRank').textContent = `#${rankInfo.rank.toLocaleString('fr-FR')} / ${rankInfo.total.toLocaleString('fr-FR')}`;
         document.getElementById('hudXpBar').style.width = `${Math.min(100, Math.round((lvlInfo.xp / lvlInfo.needed) * 100))}%`;
         document.getElementById('hudXpText').textContent = `${lvlInfo.xp} / ${lvlInfo.needed} XP`;
 
@@ -2549,29 +1611,13 @@
         document.getElementById('hudCoins').textContent = this.state.player.coins.toLocaleString('fr-FR');
         document.getElementById('hudEmpireValue').textContent = fmtMoney(summary.netWorth);
         document.getElementById('hudNetPerHour').textContent = `${summary.netHour >= 0 ? '+' : ''}${fmtMoney(summary.netHour)} / h`;
-        document.getElementById('mapButlerBadge').textContent = `Majordome (${this.state.butler.remainingToday}/4)`;
       }
 
       renderAll() {
         this.renderHUD();
+        this.updateLocationUI();
         this.renderAssetList();
         this.renderMapCanvas();
-      }
-
-      startLoops() {
-        setInterval(() => {
-          this.renderHUD();
-          if (this.state.flashDrop) {
-            const rem = Math.max(0, (this.state.flashDrop.expiresAt - Date.now()) / 1000);
-            const tEl = document.getElementById('flashDropTimer');
-            if (tEl) tEl.textContent = fmtTime(rem);
-            if (rem <= 0) {
-              const b = document.getElementById('flashDropBanner');
-              if (b) b.classList.add('hidden');
-              this.state.flashDrop = null;
-            }
-          }
-        }, 1000);
       }
 
       toast(title, message, type = 'info') {
@@ -2587,7 +1633,7 @@
         el.className = `pointer-events-auto rounded-2xl border ${colors[type] || colors.info} p-3 shadow-2xl backdrop-blur-xl animate-modal`;
         el.innerHTML = `<div class="text-xs font-black text-white">${title}</div><div class="text-[11px] text-slate-300 mt-0.5">${message}</div>`;
         container.appendChild(el);
-        setTimeout(() => el.remove(), 4200);
+        setTimeout(() => el.remove(), 4000);
       }
     }
 
