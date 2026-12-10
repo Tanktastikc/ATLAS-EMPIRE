@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#050811" />
-  <title>LANDLORD TYCOON — Radar 2km, Majordome & Conglomérat IA</title>
+  <title>LANDLORD TYCOON — Radar 1,5 km, Majordome & Conglomérat IA</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -104,7 +104,7 @@
   <!-- ZONE CENTRALE -->
   <main class="relative flex-1 min-h-0 overflow-hidden">
 
-    <!-- VUE 1 : CARTE HD & RADAR 2 KM -->
+    <!-- VUE 1 : CARTE HD & RADAR 1,5 KM -->
     <section id="view-map" class="w-full h-full flex flex-col lg:flex-row overflow-hidden">
       <div class="relative flex-1 min-h-[45%] lg:h-full bg-[#060B19]">
         <canvas id="cityCanvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
@@ -117,7 +117,7 @@
           </button>
           <button onclick="game.refreshRealPlacesNow()"
             class="px-3 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs shadow-lg cursor-pointer flex items-center gap-1.5 shrink-0">
-            <span>🔄</span><span>Scanner 2 km</span>
+            <span>🔄</span><span>Scanner 1,5 km</span>
           </button>
           <button id="mapStyleToggleBtn" onclick="game.cycleMapStyle()"
             class="px-3 py-1.5 rounded-xl glass-card hover:border-amber-400/50 text-amber-300 font-extrabold text-xs shadow-lg cursor-pointer shrink-0">
@@ -155,7 +155,7 @@
       <aside class="w-full lg:w-[420px] h-[55%] lg:h-full glass-panel border-t lg:border-t-0 lg:border-l border-white/10 flex flex-col shrink-0 min-h-0">
         <div class="p-3 border-b border-white/10 space-y-2 shrink-0">
           <div class="flex items-center justify-between text-xs gap-2">
-            <span id="radarSourceLabel" class="font-extrabold text-emerald-400 truncate">📡 Scan OpenStreetMap (2 km)...</span>
+            <span id="radarSourceLabel" class="font-extrabold text-emerald-400 truncate">📡 Scan OpenStreetMap (1,5 km)...</span>
             <span id="nearbyRadiusCount" class="text-slate-300 font-bold tabular-nums shrink-0">0 lieu</span>
           </div>
           <div id="territorialZoneBadge" class="text-[11px] text-amber-300 font-semibold truncate">
@@ -167,7 +167,7 @@
           <div class="grid grid-cols-2 gap-1.5">
             <select id="assetCatFilter" onchange="game.renderAssetList()"
               class="bg-slate-950 border border-white/15 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-200 focus:outline-none focus:border-amber-400 cursor-pointer">
-              <option value="all">🌐 Tous les lieux (≤ 2 km)</option>
+              <option value="all">🌐 Tous les lieux (≤ 1,5 km)</option>
               <option value="retail">🛍️ Magasins &amp; Restos</option>
               <option value="landmark">🗿 Monuments &amp; Parcs</option>
               <option value="street">🛣️ Rues &amp; Avenues</option>
@@ -219,7 +219,7 @@
         <div class="glass-card rounded-2xl p-5 space-y-3 relative">
           <div>
             <h3 class="text-base font-black text-white">📍 Envoyer le majordome à n'importe quelle adresse</h3>
-            <p class="text-xs text-slate-400 mt-0.5">Tapez une rue, un monument, un quartier ou une ville pour obtenir des suggestions en direct et scanner un rayon de 2 km.</p>
+            <p class="text-xs text-slate-400 mt-0.5">Tapez une rue, un monument, un quartier ou une ville pour obtenir des suggestions en direct et scanner un rayon de 1,5 km.</p>
           </div>
           <div class="relative">
             <div class="flex items-center bg-slate-950 border border-amber-400/40 rounded-2xl px-3.5 py-2.5 focus-within:border-amber-400 shadow-lg">
@@ -289,7 +289,7 @@
   <!-- BARRE DE NAVIGATION -->
   <nav class="glass-panel border-t border-white/10 px-1.5 sm:px-4 pt-1.5 safe-bottom-nav flex items-center justify-around gap-1 z-30 shrink-0">
     <button id="tab-btn-map" onclick="game.switchTab('map')" class="tab-active flex-1 max-w-[160px] py-2 px-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold transition cursor-pointer flex items-center justify-center gap-1">
-      <span>🗺️</span><span>Carte 2km</span>
+      <span>🗺️</span><span>Carte 1,5km</span>
     </button>
     <button id="tab-btn-portfolio" onclick="game.switchTab('portfolio')" class="flex-1 max-w-[160px] py-2 px-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold text-slate-300 hover:bg-white/5 transition cursor-pointer flex items-center justify-center gap-1">
       <span>🏢</span><span>Mes Biens</span>
@@ -314,9 +314,9 @@
   <div id="toastContainer" class="fixed top-20 right-3 left-3 sm:left-auto sm:w-96 flex flex-col gap-2 z-50 pointer-events-none"></div>
 
   <script>
-    const STORAGE_KEY = 'landlord_tycoon_real_osm_v11';
+    const STORAGE_KEY = 'landlord_tycoon_real_osm_v12';
     const TOTAL_SHARES = 1000;
-    const GPS_RADIUS_KM = 2.0;
+    const GPS_RADIUS_KM = 1.5;
 
     class SoundEngine {
       constructor() { this.ctx = null; this.muted = false; }
@@ -444,7 +444,7 @@
       { id: 'ai_5', tier: 'Souverain', name: 'Marcus Sterling', avatar: '🎩', specialty: 'Banque d’Affaires', minLevel: 14, minNetWorth: 120000000, retainerFee: 12000000, coFundPct: 24, yieldBonus: 0.11, power: '61 Md€', motto: 'Le sommet de la finance mondiale a un prix.' }
     ];
 
-    // Monuments & Pays achetables en commun via le Conglomérat (avec niveau minimum requis)
+    // Monuments & Pays achetables en commun via le Conglomérat
     const CONGLOMERATE_TARGETS = [
       { id: 'cong_eiffel', name: 'Tour Eiffel (Paris)', minLevel: 3, category: 'landmark', categoryLabel: 'Monument Mondial', icon: '🗼', lat: 48.8584, lon: 2.2945, basePrice: 85000000, yieldRate: 0.145, upkeepRate: 0.018, stars: 5 },
       { id: 'cong_colisee', name: 'Colisée de Rome', minLevel: 4, category: 'landmark', categoryLabel: 'Monument Mondial', icon: '🏟️', lat: 41.8902, lon: 12.4922, basePrice: 95000000, yieldRate: 0.14, upkeepRate: 0.017, stars: 5 },
@@ -465,7 +465,7 @@
         this.map = {
           lat: this.state.player.lat,
           lon: this.state.player.lon,
-          zoom: 15.6,
+          zoom: 15.8,
           dragging: false,
           dragMoved: false,
           lastX: 0,
@@ -514,7 +514,7 @@
             cityName: null
           },
           conglomerate: {
-            selectedAiIds: [] // Vide par défaut : il faut débloquer et payer les IA
+            selectedAiIds: []
           },
           portfolio: {},
           savedAssets: {},
@@ -589,14 +589,14 @@
           this.state.player.lon = longitude;
           this.map.lat = latitude;
           this.map.lon = longitude;
-          this.map.zoom = 15.6;
+          this.map.zoom = 15.8;
           this.saveState();
           this.renderMapCanvas();
           this.reverseGeocodeExact(latitude, longitude);
           this.scanRealNearbyPlaces(true);
           if (!silent) {
             sound.coin();
-            this.toast('📡 GPS Verrouillé', `Radar 2 km centré (±${Math.round(accuracy)} m)`, 'success');
+            this.toast('📡 GPS Verrouillé', `Radar 1,5 km centré (±${Math.round(accuracy)} m)`, 'success');
           }
         };
 
@@ -661,8 +661,8 @@
         const acc = this.gpsAccuracyMeters ? ` (±${Math.round(this.gpsAccuracyMeters)} m)` : '';
         if (pill) {
           pill.textContent = eff.active
-            ? `🎩 Majordome (2 km) : ${eff.destName}`
-            : `📍 ${this.exactAddressLabel || eff.cityName}${acc} • Rayon 2 km`;
+            ? `🎩 Majordome (1,5 km) : ${eff.destName}`
+            : `📍 ${this.exactAddressLabel || eff.cityName}${acc} • Rayon 1,5 km`;
         }
         if (zoneBadge) {
           const parts = [eff.countryName, eff.regionName, eff.deptName, eff.cityName].filter(Boolean);
@@ -670,12 +670,13 @@
         }
       }
 
+      // Double anneau haute densité sur rayon optimal de 1,5 km (1500 m)
       async scanRealNearbyPlaces(force = false) {
         if (this.isScanning && !force) return;
         this.isScanning = true;
         const eff = this.getEffectiveCoords();
         const label = document.getElementById('radarSourceLabel');
-        if (label) label.textContent = '📡 Recherche des vrais lieux (≤ 2 km)...';
+        if (label) label.textContent = '📡 Scan haute densité (≤ 1,5 km)...';
 
         const seen = new Set();
         const list = [];
@@ -717,7 +718,8 @@
           const clean = String(name || '').trim();
           if (!clean || clean.length < 2) return;
           if (haversineKm(eff.lat, eff.lon, itemLat, itemLon) > GPS_RADIUS_KM) return;
-          const normKey = `${clean.toLowerCase()}_${itemLat.toFixed(4)}`;
+
+          const normKey = `${clean.toLowerCase()}_${itemLat.toFixed(3)}_${itemLon.toFixed(3)}`;
           if (seen.has(normKey)) return;
           seen.add(normKey);
 
@@ -742,78 +744,107 @@
           list.push(asset);
         };
 
-        const query = `[out:json][timeout:12];(
-          node(around:2000,${eff.lat},${eff.lon})["name"]["shop"];
-          node(around:2000,${eff.lat},${eff.lon})["name"]["amenity"];
-          way(around:2000,${eff.lat},${eff.lon})["name"]["leisure"];
-          way(around:2000,${eff.lat},${eff.lon})["name"]["tourism"];
-          way(around:1200,${eff.lat},${eff.lon})["name"]["highway"~"^(primary|secondary|tertiary|residential|pedestrian)$"];
-        );out center 180;`;
-
-        const endpoints = [
-          'https://overpass-api.de/api/interpreter',
-          'https://overpass.kumi.systems/api/interpreter'
-        ];
-
-        for (const url of endpoints) {
-          try {
-            const resp = await fetch(url, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-              body: 'data=' + encodeURIComponent(query)
-            });
-            if (resp.ok) {
-              const json = await resp.json();
-              if (json && Array.isArray(json.elements) && json.elements.length > 0) {
-                for (const el of json.elements) {
-                  const tags = el.tags || {};
-                  const itemLat = el.lat ?? el.center?.lat;
-                  const itemLon = el.lon ?? el.center?.lon;
-                  if (tags.name && itemLat && itemLon) {
-                    pushRealAsset(`osm_${el.type}_${el.id}`, tags.name, tags, itemLat, itemLon);
-                  }
-                }
-                break;
-              }
-            }
-          } catch (e) {}
-        }
-
-        if (list.length <= 5) {
-          const keywords = ['boulangerie', 'restaurant', 'supermarché', 'pharmacie', 'café', 'banque', 'parc', 'rue'];
-          await Promise.all(keywords.map(async (kw) => {
+        const runOverpass = async (query) => {
+          const endpoints = [
+            'https://overpass-api.de/api/interpreter',
+            'https://overpass.kumi.systems/api/interpreter'
+          ];
+          for (const url of endpoints) {
             try {
-              const r = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(kw)}&lat=${eff.lat}&lon=${eff.lon}&limit=10`);
-              if (!r.ok) return;
-              const d = await r.json();
-              for (const f of (d.features || [])) {
-                const coords = f.geometry?.coordinates;
-                const p = f.properties || {};
-                if (!coords || !p.name) continue;
-                const [pLon, pLat] = coords;
-                const tags = {
-                  shop: p.osm_key === 'shop' ? p.osm_value : undefined,
-                  amenity: p.osm_key === 'amenity' ? p.osm_value : undefined,
-                  leisure: p.osm_key === 'leisure' ? p.osm_value : undefined,
-                  highway: p.osm_key === 'highway' ? p.osm_value : undefined,
-                  'addr:street': p.street,
-                  'addr:housenumber': p.housenumber
-                };
-                pushRealAsset(`ph_${p.osm_id || hashString(p.name + pLat)}`, p.name, tags, pLat, pLon);
+              const resp = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: 'data=' + encodeURIComponent(query)
+              });
+              if (resp.ok) {
+                const json = await resp.json();
+                if (json && Array.isArray(json.elements) && json.elements.length > 0) {
+                  for (const el of json.elements) {
+                    const tags = el.tags || {};
+                    const itemLat = el.lat ?? el.center?.lat;
+                    const itemLon = el.lon ?? el.center?.lon;
+                    if (tags.name && itemLat && itemLon) {
+                      pushRealAsset(`osm_${el.type}_${el.id}`, tags.name, tags, itemLat, itemLon);
+                    }
+                  }
+                  return true;
+                }
               }
             } catch (e) {}
-          }));
+          }
+          return false;
+        };
+
+        // Passe 1 : Cœur proche (750 m) — rapide et exhaustif
+        const innerQuery = `[out:json][timeout:14];(
+          nwr(around:750,${eff.lat},${eff.lon})["name"]["shop"];
+          nwr(around:750,${eff.lat},${eff.lon})["name"]["amenity"];
+          way(around:750,${eff.lat},${eff.lon})["name"]["highway"~"^(primary|secondary|tertiary|residential|pedestrian)$"];
+        );out center 220;`;
+
+        // Passe 2 : Couronne 1,5 km (1500 m) — commerces, restos, parcs, monuments et axes
+        const outerQuery = `[out:json][timeout:16];(
+          nwr(around:1500,${eff.lat},${eff.lon})["name"]["shop"];
+          nwr(around:1500,${eff.lat},${eff.lon})["name"]["amenity"~"^(restaurant|cafe|bar|pub|fast_food|pharmacy|bank|cinema|theatre|hotel)$"];
+          nwr(around:1500,${eff.lat},${eff.lon})["name"]["leisure"];
+          nwr(around:1500,${eff.lat},${eff.lon})["name"]["tourism"];
+          way(around:1500,${eff.lat},${eff.lon})["name"]["highway"~"^(primary|secondary|tertiary|pedestrian)$"];
+        );out center 320;`;
+
+        await Promise.all([runOverpass(innerQuery), runOverpass(outerQuery)]);
+
+        // Secours garanti via Photon sur 5 points du cercle de 1,5 km si Overpass saturé
+        if (list.length <= 15) {
+          const offsets = [
+            [0, 0],
+            [0.008, 0],
+            [-0.008, 0],
+            [0, 0.011],
+            [0, -0.011]
+          ];
+          const keywords = ['boulangerie', 'restaurant', 'supermarché', 'pharmacie', 'café', 'parc', 'avenue'];
+          await Promise.all(offsets.flatMap(([dLat, dLon]) =>
+            keywords.map(async (kw) => {
+              try {
+                const r = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(kw)}&lat=${eff.lat + dLat}&lon=${eff.lon + dLon}&limit=8`);
+                if (!r.ok) return;
+                const d = await r.json();
+                for (const f of (d.features || [])) {
+                  const coords = f.geometry?.coordinates;
+                  const p = f.properties || {};
+                  if (!coords || !p.name) continue;
+                  const [pLon, pLat] = coords;
+                  const tags = {
+                    shop: p.osm_key === 'shop' ? p.osm_value : undefined,
+                    amenity: p.osm_key === 'amenity' ? p.osm_value : undefined,
+                    leisure: p.osm_key === 'leisure' ? p.osm_value : undefined,
+                    highway: p.osm_key === 'highway' ? p.osm_value : undefined,
+                    'addr:street': p.street,
+                    'addr:housenumber': p.housenumber
+                  };
+                  pushRealAsset(`ph_${p.osm_id || hashString(p.name + pLat)}`, p.name, tags, pLat, pLon);
+                }
+              } catch (e) {}
+            })
+          ));
         }
 
-        this.realAssets = list;
+        // Tri par proximité avant plafonnement
+        list.sort((a, b) => {
+          if (a.category === 'territory') return -1;
+          if (b.category === 'territory') return 1;
+          return haversineKm(eff.lat, eff.lon, a.lat, a.lon) - haversineKm(eff.lat, eff.lon, b.lat, b.lon);
+        });
+
+        this.realAssets = list.slice(0, 260);
         this.isScanning = false;
         this.saveState();
 
         if (label) {
-          const realCount = list.filter(x => x.category !== 'territory').length;
+          const realCount = this.realAssets.filter(x => x.category !== 'territory').length;
           label.textContent = realCount > 0
-            ? `📡 ${realCount} vrais lieux trouvés (≤ 2 km)`
-            : '⚠️ Aucun lieu OSM reçu — cliquez sur Scanner 2 km';
+            ? `📡 ${realCount} vrais lieux trouvés (≤ 1,5 km)`
+            : '⚠️ Aucun lieu OSM reçu — cliquez sur Scanner 1,5 km';
         }
         this.renderAssetList();
         this.renderMapCanvas();
@@ -858,7 +889,7 @@
       refreshRealPlacesNow() {
         sound.coin();
         this.scanRealNearbyPlaces(true);
-        this.toast('🔄 Scan 2 km en cours', 'Recherche des vrais magasins, monuments et rues dans un rayon de 2 km...', 'info');
+        this.toast('🔄 Scan 1,5 km en cours', 'Recherche haute densité des vrais magasins, monuments et rues...', 'info');
       }
 
       getAssetById(id) {
@@ -868,7 +899,7 @@
           || null;
       }
 
-      // === LOGIQUE CONGLOMÉRAT ÉQUILIBRÉE (12 IA -> 3 PARTENAIRES AVEC PRÉREQUIS) ===
+      // === LOGIQUE CONGLOMÉRAT ÉQUILIBRÉE ===
       getSelectedAiPartners() {
         const ids = this.state.conglomerate?.selectedAiIds || [];
         return ids.map(id => AI_TYCOONS.find(a => a.id === id)).filter(Boolean);
@@ -878,7 +909,7 @@
         const partners = this.getSelectedAiPartners();
         const coFundPct = partners.reduce((acc, p) => acc + p.coFundPct, 0);
         const yieldBonus = partners.reduce((acc, p) => acc + p.yieldBonus, 0);
-        const mgmtFeePct = partners.length * 3; // 3% de frais de syndicat par IA
+        const mgmtFeePct = partners.length * 3;
         return {
           partners,
           coFundPct,
@@ -1290,7 +1321,7 @@
         ctx.setLineDash([]);
 
         ctx.font = '800 11px Inter, sans-serif';
-        const badgeText = eff.active ? '🎩 Radar Majordome 2 km' : '📡 Radar GPS 2 km';
+        const badgeText = eff.active ? '🎩 Radar Majordome 1,5 km' : '📡 Radar GPS 1,5 km';
         const btw = ctx.measureText(badgeText).width + 14;
         ctx.fillStyle = 'rgba(9, 14, 26, 0.88)';
         drawRoundedBox(ctx, px - btw / 2, py - radiusPx - 22, btw, 19, 7);
@@ -1459,7 +1490,7 @@
               const title = p.name || streetLine || p.city || 'Adresse';
               const sub = [streetLine && p.name ? streetLine : '', p.postcode, p.city, p.state, p.country].filter(Boolean).join(', ');
               const actionBadge = target === 'butler'
-                ? `<span class="px-2 py-0.5 rounded-lg bg-amber-400/20 text-amber-300 text-[10px] font-black shrink-0">🎩 Déployer (2 km)</span>`
+                ? `<span class="px-2 py-0.5 rounded-lg bg-amber-400/20 text-amber-300 text-[10px] font-black shrink-0">🎩 Déployer (1,5 km)</span>`
                 : `<span class="px-2 py-0.5 rounded-lg bg-sky-400/20 text-sky-300 text-[10px] font-black shrink-0">📍 Aller</span>`;
 
               return `<button type="button" onclick="game.selectAutocompletePlace(${idx}, '${target}')"
@@ -1510,12 +1541,12 @@
         this.state.player.lon = lon;
         this.map.lat = lat;
         this.map.lon = lon;
-        this.map.zoom = 15.6;
+        this.map.zoom = 15.8;
         this.saveState();
         this.reverseGeocodeExact(lat, lon);
         this.scanRealNearbyPlaces(true);
         this.renderMapCanvas();
-        this.toast('🗺️ Radar 2 km déplacé', label, 'info');
+        this.toast('🗺️ Radar 1,5 km déplacé', label, 'info');
       }
 
       dispatchButlerTo(lat, lon, destName, country, region, city) {
@@ -1540,13 +1571,13 @@
 
         this.map.lat = lat;
         this.map.lon = lon;
-        this.map.zoom = 15.6;
+        this.map.zoom = 15.8;
         sound.buy();
         this.saveState();
         this.updateLocationUI();
         this.scanRealNearbyPlaces(true);
         this.switchTab('map');
-        this.toast('🎩 Majordome en mission (2 km) !', `Scan des vrais magasins dans un rayon de 2 km autour de ${destName}.`, 'gold');
+        this.toast('🎩 Majordome en mission (1,5 km) !', `Scan des vrais magasins dans un rayon de 1,5 km autour de ${destName}.`, 'gold');
       }
 
       switchTab(tab) {
@@ -1606,7 +1637,7 @@
 
         if (list.length === 0) {
           container.innerHTML = `<div class="glass-card rounded-2xl p-5 text-center text-xs text-slate-400">
-            Aucun lieu affiché pour ce filtre.<br>Cliquez sur <strong>🔄 Scanner 2 km</strong> pour relancer la recherche GPS.
+            Aucun lieu affiché pour ce filtre.<br>Cliquez sur <strong>🔄 Scanner 1,5 km</strong> pour relancer la recherche GPS.
           </div>`;
           return;
         }
@@ -1791,15 +1822,15 @@
           dash.innerHTML = `
             <div class="flex items-center justify-between gap-3">
               <div>
-                <h2 class="text-lg font-black text-white">🎩 Majordome &amp; Radar 2 km</h2>
-                <p class="text-xs text-slate-400 mt-1">Déployez votre majordome sur n'importe quelle adresse pour scanner et acheter ses vrais commerces dans un rayon de <strong>2 km</strong>.</p>
+                <h2 class="text-lg font-black text-white">🎩 Majordome &amp; Radar 1,5 km</h2>
+                <p class="text-xs text-slate-400 mt-1">Déployez votre majordome sur n'importe quelle adresse pour scanner et acheter ses vrais commerces dans un rayon optimal de <strong>1,5 km</strong>.</p>
               </div>
               <span class="px-3 py-1.5 rounded-xl bg-amber-400/20 border border-amber-400/40 text-amber-300 font-black text-xs shrink-0">
                 ${this.state.butler.remainingToday} / 5 missions
               </span>
             </div>
             ${eff.active ? `<div class="p-3 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-xs text-emerald-300 font-bold">
-              ✈️ En mission à <strong>${eff.destName}</strong> (Rayon 2 km actif) • Restant : ${fmtTime(eff.remainingMs / 1000)}
+              ✈️ En mission à <strong>${eff.destName}</strong> (Rayon 1,5 km actif) • Restant : ${fmtTime(eff.remainingMs / 1000)}
             </div>` : ''}
           `;
         }
@@ -1809,7 +1840,7 @@
             <button onclick="game.dispatchButlerTo(${p.lat}, ${p.lon}, '${p.name.replace(/'/g, "\\'")}', '${p.country}', '${p.region}', '${p.city.replace(/'/g, "\\'")}')"
               class="glass-card hover:border-amber-400 rounded-2xl p-3.5 text-left cursor-pointer transition">
               <div class="text-xs font-black text-white">${p.name}</div>
-              <div class="text-[11px] text-slate-400 mt-0.5">${p.country} • Rayon 2 km</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">${p.country} • Rayon 1,5 km</div>
             </button>
           `).join('');
         }
