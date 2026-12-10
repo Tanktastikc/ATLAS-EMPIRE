@@ -1201,8 +1201,6 @@
         return { hub: best, distKm: bestDist };
       }
 
-      // Détermine les frontières administratives exactes (Pays, Région, Département) dans lesquelles le joueur / Majordome se trouve,
-      // ainsi que la commune actuelle + les communes alentour.
       getTerritorialContext(lat, lon) {
         const key = `${lat.toFixed(3)}_${lon.toFixed(3)}`;
         const cached = this.territorialCache.get(key);
@@ -1228,7 +1226,6 @@
           items.push(this.getAsset(spec.id));
         };
 
-        // 1. Pays (strictement dedans)
         registerItem({
           id: countryIdx,
           category: 'country',
@@ -1242,35 +1239,32 @@
           accessRule: 'strict_inside'
         });
 
-        // 2. Région (strictement dedans)
         registerItem({
           id: regId,
           category: 'region',
           name: `${countryObj.flag} Région ${regName}`,
           subtitle: `Région (${countryObj.name}) • Vous êtes dedans`,
-          lat: hub.lat + 0.03,
-          lon: hub.lon + 0.03,
+          lat: lat + 0.015,
+          lon: lon + 0.015,
           stars: 5,
           baseValue: 28000000,
           isInsideTerritory: true,
           accessRule: 'strict_inside'
         });
 
-        // 3. Département (strictement dedans)
         registerItem({
           id: deptId,
           category: 'department',
           name: `${countryObj.flag} ${deptName}`,
           subtitle: `Département (${regName}) • Vous êtes dedans`,
-          lat: hub.lat + 0.012,
-          lon: hub.lon - 0.012,
+          lat: lat - 0.012,
+          lon: lon + 0.012,
           stars: 4,
           baseValue: 9500000,
           isInsideTerritory: true,
           accessRule: 'strict_inside'
         });
 
-        // 4. Commune actuelle + Communes alentour
         const cities = hub.surroundingCities || [{ name: hub.name, lat: hub.lat, lon: hub.lon, pop: hub.pop, isCurrent: true }];
         cities.forEach((c, idx) => {
           const dist = haversineKm(lat, lon, c.lat, c.lon);
@@ -1299,7 +1293,7 @@
           countryFlag: countryObj.flag,
           regionName: regName,
           departmentName: deptName,
-          cityName: cities[0]?.name || hub.name,
+          cityName: this.state.gpsCity || cities[0]?.name || hub.name,
           assets: items
         };
       }
@@ -1307,7 +1301,6 @@
       async fetchTerritorialContext(lat, lon, key) {
         this.territorialFetchingKey = key;
         try {
-          // 1. Reverse geocoding Nominatim pour identifier le vrai Pays, Région, Département et Commune où se trouve le radar
           const revUrl = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&zoom=10&addressdetails=1&accept-language=fr`;
           const revRes = await fetch(revUrl);
           if (!revRes.ok) throw new Error('Reverse geocode indisponible');
@@ -1378,7 +1371,6 @@
             accessRule: 'strict_inside'
           });
 
-          // Commune actuelle
           const curCityId = CITY_START_ID + (hashString(`${cc}_${currentCity}`) % (LOCAL_START_ID - CITY_START_ID));
           registerItem({
             id: curCityId,
@@ -1393,7 +1385,6 @@
             accessRule: 'surrounding_city'
           });
 
-          // 2. Recherche Photon des communes alentour (dans un rayon de 12 km)
           const seenCities = new Set([currentCity.toLowerCase()]);
           try {
             const pUrl = `https://photon.komoot.io/api/?q=${encodeURIComponent(deptName)}&lat=${lat.toFixed(4)}&lon=${lon.toFixed(4)}&limit=15&lang=fr`;
@@ -1428,7 +1419,6 @@
             }
           } catch (_) {}
 
-          // Compléter avec les communes alentour connues du hub proche si Photon en renvoie peu
           const nearest = this.findNearestHub(lat, lon);
           if (nearest.distKm < 25 && Array.isArray(nearest.hub.surroundingCities)) {
             for (const sc of nearest.hub.surroundingCities) {
@@ -1465,7 +1455,6 @@
           this.updateHUD();
           this.renderAssetList();
         } catch (_) {
-          // Fallback silencieux sur getTerritorialContext local
         } finally {
           if (this.territorialFetchingKey === key) this.territorialFetchingKey = null;
         }
@@ -1578,10 +1567,6 @@
         };
       }
 
-      // Vérifie la règle territoriale stricte :
-      // - Pays / Région / Département : il faut STRICTEMENT être à l'intérieur du territoire actif (GPS ou Majordome)
-      // - Commune : commune actuelle ou communes alentour (<= 12 km)
-      // - Commerces / Rues / Monuments : dans le rayon radar de 1 km
       checkTerritorialEligibility(asset) {
         const radar = this.getActiveRadarCoords();
         const terr = this.getTerritorialContext(radar.lat, radar.lon);
@@ -1619,7 +1604,7 @@
       }
 
       getLocalClusterAssets(centerLat, centerLon) {
-        const cacheKey = `${centerLat.toFixed(4)}_${centerLon.toFixed(4)}`;
+        const cacheKey = `${centerLat.toFixed(3)}_${centerLon.toFixed(3)}`;
         const realList = this.realOsmCache.get(cacheKey);
         if (!realList && this.realOsmFetchingKey !== cacheKey) {
           this.fetchRealNearbyOSM(centerLat, centerLon, cacheKey);
@@ -1628,7 +1613,7 @@
         const out = [];
         const seen = new Set();
 
-        // 0. Territoires administratifs strictement englobants (Pays, Région, Département) + Communes alentour
+        // 0. Territoires administratifs (Pays, Région, Département, Communes)
         const terr = this.getTerritorialContext(centerLat, centerLon);
         for (const ta of terr.assets) {
           if (!seen.has(ta.id)) {
@@ -1637,7 +1622,7 @@
           }
         }
 
-        // 1. Vrais lieux OpenStreetMap dans le rayon de 1 km
+        // 1. Vrais lieux OpenStreetMap / Photon dans le rayon de 1 km
         if (Array.isArray(realList) && realList.length > 0) {
           for (const item of realList) {
             this.realOsmById.set(item.id, item);
@@ -1652,8 +1637,7 @@
 
         // 2. Monuments & gares emblématiques connus dans le rayon de 1 km
         for (const hub of MAJOR_HUBS) {
-          for (let i = 0; i < hub.landmarks.length; i++) {
-            const lm = hub.landmarks[i];
+          for (const lm of hub.landmarks) {
             const d = haversineKm(centerLat, centerLon, lm.lat, lm.lon);
             if (d <= GPS_RADIUS_KM) {
               const lmId = LOCAL_START_ID + (hash32(Math.round(lm.lat * 1e5) ^ Math.round(lm.lon * 1e5)) % 50000);
@@ -1677,37 +1661,38 @@
           }
         }
 
-        // 3. Compléter avec quelques axes locaux si Overpass n'a pas encore répondu
+        // 3. Génération locale immédiate autour du GPS pour garantir des actifs dès le 1er instant
         const localCount = out.filter((x) => ['retail', 'street', 'landmark'].includes(x.category)).length;
-        if (localCount === 0) {
-          const nearest = this.findNearestHub(centerLat, centerLon);
+        if (localCount < 6) {
           const cosLat = Math.max(0.25, Math.cos(centerLat * Math.PI / 180));
-          const realStreets = nearest.distKm < 25 ? nearest.hub.streets : STREET_NAMES.map((s) => `Rue ${s}`);
-          for (let i = 0; i < realStreets.length && out.filter((x) => x.category === 'street').length < 4; i++) {
-            const st = realStreets[i];
-            const seed = hash32(Math.round((centerLat + 90) * 1000) * 9973 + i * 131);
+          const baseSeed = hash32(Math.round((centerLat + 90) * 500) * 7919 + Math.round((centerLon + 180) * 500));
+          for (let i = 0; i < 8; i++) {
+            const seed = hash32(baseSeed + i * 131);
             const id = LOCAL_START_ID + (seed % LOCAL_TOTAL);
             if (seen.has(id)) continue;
-            const radiusKm = 0.12 + ((seed % 750) / 1000) * 0.8;
+
+            const isStreet = i % 3 === 0;
+            const rt = RETAIL_TYPES[seed % RETAIL_TYPES.length];
+            const st = STREET_NAMES[seed % STREET_NAMES.length];
+            const radiusKm = 0.08 + ((seed % 850) / 1000) * 0.85;
             const ang = ((seed >>> 10) % 3600) * (Math.PI / 1800);
             const lat = centerLat + (Math.sin(ang) * radiusKm) / 111.32;
             const lon = centerLon + (Math.cos(ang) * radiusKm) / (111.32 * cosLat);
+
             this.realOsmById.set(id, {
               id,
-              name: st,
-              category: 'street',
-              stars: 3,
-              baseValue: 340000,
+              name: isStreet ? `Rue ${st}` : `${rt.prefix} ${terr.cityName} #${(seed % 90) + 1}`,
+              category: isStreet ? 'street' : 'retail',
+              stars: isStreet ? 3 : rt.stars,
+              baseValue: isStreet ? 320000 : rt.base,
               lat,
               lon,
-              subtitle: `Axe local • ${terr.cityName}`
+              subtitle: `${terr.cityName} • Secteur local`
             });
             const a = this.getAsset(id);
-            a.distKm = haversineKm(centerLat, centerLon, a.lat, a.lon);
-            if (a.distKm <= GPS_RADIUS_KM) {
-              seen.add(id);
-              out.push(a);
-            }
+            a.distKm = haversineKm(centerLat, centerLon, lat, lon);
+            seen.add(id);
+            out.push(a);
           }
         }
         return out;
@@ -1715,157 +1700,60 @@
 
       async fetchRealNearbyOSM(lat, lon, cacheKey) {
         this.realOsmFetchingKey = cacheKey;
-        const radiusMeters = 1000;
-        const overpassQuery = `[out:json][timeout:10];(nwr["shop"]["name"](around:${radiusMeters},${lat},${lon});nwr["amenity"~"restaurant|cafe|bar|fast_food|pharmacy|bank|cinema|theatre|hospital|school|marketplace|post_office"]["name"](around:${radiusMeters},${lat},${lon});nwr["tourism"~"hotel|museum|attraction|monument"]["name"](around:${radiusMeters},${lat},${lon});nwr["railway"~"station|tram_stop"]["name"](around:${radiusMeters},${lat},${lon});nwr["leisure"~"park|stadium|sports_centre"]["name"](around:${radiusMeters},${lat},${lon}););out center 150;`;
-        const endpoints = [
-          `https://overpass-api.de/api/interpreter?data=${encodeURIComponent(overpassQuery)}`,
-          `https://overpass.kumi.systems/api/interpreter?data=${encodeURIComponent(overpassQuery)}`
-        ];
-        let data = null;
-        try {
-          for (const url of endpoints) {
-            try {
-              const res = await fetch(url);
-              if (res.ok) {
-                const json = await res.json();
-                if (Array.isArray(json?.elements) && json.elements.length > 0) {
-                  data = json;
-                  break;
-                }
-              }
-            } catch (_) {}
-          }
-          if (!data) {
-            await this.fetchFallbackPlacesViaPhoton(lat, lon, cacheKey);
-            return;
-          }
-          const elements = Array.isArray(data?.elements) ? data.elements : [];
-          const parsed = [];
-          const seenNames = new Set();
-
-          for (const el of elements) {
-            const tags = el.tags || {};
-            const rawName = (tags.name || '').trim();
-            if (!rawName || rawName.length < 2) continue;
-            const eLat = el.lat ?? el.center?.lat;
-            const eLon = el.lon ?? el.center?.lon;
-            if (!Number.isFinite(eLat) || !Number.isFinite(eLon)) continue;
-
-            const distKm = haversineKm(lat, lon, eLat, eLon);
-            if (distKm > GPS_RADIUS_KM) continue;
-
-            const normName = rawName.toLowerCase();
-            if (seenNames.has(normName)) continue;
-            seenNames.add(normName);
-
-            let cat = 'retail';
-            let stars = 2;
-            let base = 95000;
-            let typeLabel = 'Commerce';
-
-            if (tags.railway || tags.tourism === 'museum' || tags.tourism === 'monument' || tags.tourism === 'attraction' || tags.leisure === 'park' || tags.leisure === 'stadium') {
-              cat = 'landmark';
-              stars = 4;
-              base = 880000;
-              typeLabel = tags.railway ? 'Gare / Station' : (tags.leisure ? 'Parc / Complexe' : 'Monument');
-            } else if (tags.tourism === 'hotel') {
-              cat = 'retail';
-              stars = 4;
-              base = 520000;
-              typeLabel = 'Hôtel';
-            } else if (tags.amenity === 'pharmacy' || tags.amenity === 'bank' || tags.shop === 'supermarket') {
-              cat = 'retail';
-              stars = 3;
-              base = 210000;
-              typeLabel = tags.amenity === 'pharmacy' ? 'Pharmacie' : (tags.amenity === 'bank' ? 'Banque' : 'Supermarché');
-            } else if (tags.shop === 'bakery') {
-              typeLabel = 'Boulangerie';
-              base = 85000;
-            } else if (tags.amenity === 'restaurant' || tags.amenity === 'cafe' || tags.amenity === 'bar' || tags.amenity === 'fast_food') {
-              typeLabel = tags.amenity === 'cafe' ? 'Café' : (tags.amenity === 'bar' ? 'Bar' : 'Restaurant');
-              base = 115000;
-            } else if (tags.shop) {
-              typeLabel = `Boutique (${tags.shop.replace(/_/g, ' ')})`;
-              base = 105000;
-            }
-
-            const streetAddr = [tags['addr:housenumber'], tags['addr:street']].filter(Boolean).join(' ');
-            const cityAddr = tags['addr:city'] || '';
-            const subtitle = [typeLabel, streetAddr || cityAddr].filter(Boolean).join(' • ');
-
-            const baseSlot = hash32((el.id || 1) * 2654435761) % LOCAL_TOTAL;
-            const alignedOffset = (parsed.length % 3 === 0) ? (3 - (baseSlot % 3)) % 3 : 0;
-            const stableId = LOCAL_START_ID + ((baseSlot + alignedOffset) % LOCAL_TOTAL);
-
-            const item = {
-              id: stableId,
-              name: rawName,
-              category: cat,
-              stars,
-              baseValue: base,
-              lat: eLat,
-              lon: eLon,
-              distKm,
-              subtitle
-            };
-            parsed.push(item);
-            this.realOsmById.set(stableId, item);
-          }
-
-          parsed.sort((a, b) => a.distKm - b.distKm);
-          if (parsed.length > 0) {
-            this.realOsmCache.set(cacheKey, parsed);
-            this.renderAssetList();
-          } else {
-            await this.fetchFallbackPlacesViaPhoton(lat, lon, cacheKey);
-          }
-        } catch (err) {
-          await this.fetchFallbackPlacesViaPhoton(lat, lon, cacheKey);
-        } finally {
-          if (this.realOsmFetchingKey === cacheKey) this.realOsmFetchingKey = null;
-        }
-      }
-
-      // Fallback léger (2 requêtes Photon rapides au lieu de 10 requêtes Nominatim bloquantes)
-      async fetchFallbackPlacesViaPhoton(lat, lon, cacheKey) {
         try {
           const parsed = [];
           const seen = new Set();
-          for (const term of ['restaurant', 'commerce']) {
-            const url = `https://photon.komoot.io/api/?q=${term}&lat=${lat.toFixed(4)}&lon=${lon.toFixed(4)}&limit=20&lang=fr`;
-            const res = await fetch(url);
-            if (!res.ok) continue;
-            const data = await res.json();
-            for (const f of (data.features || [])) {
+          const queries = ['boulangerie', 'cafe', 'restaurant', 'pharmacie', 'hotel', 'rue', 'avenue', 'parc'];
+          const batch = await Promise.all(
+            queries.map((q) =>
+              fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&lat=${lat.toFixed(4)}&lon=${lon.toFixed(4)}&limit=10&lang=fr`)
+                .then((r) => (r.ok ? r.json() : null))
+                .catch(() => null)
+            )
+          );
+
+          for (const data of batch) {
+            for (const f of (data?.features || [])) {
               const p = f.properties || {};
               const [eLon, eLat] = f.geometry?.coordinates || [0, 0];
               const distKm = haversineKm(lat, lon, eLat, eLon);
               if (distKm > GPS_RADIUS_KM) continue;
-              const rawName = (p.name || '').trim();
-              if (!rawName || seen.has(rawName.toLowerCase())) continue;
-              seen.add(rawName.toLowerCase());
-              const stableId = LOCAL_START_ID + (hashString(`${rawName}_${eLat.toFixed(4)}`) % LOCAL_TOTAL);
+
+              const rawName = (p.name || p.street || '').trim();
+              if (!rawName || rawName.length < 2) continue;
+              const norm = rawName.toLowerCase();
+              if (seen.has(norm)) continue;
+              seen.add(norm);
+
+              const isStreet = p.osm_key === 'highway';
+              const isLandmark = p.osm_key === 'tourism' || p.osm_key === 'leisure' || p.osm_key === 'railway';
+              const cat = isLandmark ? 'landmark' : (isStreet ? 'street' : 'retail');
+              const stars = isLandmark ? 4 : (isStreet ? 3 : 2);
+              const base = isLandmark ? 850000 : (isStreet ? 340000 : 115000);
+
+              const stableId = LOCAL_START_ID + (hashString(`${rawName}_${eLat.toFixed(4)}_${eLon.toFixed(4)}`) % LOCAL_TOTAL);
               const item = {
                 id: stableId,
                 name: rawName,
-                category: 'retail',
-                stars: 2,
-                baseValue: 110000,
+                category: cat,
+                stars,
+                baseValue: base,
                 lat: eLat,
                 lon: eLon,
                 distKm,
-                subtitle: [p.street, p.city].filter(Boolean).join(' • ') || 'Commerce local'
+                subtitle: [p.street !== rawName ? p.street : '', p.city || p.town || ''].filter(Boolean).join(' • ') || 'Lieu réel'
               };
               parsed.push(item);
               this.realOsmById.set(stableId, item);
             }
           }
-          if (parsed.length > 0) {
-            parsed.sort((a, b) => a.distKm - b.distKm);
-            this.realOsmCache.set(cacheKey, parsed);
-            this.renderAssetList();
-          }
-        } catch (_) {}
+
+          parsed.sort((a, b) => a.distKm - b.distKm);
+          this.realOsmCache.set(cacheKey, parsed);
+          this.renderAssetList();
+        } finally {
+          if (this.realOsmFetchingKey === cacheKey) this.realOsmFetchingKey = null;
+        }
       }
 
       init() {
@@ -1873,7 +1761,6 @@
         this.ctx = this.canvas ? this.canvas.getContext('2d') : null;
         this.setupPWAInstallAndPersistence();
 
-        // Calcul des loyers accumulés pendant l'absence hors-ligne
         const now = Date.now();
         if (this.state.lastTick && now > this.state.lastTick + 5000) {
           const elapsedHours = Math.min(24, (now - this.state.lastTick) / 3600000);
@@ -2457,7 +2344,6 @@
         }
       }
 
-      // Le plafond de Cash s'applique UNIQUEMENT à la collecte des loyers
       collectAccruedRent() {
         const amount = Math.floor(this.state.pendingRent);
         if (amount <= 0) {
@@ -2481,13 +2367,11 @@
         this.showToast(`💵 +${fmtMoney(collected)} de loyers collectés !`, 'success');
       }
 
-      // Intelligence des magnats IA sur les enchères en direct
       simulateAIBiddingTick(now) {
         let uiNeedsRefresh = false;
         for (const [idStr, auc] of Object.entries(this.state.activeAuctions)) {
           if (!auc || now >= auc.endsAt) continue;
           const remSec = (auc.endsAt - now) / 1000;
-          // Plus la fin approche, plus les IA sont actives
           const prob = remSec <= 12 ? 0.48 : 0.24;
           if (Math.random() > prob) continue;
 
@@ -2495,13 +2379,11 @@
           const nextBid = auc.currentBid + step;
           if (nextBid > auc.aiCeiling) continue;
 
-          // Choisir un magnat IA différent du leader actuel
           const assetId = Number(idStr);
           const aiIdx = (hash32(assetId + Math.floor(now / 1000)) % TOTAL_AI_MAGNATES);
           const challengerId = `ai_${aiIdx}`;
           if (auc.leaderId === challengerId) continue;
 
-          // Si le joueur a mis un Auto-Max supérieur, son proxy riposte automatiquement
           if (auc.playerMaxBid >= nextBid + 250) {
             const autoReply = Math.min(auc.playerMaxBid, nextBid + Math.max(250, Math.round(nextBid * 0.02)));
             auc.currentBid = autoReply;
@@ -2509,7 +2391,6 @@
             if (auc.endsAt - now < 5000) auc.endsAt += 5000;
             uiNeedsRefresh = true;
           } else {
-            // L'IA prend la tête de l'enchère (et libère l'escrow du joueur s'il était en tête)
             if (auc.leaderId === 'player') {
               const refund = Math.max(auc.currentBid, auc.playerMaxBid || 0);
               this.state.cash += refund;
@@ -2663,7 +2544,6 @@
         if (!h || h.shares <= 0) return;
         const qty = Math.min(h.shares, Math.max(10, shares));
         const asset = this.getAsset(assetId);
-        // Rachat immédiat par la banque / marché secondaire à 92 % de la valeur de marché (sans plafond de coffre loyers)
         const payout = Math.round(asset.baseValue * (qty / TOTAL_SHARES) * 0.92);
         const ratioSold = qty / h.shares;
         h.costBasis = Math.max(0, Math.round((h.costBasis || 0) * (1 - ratioSold)));
@@ -3375,7 +3255,7 @@
     } else {
       game.init();
     }
-    window.addEventListener('load', () => {
+    window.addEventListener('load', () => {  
       if (!game._tickInterval) game.init();
     });
   </script>
