@@ -985,25 +985,28 @@
       }
 
       getTileImage(z, x, y) {
-        const maxTile = Math.pow(2, z);
-        const wrappedX = ((x % maxTile) + maxTile) % maxTile;
-        if (y < 0 || y >= maxTile) return null;
-        const key = `${this.map.tileStyle}_${z}_${wrappedX}_${y}`;
-        if (this.map.tiles.has(key)) return this.map.tiles.get(key);
+  const maxTile = Math.pow(2, z);
+  const wrappedX = ((x % maxTile) + maxTile) % maxTile;
+  if (y < 0 || y >= maxTile) return null;
+  const key = `${this.map.tileStyle}_${z}_${wrappedX}_${y}`;
+  if (this.map.tiles.has(key)) return this.map.tiles.get(key);
 
-        const img = new Image();
-        img.crossOrigin = 'anonymous';
-        if (this.map.tileStyle === 'satellite') {
-          img.src = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${wrappedX}`;
-        } else if (this.map.tileStyle === 'dark') {
-          img.src = `https://a.basemaps.cartocdn.com/dark_all/${z}/${wrappedX}/${y}@2x.png`;
-        } else {
-          img.src = `https://a.basemaps.cartocdn.com/rastertiles/voyager/${z}/${wrappedX}/${y}@2x.png`;
-        }
-        img.onload = () => this.renderMapCanvas();
-        this.map.tiles.set(key, img);
-        return img;
-      }
+  const img = new Image();
+  img.crossOrigin = 'anonymous';
+  const sub = ['a', 'b', 'c'][(wrappedX + y) % 3];
+
+  if (this.map.tileStyle === 'satellite') {
+    img.src = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${wrappedX}`;
+  } else if (this.map.tileStyle === 'dark') {
+    img.src = `https://${sub}.basemaps.cartocdn.com/dark_all/${z}/${wrappedX}/${y}.png`;
+  } else {
+    img.src = `https://tile.openstreetmap.org/${z}/${wrappedX}/${y}.png`;
+  }
+
+  img.onload = () => this.renderMapCanvas();
+  this.map.tiles.set(key, img);
+  return img;
+}
 
       renderMapCanvas() {
         const canvas = document.getElementById('cityCanvas');
