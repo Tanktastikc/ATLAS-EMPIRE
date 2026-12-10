@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#050811" />
+  <link id="appleTouchIconLink" rel="apple-touch-icon" />
+  <link id="pwaManifestLink" rel="manifest" />
   <title>LANDLORD TYCOON — Édition Mondiale 50M Actifs (Vrais Noms OSM)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -123,7 +125,7 @@
     <div class="flex items-center gap-2 shrink-0">
       <span id="flashDropTimer" class="font-black text-amber-300 tabular-nums text-sm">00:30</span>
       <button onclick="game.teleportToFlashDrop()" class="px-3 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-[11px] cursor-pointer shadow">
-        🚀 Voir & Enchérir
+        🚀 Voir &amp; Enchérir
       </button>
     </div>
   </div>
@@ -200,14 +202,14 @@
             <select id="assetCatFilter" onchange="game.onSearchOrFilterChange()"
               class="bg-slate-950 border border-white/15 rounded-xl px-2 py-1.5 text-xs font-bold text-slate-200 focus:outline-none focus:border-amber-400 cursor-pointer">
               <option value="all">🌐 Tous accessibles ici</option>
-              <option value="territory">🗺️ Pays, Région & Dép. (Dedans)</option>
+              <option value="territory">🗺️ Pays, Région &amp; Dép. (Dedans)</option>
               <option value="city">🏘️ Communes alentour</option>
               <option value="country">🌍 Pays (Strictement dedans)</option>
               <option value="region">🧭 Région (Strictement dedans)</option>
               <option value="department">🏛️ Département (Strictement dedans)</option>
-              <option value="landmark">🗿 Monuments & Parcs (≤ 1 km)</option>
-              <option value="street">🛣️ Rues & Avenues (≤ 1 km)</option>
-              <option value="retail">🛍️ Commerces & Lieux (≤ 1 km)</option>
+              <option value="landmark">🗿 Monuments &amp; Parcs (≤ 1 km)</option>
+              <option value="street">🛣️ Rues &amp; Avenues (≤ 1 km)</option>
+              <option value="retail">🛍️ Commerces &amp; Lieux (≤ 1 km)</option>
               <option value="auctions">🔨 Enchères IA</option>
               <option value="owned">♛ Mes Biens</option>
             </select>
@@ -237,10 +239,10 @@
           <div class="glass-card rounded-2xl p-3 sm:p-4">
             <div class="text-[10px] sm:text-[11px] uppercase tracking-wider text-slate-400 font-bold">Revenus Bruts / h</div>
             <div id="portGrossHour" class="text-base sm:text-2xl font-black text-emerald-400 mt-1 tabular-nums">+0 € / h</div>
-            <div class="text-xs text-slate-400 mt-1">Boosté par Collections & Landlord</div>
+            <div class="text-xs text-slate-400 mt-1">Boosté par Collections &amp; Landlord</div>
           </div>
           <div class="glass-card rounded-2xl p-3 sm:p-4">
-            <div class="text-[10px] sm:text-[11px] uppercase tracking-wider text-slate-400 font-bold">Charges & Dividendes / h</div>
+            <div class="text-[10px] sm:text-[11px] uppercase tracking-wider text-slate-400 font-bold">Charges &amp; Dividendes / h</div>
             <div id="portCostHour" class="text-base sm:text-2xl font-black text-rose-400 mt-1 tabular-nums">-0 € / h</div>
             <div id="portDividendSub" class="text-xs text-slate-400 mt-1">Réduit par Innovateur</div>
           </div>
@@ -484,10 +486,6 @@
       return `${val.toLocaleString('fr-FR')} €`;
     }
 
-    function fmtPct(shares) {
-      return `${(shares / 10).toFixed(1)} %`;
-    }
-
     function fmtTime(sec) {
       const s = Math.max(0, Math.floor(sec));
       const m = Math.floor(s / 60);
@@ -505,20 +503,20 @@
     }
 
     const WORLD_COUNTRIES = [
-      { id: 0, name: 'France', region: 'Europe de l'Ouest', lat: 46.2276, lon: 2.2137, mult: 2.3, radiusDeg: 4.5 },
+      { id: 0, name: 'France', region: "Europe de l'Ouest", lat: 46.2276, lon: 2.2137, mult: 2.3, radiusDeg: 4.5 },
       { id: 1, name: 'États-Unis', region: 'Amérique du Nord', lat: 39.8283, lon: -98.5795, mult: 3.1, radiusDeg: 14.0 },
-      { id: 2, name: 'Royaume-Uni', region: 'Europe de l'Ouest', lat: 52.3555, lon: -1.1743, mult: 2.5, radiusDeg: 3.2 },
-      { id: 3, name: 'Allemagne', region: 'Europe de l'Ouest', lat: 51.1657, lon: 10.4515, mult: 2.3, radiusDeg: 3.5 },
+      { id: 2, name: 'Royaume-Uni', region: "Europe de l'Ouest", lat: 52.3555, lon: -1.1743, mult: 2.5, radiusDeg: 3.2 },
+      { id: 3, name: 'Allemagne', region: "Europe de l'Ouest", lat: 51.1657, lon: 10.4515, mult: 2.3, radiusDeg: 3.5 },
       { id: 4, name: 'Italie', region: 'Europe du Sud', lat: 41.8719, lon: 12.5674, mult: 2.0, radiusDeg: 3.5 },
       { id: 5, name: 'Espagne', region: 'Europe du Sud', lat: 40.4637, lon: -3.7492, mult: 1.9, radiusDeg: 3.8 },
-      { id: 6, name: 'Suisse', region: 'Europe de l'Ouest', lat: 46.8182, lon: 8.2275, mult: 3.4, radiusDeg: 1.4 },
-      { id: 7, name: 'Belgique', region: 'Europe de l'Ouest', lat: 50.5039, lon: 4.4699, mult: 2.1, radiusDeg: 1.4 },
-      { id: 8, name: 'Pays-Bas', region: 'Europe de l'Ouest', lat: 52.1326, lon: 5.2913, mult: 2.3, radiusDeg: 1.5 },
+      { id: 6, name: 'Suisse', region: "Europe de l'Ouest", lat: 46.8182, lon: 8.2275, mult: 3.4, radiusDeg: 1.4 },
+      { id: 7, name: 'Belgique', region: "Europe de l'Ouest", lat: 50.5039, lon: 4.4699, mult: 2.1, radiusDeg: 1.4 },
+      { id: 8, name: 'Pays-Bas', region: "Europe de l'Ouest", lat: 52.1326, lon: 5.2913, mult: 2.3, radiusDeg: 1.5 },
       { id: 9, name: 'Portugal', region: 'Europe du Sud', lat: 39.3999, lon: -8.2245, mult: 1.7, radiusDeg: 2.2 },
       { id: 10, name: 'Canada', region: 'Amérique du Nord', lat: 56.1304, lon: -106.3468, mult: 2.2, radiusDeg: 15.0 },
-      { id: 11, name: 'Japon', region: 'Asie de l'Est', lat: 36.2048, lon: 138.2529, mult: 2.8, radiusDeg: 4.5 },
-      { id: 12, name: 'Chine', region: 'Asie de l'Est', lat: 35.8617, lon: 104.1954, mult: 2.4, radiusDeg: 12.0 },
-      { id: 13, name: 'Corée du Sud', region: 'Asie de l'Est', lat: 35.9078, lon: 127.7669, mult: 2.2, radiusDeg: 2.0 },
+      { id: 11, name: 'Japon', region: "Asie de l'Est", lat: 36.2048, lon: 138.2529, mult: 2.8, radiusDeg: 4.5 },
+      { id: 12, name: 'Chine', region: "Asie de l'Est", lat: 35.8617, lon: 104.1954, mult: 2.4, radiusDeg: 12.0 },
+      { id: 13, name: 'Corée du Sud', region: "Asie de l'Est", lat: 35.9078, lon: 127.7669, mult: 2.2, radiusDeg: 2.0 },
       { id: 14, name: 'Singapour', region: 'Asie du Sud-Est', lat: 1.3521, lon: 103.8198, mult: 3.6, radiusDeg: 0.5 },
       { id: 15, name: 'Émirats arabes unis', region: 'Moyen-Orient', lat: 23.4241, lon: 53.8478, mult: 3.2, radiusDeg: 2.5 },
       { id: 16, name: 'Arabie saoudite', region: 'Moyen-Orient', lat: 23.8859, lon: 45.0792, mult: 2.2, radiusDeg: 6.5 },
@@ -532,7 +530,7 @@
       'Roumanie', 'Bulgarie', 'Croatie', 'Slovaquie', 'Slovénie', 'Estonie', 'Lettonie', 'Lituanie', 'Luxembourg', 'Islande',
       'Malte', 'Chypre', 'Ukraine', 'Biélorussie', 'Serbie', 'Bosnie-Herzégovine', 'Monténégro', 'Albanie', 'Macédoine du Nord', 'Moldavie',
       'Turquie', 'Maroc', 'Algérie', 'Tunisie', 'Égypte', 'Afrique du Sud', 'Nigeria', 'Kenya', 'Éthiopie', 'Ghana',
-      'Sénégal', 'Côte d'Ivoire', 'Cameroun', 'Tanzanie', 'Ouganda', 'Rwanda', 'Botswana', 'Namibie', 'Maurice', 'Madagascar',
+      'Sénégal', "Côte d'Ivoire", 'Cameroun', 'Tanzanie', 'Ouganda', 'Rwanda', 'Botswana', 'Namibie', 'Maurice', 'Madagascar',
       'Inde', 'Indonésie', 'Thaïlande', 'Vietnam', 'Malaisie', 'Philippines', 'Taïwan', 'Hong Kong', 'Pakistan', 'Bangladesh',
       'Sri Lanka', 'Népal', 'Kazakhstan', 'Ouzbékistan', 'Qatar', 'Koweït', 'Bahreïn', 'Oman', 'Jordanie', 'Israël',
       'Liban', 'Argentine', 'Chili', 'Colombie', 'Pérou', 'Équateur', 'Uruguay', 'Paraguay', 'Bolivie', 'Venezuela',
@@ -541,10 +539,10 @@
       'Laos', 'Myanmar', 'Brunei', 'Maldives', 'Bhoutan', 'Afghanistan', 'Irak', 'Iran', 'Syrie', 'Yémen',
       'Libye', 'Soudan', 'Soudan du Sud', 'Tchad', 'Niger', 'Mali', 'Burkina Faso', 'Guinée', 'Sierra Leone', 'Liberia',
       'Togo', 'Bénin', 'Gabon', 'Congo', 'RD Congo', 'Angola', 'Zambie', 'Zimbabwe', 'Mozambique', 'Malawi',
-      'Somalia', 'Djibouti', 'Érythrée', 'Cap-Vert', 'Comores', 'Seychelles', 'São Tomé-et-Principe', 'Lesotho', 'Eswatini', 'Belize',
+      'Somalie', 'Djibouti', 'Érythrée', 'Cap-Vert', 'Comores', 'Seychelles', 'São Tomé-et-Principe', 'Lesotho', 'Eswatini', 'Belize',
       'Guatemala', 'Honduras', 'El Salvador', 'Nicaragua', 'Haïti', 'Trinité-et-Tobago', 'Sainte-Lucie', 'Grenade', 'Saint-Vincent-et-les-Grenadines', 'Antigua-et-Barbuda',
       'Dominique', 'Saint-Kitts-et-Nevis', 'Suriname', 'Guyana', 'Kiribati', 'Tonga', 'Samoa', 'Vanuatu', 'Îles Salomon', 'Tuvalu',
-      'Nauru', 'Palaos', 'Micronésie', 'Îles Marshall', 'Timor oriental', 'Russie', 'Saint-Vincent', 'Côte d'Ivoire Est', 'Somaliland', 'Kosovo',
+      'Nauru', 'Palaos', 'Micronésie', 'Îles Marshall', 'Timor oriental', 'Russie', 'Saint-Vincent', "Côte d'Ivoire Est", 'Somaliland', 'Kosovo',
       'Aruba', 'Curaçao', 'Guadeloupe', 'Martinique', 'Guyane française', 'La Réunion', 'Nouvelle-Calédonie', 'Polynésie française', 'Porto Rico', 'Groenland',
       'Îles Féroé', 'Gibraltar', 'Îles Caïmans', 'Bermudes', 'Îles Vierges', 'Île de Man'
     ];
@@ -568,7 +566,7 @@
     const FRENCH_REGIONS = [
       { code: '11', name: 'Île-de-France', lat: 48.8499, lon: 2.6370, mult: 2.9, radiusDeg: 0.75, depts: ['75', '77', '78', '91', '92', '93', '94', '95'] },
       { code: '84', name: 'Auvergne-Rhône-Alpes', lat: 45.5152, lon: 4.5280, mult: 2.1, radiusDeg: 1.6, depts: ['01', '03', '07', '15', '26', '38', '42', '43', '63', '69', '73', '74'] },
-      { code: '93', name: 'Provence-Alpes-Côte d'Azur', lat: 43.9352, lon: 6.0679, mult: 2.4, radiusDeg: 1.2, depts: ['04', '05', '06', '13', '83', '84'] },
+      { code: '93', name: "Provence-Alpes-Côte d'Azur", lat: 43.9352, lon: 6.0679, mult: 2.4, radiusDeg: 1.2, depts: ['04', '05', '06', '13', '83', '84'] },
       { code: '75', name: 'Nouvelle-Aquitaine', lat: 44.8378, lon: -0.5792, mult: 1.8, radiusDeg: 1.8, depts: ['16', '17', '19', '23', '24', '33', '40', '47', '64', '79', '86', '87'] },
       { code: '76', name: 'Occitanie', lat: 43.6047, lon: 1.4442, mult: 1.8, radiusDeg: 1.7, depts: ['09', '11', '12', '30', '31', '32', '34', '46', '48', '65', '66', '81', '82'] },
       { code: '52', name: 'Pays de la Loire', lat: 47.7633, lon: -0.3299, mult: 1.8, radiusDeg: 1.1, depts: ['44', '49', '53', '72', '85'] },
@@ -588,7 +586,7 @@
       '94': { name: 'Val-de-Marne', lat: 48.7833, lon: 2.4667, mult: 2.1, radiusDeg: 0.11 },
       '78': { name: 'Yvelines', lat: 48.8014, lon: 1.8065, mult: 2.2, radiusDeg: 0.28 },
       '91': { name: 'Essonne', lat: 48.5226, lon: 2.1966, mult: 1.9, radiusDeg: 0.25 },
-      '95': { name: 'Val-d'Oise', lat: 49.0804, lon: 2.1578, mult: 1.8, radiusDeg: 0.24 },
+      '95': { name: "Val-d'Oise", lat: 49.0804, lon: 2.1578, mult: 1.8, radiusDeg: 0.24 },
       '77': { name: 'Seine-et-Marne', lat: 48.6064, lon: 2.9896, mult: 1.8, radiusDeg: 0.36 },
       '69': { name: 'Rhône', lat: 45.7640, lon: 4.8357, mult: 2.3, radiusDeg: 0.28 },
       '06': { name: 'Alpes-Maritimes', lat: 43.9352, lon: 7.0679, mult: 2.7, radiusDeg: 0.32 },
@@ -612,7 +610,7 @@
         { name: 'Rueil-Malmaison', lat: 48.8768, lon: 2.1896, mult: 2.7, pop: 78000 },
         { name: 'Sèvres', lat: 48.8235, lon: 2.2122, mult: 2.6, pop: 23500 },
         { name: 'Garches', lat: 48.8458, lon: 2.1872, mult: 2.7, pop: 18000 },
-        { name: 'Ville-d'Avray', lat: 48.8266, lon: 2.1869, mult: 2.7, pop: 11200 },
+        { name: "Ville-d'Avray", lat: 48.8266, lon: 2.1869, mult: 2.7, pop: 11200 },
         { name: 'Courbevoie', lat: 48.8967, lon: 2.2567, mult: 3.0, pop: 82000 },
         { name: 'Nanterre', lat: 48.8924, lon: 2.2071, mult: 2.5, pop: 96000 },
         { name: 'Suresnes', lat: 48.8712, lon: 2.2266, mult: 2.7, pop: 49000 },
@@ -655,27 +653,11 @@
       ],
       'Neuilly-sur-Seine': [
         'Avenue Charles de Gaulle', 'Boulevard Victor Hugo', 'Rue Madeleine Michelis',
-        'Avenue de Madrid', 'Boulevard d'Argenson', 'Rue Perronet'
+        'Avenue de Madrid', "Boulevard d'Argenson", 'Rue Perronet'
       ],
       'Versailles': [
         'Avenue de Paris', 'Rue de la Paroisse', 'Boulevard de la Reine',
         'Rue Royale', 'Avenue de Saint-Cloud', 'Rue Carnot'
-      ]
-    };
-
-    const REAL_POI_BY_CITY = {
-      'Saint-Cloud': [
-        'Domaine National de Saint-Cloud', 'Parc de Saint-Cloud', 'Hippodrome de Saint-Cloud',
-        'Gare de Saint-Cloud', 'Pont de Saint-Cloud', 'Église Saint-Clodoald',
-        'Stade Albert-Petit', 'Villa Béarn', 'Marché des Villarmains'
-      ],
-      'Boulogne-Billancourt': [
-        'La Seine Musicale', 'Parc de Billancourt', 'Stade Marcel-Bec',
-        'Musée des Années Trente', 'Centre Commercial Les Passages'
-      ],
-      'Versailles': [
-        'Château de Versailles', 'Grand Trianon', 'Pièce d'Eau des Suisses',
-        'Marché Notre-Dame', 'Gare de Versailles Château Rive Gauche'
       ]
     };
 
@@ -697,8 +679,8 @@
 
     const SKILLS_CATALOG = [
       { id: 'landlord', name: 'Baron Immobilier', icon: '🏢', maxLevel: 10, baseCost: 35, desc: '+8% de revenus locatifs bruts par niveau sur tous vos biens.' },
-      { id: 'innovator', name: 'Architecte Innovateur', icon: '⚡', maxLevel: 10, baseCost: 30, desc: '-10% de charges d'entretien et de dividendes par niveau.' },
-      { id: 'tycoon', name: 'Magnat d'Expansion', icon: '📦', maxLevel: 15, baseCost: 25, desc: '+5 emplacements de biens supplémentaires par niveau.' },
+      { id: 'innovator', name: 'Architecte Innovateur', icon: '⚡', maxLevel: 10, baseCost: 30, desc: "-10% de charges d'entretien et de dividendes par niveau." },
+      { id: 'tycoon', name: "Magnat d'Expansion", icon: '📦', maxLevel: 15, baseCost: 25, desc: '+5 emplacements de biens supplémentaires par niveau.' },
       { id: 'vault', name: 'Coffre-Fort Suisse', icon: '🏦', maxLevel: 10, baseCost: 30, desc: '+150 000 € de capacité max du Cash avant blocage des loyers par niveau.' }
     ];
 
@@ -706,7 +688,7 @@
     const MAGNATE_LAST_NAMES = ['Vance', 'Moreau', 'Sterling', 'Kovacs', 'Delacroix', 'Mercer', 'Lindqvist', 'Rostova', 'Beaumont', 'Alvarez', 'Thorne', 'Valk', 'Keller', 'Laurent', 'Solis', 'Bauer'];
     const CARTEL_ARCHETYPES = [
       { role: 'Fonds Souverain', bonusLabel: '+12% loyers sur Pays/Régions', incomeMult: 1.12, costShare: 0.68 },
-      { role: 'Banque d'Affaires', bonusLabel: '-15% frais & charges d'exploitation', incomeMult: 1.05, costShare: 0.62 },
+      { role: "Banque d'Affaires", bonusLabel: "-15% frais & charges d'exploitation", incomeMult: 1.05, costShare: 0.62 },
       { role: 'Promoteur Prestige', bonusLabel: '+15% loyers sur Communes/Lieux', incomeMult: 1.15, costShare: 0.65 }
     ];
 
@@ -734,8 +716,7 @@
           lastY: 0,
           markers: [],
           tileStyle: 'street',
-          tiles: new Map(),
-          tileListenersBound: false
+          tiles: new Map()
         };
         this.realOsmCache = {
           key: '',
@@ -755,6 +736,8 @@
         this.ensureFlashDrop();
         this.fetchRealNearbyOSM(true);
         this.renderAll();
+        requestAnimationFrame(() => this.renderMapCanvas());
+        setTimeout(() => this.renderMapCanvas(), 150);
         this.startLoops();
       }
 
@@ -781,7 +764,7 @@
 
       promptInstallApp() {
         sound.coin();
-        this.toast('📲 Astuce', 'Pour installer l'app : menu du navigateur → "Ajouter à l'écran d'accueil" ou "Installer l'application".', 'info');
+        this.toast('📲 Astuce', 'Pour installer l\'app : menu du navigateur → "Ajouter à l\'écran d\'accueil" ou "Installer l\'application".', 'info');
       }
 
       defaultState() {
@@ -984,7 +967,7 @@
           aggression = 0.92;
           badgeColor = 'text-amber-300 bg-amber-500/20 border-amber-400/40';
         } else if (id <= 500 || tierRoll >= 80) {
-          tier = 'Barron d'Affaires';
+          tier = "Baron d'Affaires";
           netWorth = 35000000 + (h % 180000000);
           aggression = 0.74;
           badgeColor = 'text-purple-300 bg-purple-500/20 border-purple-400/35';
@@ -1003,7 +986,7 @@
         if (nw >= 2500000000) rank = 1 + Math.max(0, 10 - Math.floor(nw / 500000000));
         else if (nw >= 100000000) rank = 25 + Math.floor((2500000000 - nw) / 25000000);
         else if (nw >= 10000000) rank = 500 + Math.floor((100000000 - nw) / 180000);
-        else if (nw >= 1000000) rank = 5500 + Math.floor((10000000 - nw) / 18000);
+        else if (nw >= 1000000) rank = 5500 + Math.floor((10000000 - nw) / 20000);
         else rank = Math.min(TOTAL_AI_MAGNATES + 1, Math.max(55500, Math.round(320000 - (nw / 1000000) * 260000)));
         return { rank, total: TOTAL_AI_MAGNATES + 1 };
       }
@@ -1039,7 +1022,7 @@
           const tpl = ASSET_TEMPLATES.department;
           const price = Math.round(tpl.basePrice * dInfo.mult);
           return {
-            id, category: 'department', name: `${dInfo.name} (${code})`, subtitle: `Département Français • France`,
+            id, category: 'department', name: `${dInfo.name} (${code})`, subtitle: 'Département Français • France',
             icon: tpl.icon, typeLabel: tpl.label, stars: tpl.stars, lat: dInfo.lat, lon: dInfo.lon,
             city: dInfo.name, country: 'France', price, yieldRate: tpl.yieldRate, upkeepRate: tpl.upkeepRate, isRealOsm: true
           };
@@ -1196,7 +1179,6 @@
           collected.push(this.classifyOsmElement(tags, lat, lon, terr, rawName));
         };
 
-        // 1. Requête Overpass API (OpenStreetMap) large dans 1 km
         try {
           const query = `[out:json][timeout:12];(
             node(around:${radiusMeters},${eff.lat},${eff.lon})["name"];
@@ -1218,7 +1200,6 @@
           }
         } catch (e) {}
 
-        // 2. Complément via Photon (Komoot) avec requêtes variées
         const queries = [
           terr.cityName,
           `boulangerie ${terr.cityName}`,
@@ -1275,7 +1256,7 @@
 
       refreshRealPlacesNow() {
         sound.bid();
-        this.toast('🔄 Recherche des vrais lieux', 'Interrogation d'Overpass & Photon autour de votre position...', 'info');
+        this.toast('🔄 Recherche des vrais lieux', "Interrogation d'Overpass & Photon autour de votre position...", 'info');
         this.fetchRealNearbyOSM(true);
       }
 
@@ -1293,14 +1274,12 @@
           list.push({ ...asset, distKm });
         };
 
-        // 1. Pays strictement dedans
         const countryIdx = WORLD_COUNTRIES.findIndex(c => c.name === terr.countryName);
         if (countryIdx >= 0) {
           const cAsset = this.getAssetById(countryIdx);
           pushUnique(cAsset, haversineKm(eff.lat, eff.lon, cAsset.lat, cAsset.lon));
         }
 
-        // 2. Région et Département strictement dedans
         if (terr.countryName === 'France') {
           const regIdx = FRENCH_REGIONS.findIndex(r => r.name === terr.regionName);
           if (regIdx >= 0) {
@@ -1314,7 +1293,6 @@
             pushUnique(dAsset, haversineKm(eff.lat, eff.lon, dAsset.lat, dAsset.lon));
           }
 
-          // 3. Communes alentour (≤ 12 km)
           const allCities = [];
           for (const [code, cList] of Object.entries(REAL_COMMUNES_BY_DEPT)) {
             for (const cm of cList) allCities.push({ ...cm, deptCode: code });
@@ -1328,7 +1306,6 @@
           });
         }
 
-        // 4. Vrais lieux OSM (≤ 1,0 km)
         for (const item of this.realOsmCache.items) {
           const distKm = haversineKm(eff.lat, eff.lon, item.lat, item.lon);
           if (distKm <= GPS_RADIUS_KM * 1.12) {
@@ -1336,7 +1313,6 @@
           }
         }
 
-        // 5. Complément réduit (max 8) uniquement si moins de 12 vrais lieux trouvés
         const realCount = list.filter(x => x.isRealOsm && !['country', 'region', 'department', 'city'].includes(x.category)).length;
         const fallbackNeeded = realCount < 12 ? Math.min(8, 12 - realCount) : 0;
         const baseSeed = hashString(`${eff.lat.toFixed(3)}_${eff.lon.toFixed(3)}`);
@@ -1433,7 +1409,7 @@
         const sum = this.computePortfolioSummary();
         const rawGain = sum.netHour * elapsedHours;
         if (rawGain <= 0.5) {
-          if (!silent) this.toast('💵 Coffre à jour', 'Aucun nouveau loyer accumulé pour l'instant.', 'info');
+          if (!silent) this.toast('💵 Coffre à jour', "Aucun nouveau loyer accumulé pour l'instant.", 'info');
           return 0;
         }
         const cap = this.getCashCap();
@@ -1696,7 +1672,7 @@
       generateIncomingOffer(manual = false) {
         const ownedIds = Object.keys(this.state.portfolio).filter(k => this.state.portfolio[k]?.owned);
         if (ownedIds.length === 0) {
-          if (manual) this.toast('Aucun bien', 'Achetez d'abord un bien pour recevoir des offres privées.', 'info');
+          if (manual) this.toast('Aucun bien', "Achetez d'abord un bien pour recevoir des offres privées.", 'info');
           return;
         }
         const pickId = Number(ownedIds[Math.floor(Math.random() * ownedIds.length)]);
@@ -1816,7 +1792,7 @@
         this.resetButlerDailyIfNeeded();
         if (this.state.butler.remainingToday <= 0) {
           sound.warn();
-          return this.toast('Quota épuisé', 'Votre Majordome a effectué ses 4 expéditions aujourd'hui.', 'warn');
+          return this.toast('Quota épuisé', "Votre Majordome a effectué ses 4 expéditions aujourd'hui.", 'warn');
         }
         this.state.butler.remainingToday -= 1;
         this.state.butler.activeUntil = Date.now() + 30 * 60 * 1000;
@@ -2095,10 +2071,10 @@
 
       renderMapCanvas() {
         const canvas = document.getElementById('cityCanvas');
-        if (!canvas || canvas.parentElement.offsetWidth === 0) return;
+        if (!canvas || !canvas.parentElement || canvas.parentElement.offsetWidth === 0) return;
         const dpr = window.devicePixelRatio || 1;
         const w = canvas.parentElement.offsetWidth;
-        const h = canvas.parentElement.offsetHeight;
+        const h = Math.max(120, canvas.parentElement.offsetHeight);
         if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
           canvas.width = Math.floor(w * dpr);
           canvas.height = Math.floor(h * dpr);
@@ -2106,7 +2082,7 @@
         const ctx = canvas.getContext('2d');
         ctx.save();
         ctx.scale(dpr, dpr);
-        ctx.fillStyle = '#040916';
+        ctx.fillStyle = '#071024';
         ctx.fillRect(0, 0, w, h);
 
         const zInt = Math.max(2, Math.min(18, Math.round(this.map.zoom)));
@@ -2129,7 +2105,9 @@
             if (img) {
               ctx.drawImage(img, dx, dy, tileSize + 0.5, tileSize + 0.5);
             } else {
-              ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+              ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
+              ctx.fillRect(dx, dy, tileSize, tileSize);
+              ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
               ctx.strokeRect(dx, dy, tileSize, tileSize);
             }
           }
@@ -2140,7 +2118,6 @@
         const px = originX + pPt.x * scaleFactor;
         const py = originY + pPt.y * scaleFactor;
 
-        // Cercle radar 1 km
         const degPerPx = 360 / (256 * Math.pow(2, this.map.zoom));
         const kmPerDegLat = 111.32;
         const radiusPx = (GPS_RADIUS_KM / kmPerDegLat) / degPerPx;
@@ -2154,7 +2131,6 @@
           ctx.stroke();
         }
 
-        // Marqueur position / majordome
         ctx.beginPath();
         ctx.arc(px, py, 8, 0, Math.PI * 2);
         ctx.fillStyle = eff.active ? '#FBBF24' : '#10B981';
@@ -2163,7 +2139,6 @@
         ctx.strokeStyle = '#050811';
         ctx.stroke();
 
-        // Marqueurs des actifs disponibles
         this.map.markers = [];
         const available = this.getAvailableAssetsHere();
         const visibleMarkers = available.slice(0, 65);
@@ -2499,18 +2474,21 @@
           `;
         }
         if (grid) {
-          grid.innerHTML = BUTLER_PRESETS.map(p => `
-            <div class="p-3.5 rounded-2xl bg-slate-950/90 border border-white/10 flex flex-col justify-between gap-2.5">
-              <div>
-                <div class="text-xs sm:text-sm font-black text-white">${p.name}</div>
-                <div class="text-[11px] text-slate-400">${p.city} • ${p.country}</div>
+          grid.innerHTML = BUTLER_PRESETS.map(p => {
+            const safeName = p.name.replace(/'/g, "\\'");
+            return `
+              <div class="p-3.5 rounded-2xl bg-slate-950/90 border border-white/10 flex flex-col justify-between gap-2.5">
+                <div>
+                  <div class="text-xs sm:text-sm font-black text-white">${p.name}</div>
+                  <div class="text-[11px] text-slate-400">${p.city} • ${p.country}</div>
+                </div>
+                <button onclick="game.dispatchButlerToCoords(${p.lat}, ${p.lon}, '${safeName}')"
+                  class="w-full py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs cursor-pointer">
+                  🚀 Envoyer (30 min)
+                </button>
               </div>
-              <button onclick="game.dispatchButlerToCoords(${p.lat}, ${p.lon}, '${p.name.replace(/'/g, "\'")}')"
-                class="w-full py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs cursor-pointer">
-                🚀 Envoyer (30 min)
-              </button>
-            </div>
-          `).join('');
+            `;
+          }).join('');
         }
       }
 
@@ -2756,12 +2734,13 @@
           const btn = document.getElementById(`tab-btn-${t}`);
           if (sec) sec.classList.toggle('hidden', t !== tab);
           if (btn) {
-            btn.classList.toggle('tab-active', t === tab);
             if (t !== tab) btn.className = 'flex-1 min-w-[54px] max-w-[160px] py-2 px-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold text-slate-300 hover:bg-white/5 transition cursor-pointer flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5';
             else btn.className = 'tab-active flex-1 min-w-[54px] max-w-[160px] py-2 px-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold transition cursor-pointer flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5';
           }
         }
-        if (tab === 'map') setTimeout(() => this.renderMapCanvas(), 40);
+        if (tab === 'map') {
+          setTimeout(() => this.renderMapCanvas(), 40);
+        }
         this.renderAll();
       }
 
