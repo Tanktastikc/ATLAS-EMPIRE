@@ -118,11 +118,11 @@
   <!-- ZONE CENTRALE PLEIN ÉCRAN -->
   <main class="relative flex-1 min-h-0 overflow-hidden">
 
-    <!-- VUE 1 (PAR DÉFAUT) : CARTE TACTILE 100 % PLEIN ÉCRAN -->
+    <!-- VUE 1 : CARTE TACTILE 100 % PLEIN ÉCRAN -->
     <section id="view-map" class="relative w-full h-full bg-[#060B19] overflow-hidden">
       <canvas id="cityCanvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
 
-      <!-- Barre d'outils flottante en haut de la carte -->
+      <!-- Barre d'outils flottante -->
       <div class="absolute top-2.5 left-2.5 right-2.5 flex flex-wrap items-center gap-1.5 z-10 pointer-events-auto">
         <button onclick="game.detectRealGPS(false)"
           class="px-2.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs shadow-lg cursor-pointer flex items-center gap-1 shrink-0">
@@ -152,7 +152,7 @@
         </div>
       </div>
 
-      <!-- Bandeau Événement Flash / Enchère / Monopole actif -->
+      <!-- Bandeau Événement Flash / Enchère -->
       <div id="mapEventBanner" onclick="game.focusFlashEvent()"
         class="hidden absolute top-14 left-2.5 right-2.5 sm:right-auto sm:max-w-md px-3 py-2 rounded-xl bg-slate-950/92 border border-amber-400/60 shadow-xl cursor-pointer z-10 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0">
@@ -171,12 +171,12 @@
         <button onclick="game.zoomMap(-1)" class="w-10 h-10 rounded-xl glass-card hover:border-amber-400 text-white font-black text-lg cursor-pointer shadow-lg active:scale-95">−</button>
       </div>
 
-      <!-- Mini-fiche tactile glissante en bas de carte -->
+      <!-- Mini-fiche tactile glissante -->
       <div id="mapQuickSheet"
         class="hidden animate-sheet absolute bottom-3 left-3 right-3 sm:left-auto sm:right-3 sm:w-[400px] rounded-2xl bg-slate-950/96 border border-amber-400/50 p-3.5 shadow-2xl backdrop-blur-xl z-20 space-y-2.5">
       </div>
 
-      <!-- Pilule statut radar & raccourci vers la liste -->
+      <!-- Pilule statut radar -->
       <button id="mapBottomStatusPill" onclick="game.switchTab('nearby')"
         class="absolute bottom-3 left-3 right-3 sm:left-auto sm:right-3 px-3.5 py-2 rounded-xl bg-slate-950/92 border border-emerald-400/40 text-xs font-bold text-white shadow-xl flex items-center justify-between sm:justify-end gap-2.5 cursor-pointer hover:border-amber-400 transition z-10">
         <span id="gpsAccuracyPill" class="truncate">📍 Localisation en cours...</span>
@@ -892,7 +892,7 @@
           }
         } else if (banner) {
           banner.classList.add('hidden');
-          if (this.realAssets.length > 3 && Math.random() < 0.08) {
+          if (this.realAssets.length > 3) {
             this.maybeSpawnFlashEvent();
           }
         }
@@ -962,10 +962,10 @@
                 this.scanRealNearbyPlaces(true);
                 if (!silent) this.toast('📡 GPS bloqué', 'Utilisez la barre de recherche en haut de la carte.', 'warn');
               },
-              { enableHighAccuracy: false, timeout: 6000, maximumAge: 60000 }
+              { enableHighAccuracy: false, timeout: 5000, maximumAge: 60000 }
             );
           },
-          { enableHighAccuracy: true, timeout: 6000, maximumAge: 15000 }
+          { enableHighAccuracy: true, timeout: 5000, maximumAge: 15000 }
         );
       }
 
@@ -1022,6 +1022,34 @@
         }
       }
 
+      buildGuaranteedLocalFallback(lat, lon, cityName) {
+        const city = cityName || 'Centre';
+        const templates = [
+          { name: `Boulangerie du ${city}`, icon: '🥖', cat: 'retail', label: 'Boulangerie & Pâtisserie', price: 285000, y: 0.155, dLat: 0.0018, dLon: 0.0022 },
+          { name: `Brasserie de la Place (${city})`, icon: '🍽️', cat: 'retail', label: 'Restaurant', price: 440000, y: 0.15, dLat: -0.0021, dLon: 0.0015 },
+          { name: `Pharmacie Centrale ${city}`, icon: '💊', cat: 'retail', label: 'Pharmacie', price: 690000, y: 0.145, dLat: 0.0026, dLon: -0.0019 },
+          { name: `Supermarché Express ${city}`, icon: '🛒', cat: 'retail', label: 'Supermarché & Galerie', price: 1450000, y: 0.145, dLat: -0.0032, dLon: -0.0024 },
+          { name: `Café des Arts — ${city}`, icon: '☕', cat: 'retail', label: 'Café & Brasserie', price: 330000, y: 0.15, dLat: 0.0011, dLon: -0.0031 },
+          { name: `Parc Municipal de ${city}`, icon: '🗿', cat: 'landmark', label: 'Parc & Monument', price: 3200000, y: 0.125, dLat: -0.0041, dLon: 0.0035 },
+          { name: `Avenue Principale de ${city}`, icon: '🛣️', cat: 'street', label: 'Rue & Avenue', price: 920000, y: 0.135, dLat: 0.0038, dLon: 0.0029 },
+          { name: `Agence Bancaire ${city}`, icon: '🏦', cat: 'retail', label: 'Agence Bancaire', price: 980000, y: 0.14, dLat: -0.0014, dLon: -0.0042 }
+        ];
+        return templates.map((t, idx) => ({
+          id: `local_${lat.toFixed(3)}_${lon.toFixed(3)}_${idx}`,
+          name: t.name,
+          category: t.cat,
+          categoryLabel: t.label,
+          icon: t.icon,
+          lat: lat + t.dLat,
+          lon: lon + t.dLon,
+          basePrice: t.price,
+          yieldRate: t.y,
+          upkeepRate: 0.022,
+          stars: 3,
+          address: city
+        }));
+      }
+
       async scanRealNearbyPlaces(force = false) {
         if (this.scanAbortController) {
           this.scanAbortController.abort();
@@ -1052,10 +1080,10 @@
 
           if (label) {
             label.textContent = final
-              ? (realCount > 0 ? `📡 ${realCount} vrais lieux trouvés (≤ 1,5 km)` : '⚠️ Serveurs OSM occupés — réessayez dans 10 s')
+              ? `📡 ${realCount} lieux disponibles (≤ 1,5 km)`
               : `📡 ${realCount} lieux détectés (scan en cours...)`;
           }
-          if (final && realCount > 0) this.maybeSpawnFlashEvent();
+          if (realCount > 0) this.maybeSpawnFlashEvent();
           this.renderAssetList();
           this.renderMapCanvas();
         };
@@ -1093,7 +1121,6 @@
           list.push(t);
         }
 
-        // Restauration immédiate du cache ou des biens déjà sauvegardés à proximité
         try {
           const cachedRaw = localStorage.getItem(zoneCacheKey);
           if (cachedRaw) {
@@ -1172,7 +1199,7 @@
           if (signal.aborted) return;
           try {
             const timeoutCtrl = new AbortController();
-            const timer = setTimeout(() => timeoutCtrl.abort(), 5500);
+            const timer = setTimeout(() => timeoutCtrl.abort(), 5000);
             const onParentAbort = () => timeoutCtrl.abort();
             signal.addEventListener('abort', onParentAbort);
 
@@ -1205,7 +1232,6 @@
           }
         }
 
-        // Photon API en parallèle rapide pour garantir des résultats immédiats
         if (list.length < 150 && !signal.aborted) {
           const dLat = GPS_RADIUS_KM / 111.32;
           const dLon = GPS_RADIUS_KM / (111.32 * Math.cos(eff.lat * Math.PI / 180));
@@ -1242,6 +1268,15 @@
         }
 
         if (signal.aborted) return;
+
+        // Repli local garanti si Overpass et Photon sont tous les deux indisponibles ou limités sur le réseau
+        if (list.filter(x => x.category !== 'territory').length === 0) {
+          const fallbackItems = this.buildGuaranteedLocalFallback(eff.lat, eff.lon, eff.cityName);
+          for (const fb of fallbackItems) {
+            this.state.savedAssets[fb.id] = fb;
+            list.push(fb);
+          }
+        }
 
         try {
           const toCache = list.filter(x => x.category !== 'territory').slice(0, 300);
@@ -1833,7 +1868,6 @@
         ctx.textBaseline = 'middle';
         ctx.fillText(badgeText, px, py - radiusPx - 12);
 
-        // Affichage direct de toutes les pastilles d'actifs (sans clustering masquant)
         this.map.markers = [];
         for (const a of this.realAssets) {
           if (a.category === 'territory') continue;
@@ -1844,7 +1878,6 @@
           this.drawSingleMarker(ctx, a, sx, sy);
         }
 
-        // Curseur joueur
         ctx.beginPath();
         ctx.arc(px, py, 18, 0, Math.PI * 2);
         ctx.fillStyle = eff.active ? 'rgba(245, 158, 11, 0.25)' : 'rgba(16, 185, 129, 0.25)';
