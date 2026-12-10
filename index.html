@@ -181,8 +181,8 @@
           <button onclick="game.zoomMap(0.74)" class="w-9 h-9 rounded-xl glass-card hover:border-amber-400 text-white font-black text-base cursor-pointer shadow-lg">−</button>
         </div>
 
-        <div class="absolute bottom-3 right-3 hidden sm:block px-3 py-1 rounded-xl bg-slate-950/80 border border-white/10 text-[11px] text-slate-300">
-          Cliquez sur un marqueur pour ouvrir l'actif • Données réelles Overpass + Photon
+        <div id="gpsAccuracyPill" class="absolute bottom-3 right-3 px-3 py-1 rounded-xl bg-slate-950/85 border border-white/10 text-[11px] text-slate-300">
+          📍 Initialisation GPS...
         </div>
       </div>
 
@@ -401,7 +401,7 @@
   <div id="toastContainer" class="fixed top-20 right-3 left-3 sm:left-auto sm:w-96 flex flex-col gap-2 z-50 pointer-events-none"></div>
 
   <script>
-    const STORAGE_KEY = 'landlord_tycoon_world_50m_v4_osm_real';
+    const STORAGE_KEY = 'landlord_tycoon_world_50m_v5_osm_real';
     const TOTAL_SHARES = 1000;
     const GPS_RADIUS_KM = 1.0;
     const SURROUNDING_CITY_RADIUS_KM = 12.0;
@@ -706,10 +706,12 @@
         this.state = this.loadState();
         this.activeTab = 'map';
         this.selectedAssetId = null;
+        this.gpsAccuracyMeters = null;
+        this.exactStreetHere = '';
         this.map = {
           lat: this.state.player.lat,
           lon: this.state.player.lon,
-          zoom: 15.6,
+          zoom: 16.2,
           dragging: false,
           dragMoved: false,
           lastX: 0,
@@ -734,6 +736,7 @@
         this.bindCanvasEvents();
         this.refreshAuctionRoomShowcase();
         this.ensureFlashDrop();
+        this.detectRealGPS(true);
         this.fetchRealNearbyOSM(true);
         this.renderAll();
         requestAnimationFrame(() => this.renderMapCanvas());
@@ -913,7 +916,7 @@
             regionName: regInfo.name,
             deptCode: bestDeptCode,
             deptName: deptInfo.name,
-            cityName: bestCity.name
+            cityName: this.state.player.cityName || bestCity.name
           };
         }
         return {
@@ -921,8 +924,45 @@
           regionName: bestCountry.region,
           deptCode: bestCountry.name.slice(0, 3).toUpperCase(),
           deptName: `Province de ${bestCountry.name}`,
-          cityName: `Métropole de ${bestCountry.name}`
+          cityName: this.state.player.cityName || `Métropole de ${bestCountry.name}`
         };
+      }
+
+      async reverseGeocodeExact(lat, lon) {
+        try {
+          const resp = await fetch(`https://photon.komoot.io/reverse?lon=${lon}&lat=${lat}`);
+          if (!resp.ok) return;
+          const data = await resp.json();
+          const f = data && data.features && data.features[0];
+          if (!f || !f.properties) return;
+          const p = f.properties;
+          const exactCity = p.city || p.town || p.village || p.municipality || p.locality;
+          const exactCountry = p.country;
+          const exactRegion = p.state;
+          const postcode = p.postcode || '';
+          const deptFromZip = (exactCountry === 'France' && postcode.length >= 2) ? postcode.slice(0, 2) : null;
+
+          if (exactCity) this.state.player.cityName = exactCity;
+          if (exactCountry) this.state.player.countryName = exactCountry;
+          if (exactRegion) this.state.player.regionName = exactRegion;
+          if (deptFromZip && FRENCH_DEPARTMENTS[deptFromZip]) {
+            this.state.player.deptCode = deptFromZip;
+            this.state.player.deptName = FRENCH_DEPARTMENTS[deptFromZip].name;
+          }
+          const streetLine = [p.housenumber, p.street || p.name].filter(Boolean).join(' ');
+          this.exactStreetHere = streetLine ? `${streetLine}${exactCity ? ', ' + exactCity : ''}` : (exactCity || '');
+          this.saveState();
+          this.renderAssetList();
+          this.updateGpsPill();
+        } catch (e) {}
+      }
+
+      updateGpsPill() {
+        const pill = document.getElementById('gpsAccuracyPill');
+        if (!pill) return;
+        const accStr = this.gpsAccuracyMeters ? ` (±${Math.round(this.gpsAccuracyMeters)} m)` : '';
+        const placeStr = this.exactStreetHere || `${this.state.player.cityName} (${this.state.player.deptCode})`;
+        pill.textContent = `📍 ${placeStr}${accStr}`;
       }
 
       getLevelInfo() {
@@ -1179,26 +1219,35 @@
           collected.push(this.classifyOsmElement(tags, lat, lon, terr, rawName));
         };
 
-        try {
-          const query = `[out:json][timeout:12];(
-            node(around:${radiusMeters},${eff.lat},${eff.lon})["name"];
-            way(around:${radiusMeters},${eff.lat},${eff.lon})["name"];
-            way(around:${radiusMeters},${eff.lat},${eff.lon})["highway"]["name"];
-          );out center 180;`;
-          const resp = await fetch('https://overpass-api.de/api/interpreter', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
-            body: 'data=' + encodeURIComponent(query)
-          });
-          if (resp.ok) {
-            const data = await resp.json();
-            for (const el of (data.elements || [])) {
-              const lat = el.lat ?? el.center?.lat;
-              const lon = el.lon ?? el.center?.lon;
-              pushItem(el, lat, lon);
+        const query = `[out:json][timeout:12];(
+          node(around:${radiusMeters},${eff.lat},${eff.lon})["name"];
+          way(around:${radiusMeters},${eff.lat},${eff.lon})["name"];
+          way(around:${radiusMeters},${eff.lat},${eff.lon})["highway"]["name"];
+        );out center 180;`;
+
+        const overpassEndpoints = [
+          'https://overpass-api.de/api/interpreter',
+          'https://overpass.kumi.systems/api/interpreter'
+        ];
+
+        for (const ep of overpassEndpoints) {
+          try {
+            const resp = await fetch(ep, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+              body: 'data=' + encodeURIComponent(query)
+            });
+            if (resp.ok) {
+              const data = await resp.json();
+              for (const el of (data.elements || [])) {
+                const lat = el.lat ?? el.center?.lat;
+                const lon = el.lon ?? el.center?.lon;
+                pushItem(el, lat, lon);
+              }
+              if (collected.length > 0) break;
             }
-          }
-        } catch (e) {}
+          } catch (e) {}
+        }
 
         const queries = [
           terr.cityName,
@@ -1246,7 +1295,7 @@
         this.realOsmCache.lastUpdated = Date.now();
         if (collected.length > 0) {
           this.realOsmCache.items = collected;
-          this.realOsmCache.sourceSummary = `Overpass + Photon (${collected.length} vrais lieux)`;
+          this.realOsmCache.sourceSummary = `OSM + Photon (${collected.length} vrais lieux)`;
         } else {
           this.realOsmCache.sourceSummary = 'Mode hors-ligne / fallback local';
         }
@@ -1808,7 +1857,7 @@
 
         this.map.lat = lat;
         this.map.lon = lon;
-        this.map.zoom = 15.8;
+        this.map.zoom = 16.2;
         this.nearbyCache.key = '';
         this.realOsmCache.key = '';
         sound.buy();
@@ -1850,28 +1899,32 @@
         }
         navigator.geolocation.getCurrentPosition(
           pos => {
-            const { latitude, longitude } = pos.coords;
+            const { latitude, longitude, accuracy } = pos.coords;
+            this.gpsAccuracyMeters = accuracy || null;
             this.state.player.lat = latitude;
             this.state.player.lon = longitude;
             const terr = this.detectTerritoryForCoords(latitude, longitude);
             Object.assign(this.state.player, terr);
             this.map.lat = latitude;
             this.map.lon = longitude;
-            this.map.zoom = 15.8;
+            this.map.zoom = 16.5;
             this.nearbyCache.key = '';
             this.realOsmCache.key = '';
             this.saveState();
+            this.updateGpsPill();
+            this.reverseGeocodeExact(latitude, longitude);
             if (!silent) {
               sound.coin();
-              this.toast('📡 Position GPS Mise à Jour', `${terr.cityName} (${terr.deptCode})`, 'success');
+              this.toast('📡 Position GPS Précise', `Centré à ±${Math.round(accuracy || 15)} m`, 'success');
             }
             this.fetchRealNearbyOSM(true);
             this.renderAll();
           },
           () => {
-            if (!silent) this.toast('GPS refusé ou indisponible', 'Position conservée sur la zone active.', 'info');
+            this.updateGpsPill();
+            if (!silent) this.toast('GPS refusé ou indisponible', 'Autorisez la localisation dans votre navigateur pour centrer précisément.', 'warn');
           },
-          { enableHighAccuracy: true, timeout: 8000 }
+          { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
         );
       }
 
@@ -1926,10 +1979,11 @@
           if (inp) inp.value = item.shortName;
           this.map.lat = item.lat;
           this.map.lon = item.lon;
-          this.map.zoom = 16;
+          this.map.zoom = 16.5;
           this.state.player.lat = item.lat;
           this.state.player.lon = item.lon;
           Object.assign(this.state.player, this.detectTerritoryForCoords(item.lat, item.lon));
+          this.reverseGeocodeExact(item.lat, item.lon);
           this.nearbyCache.key = '';
           this.realOsmCache.key = '';
           this.saveState();
@@ -2006,7 +2060,7 @@
         };
         img.src = style === 'satellite'
           ? `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${wrappedX}`
-          : `https://a.basemaps.cartocdn.com/dark_all/${z}/${wrappedX}/${y}.png`;
+          : `https://tile.openstreetmap.org/${z}/${wrappedX}/${y}.png`;
         return null;
       }
 
@@ -2097,6 +2151,10 @@
         const minTy = Math.max(0, Math.floor(-originY / tileSize) - 1);
         const maxTy = Math.min(Math.pow(2, zInt) - 1, Math.floor((h - originY) / tileSize) + 1);
 
+        if (this.map.tileStyle === 'street') {
+          ctx.filter = 'invert(90%) hue-rotate(180deg) brightness(95%) contrast(92%)';
+        }
+
         for (let ty = minTy; ty <= maxTy; ty++) {
           for (let tx = minTx; tx <= maxTx; tx++) {
             const img = this.getTileImage(zInt, tx, ty, this.map.tileStyle);
@@ -2107,11 +2165,10 @@
             } else {
               ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
               ctx.fillRect(dx, dy, tileSize, tileSize);
-              ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
-              ctx.strokeRect(dx, dy, tileSize, tileSize);
             }
           }
         }
+        ctx.filter = 'none';
 
         const eff = this.getEffectiveCoords();
         const pPt = this.latLonToWorldPixel(eff.lat, eff.lon, zInt);
@@ -2163,9 +2220,13 @@
           ctx.fillText(item.icon, mx, my + 0.5);
 
           if (this.map.zoom >= 13.5 || isTerr) {
+            const label = item.name.slice(0, 24);
             ctx.font = '700 10px Inter, sans-serif';
+            const tw = ctx.measureText(label).width;
+            ctx.fillStyle = 'rgba(5, 8, 17, 0.78)';
+            ctx.fillRect(mx - tw / 2 - 4, my - 23, tw + 8, 13);
             ctx.fillStyle = '#F8FAFC';
-            ctx.fillText(item.name.slice(0, 22), mx, my - 15);
+            ctx.fillText(label, mx, my - 16);
           }
 
           this.map.markers.push({ assetId: item.id, x: mx, y: my });
@@ -2612,7 +2673,7 @@
                   </div>
                   <div class="flex gap-1.5 shrink-0">
                     <button onclick="game.acceptIncomingOffer('${o.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-black text-[11px] cursor-pointer">Accepter</button>
-                    <button onclick="game.declineIncomingOffer('${o.id}')" class="px-2 py-1.5 rounded-lg bg-white/10 text-slate-300 font-bold text-[11px] cursor-pointer">✕</button>
+                    <button onclick="game.declineIncomingOffer('${o.id}')" class="px-2.5 py-1.5 rounded-lg bg-white/10 text-slate-300 font-bold text-[11px] cursor-pointer">✕</button>
                   </div>
                 </div>
               `;
