@@ -165,12 +165,6 @@
     }
     .animate-modal { animation: modalIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 
-    @keyframes pulseGold {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.4); }
-      50% { box-shadow: 0 0 0 6px rgba(245, 158, 11, 0); }
-    }
-    .pulse-gold { animation: pulseGold 2.4s infinite; }
-
     .pb-safe { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
   </style>
 </head>
@@ -579,6 +573,15 @@
             </div>
             <div id="aiAgentsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
           </div>
+
+          <!-- Live Rival Market Feed -->
+          <div class="glass-card rounded-3xl p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-extrabold text-white">📰 Journal des Transactions des Magnats IA</h3>
+              <span class="text-[10px] text-emerald-400 font-extrabold uppercase tracking-wider">● Marché actif 24/7</span>
+            </div>
+            <div id="aiActivityFeedList" class="space-y-2"></div>
+          </div>
         </div>
 
         <!-- SUB-TAB F: SKILLS -->
@@ -643,7 +646,7 @@
   <div id="toastContainer" class="fixed top-16 right-3 left-3 sm:left-auto z-50 flex flex-col gap-2 sm:w-80 pointer-events-none"></div>
 
   <script>
-    const SAVE_KEY = 'geoempire_tycoon_v11_save';
+    const SAVE_KEY = 'geoempire_tycoon_v12_save';
     const TOTAL_SHARES = 1000;
     const GPS_RADIUS_KM = 1.5;
     const BUTLER_COOLDOWN_MS = 2 * 3600 * 1000;
@@ -710,6 +713,16 @@
       ctx.quadraticCurveTo(x, y, x + r, y);
       ctx.closePath();
     }
+
+    const RIVAL_AI_PROFILES = [
+      { id: 'ai_claire', name: 'Claire Fontaine', avatar: '👩‍💼', color: '#38BDF8', tier: 'local' },
+      { id: 'ai_marcus', name: 'Marcus Vance', avatar: '🧔🏾‍♂️', color: '#F59E0B', tier: 'major' },
+      { id: 'ai_elena', name: 'Elena Rostova', avatar: '👩🏼‍💼', color: '#EC4899', tier: 'major' },
+      { id: 'ai_kenji', name: 'Kenji Takahashi', avatar: '👨🏻‍💻', color: '#8B5CF6', tier: 'sovereign' },
+      { id: 'ai_victoria', name: 'Lady Victoria Sterling', avatar: '👑', color: '#FBBF24', tier: 'sovereign' },
+      { id: 'ai_henrik', name: 'Henrik Lindqvist', avatar: '🧑🏼‍💼', color: '#14B8A6', tier: 'sovereign' },
+      { id: 'ai_tariq', name: 'Tariq Al-Mansoor', avatar: '👳🏽‍♂️', color: '#F97316', tier: 'sovereign' }
+    ];
 
     const CITY_VALUATION_CATALOG = {
       'new york': { price: 850000000, yieldRate: 0.125, label: 'Mégapole Financière (Tier 1)', lat: 40.7580, lon: -73.9855, country: 'États-Unis', region: 'New York' },
@@ -1039,6 +1052,8 @@
         this.setupPWA();
         this.ensureDailyQuests();
         this.ensureAuctionLots();
+        this.seedGlobalRivalOwnership();
+        this.simulateOfflineRivalActivity();
         this.recordWealthSnapshot(true);
         this.bindCanvasEvents();
         this.bindGlobalDismissEvents();
@@ -1047,6 +1062,7 @@
         this.detectRealGPS(true);
 
         setInterval(() => this.tickLoop(), 1000);
+        setInterval(() => this.simulateLiveRivalTrade(false), 18000);
         setInterval(() => this.recordWealthSnapshot(false), 300000);
 
         const anim = () => {
@@ -1056,6 +1072,208 @@
         requestAnimationFrame(anim);
       }
 
+      /* =====================================================================
+         RIVAL AI OWNERSHIP & AUTONOMOUS MARKET SIMULATION
+         ===================================================================== */
+      ensureAssetAiHoldings(asset) {
+        if (!asset || !asset.id) return [];
+        if (!this.state.aiHoldings) this.state.aiHoldings = {};
+        if (Array.isArray(this.state.aiHoldings[asset.id])) {
+          return this.state.aiHoldings[asset.id];
+        }
+
+        const h = hashString(asset.id + '_ai_seed');
+        const playerShares = this.state.portfolio[asset.id]?.shares || 0;
+        const maxPossibleAi = Math.max(0, TOTAL_SHARES - playerShares - 40);
+        if (maxPossibleAi <= 0) {
+          this.state.aiHoldings[asset.id] = [];
+          return [];
+        }
+
+        const isMajor = asset.category === 'territory'
+          || asset.category === 'landmark'
+          || String(asset.id).startsWith('cong_')
+          || asset.basePrice >= 12000000;
+
+        let targetTotalAi = 0;
+        if (isMajor) {
+          // Les actifs importants ont entre 28% et 64% déjà détenus par des IA
+          const pct = 28 + (h % 37);
+          targetTotalAi = Math.min(maxPossibleAi, pct * 10);
+        } else if (asset.category === 'street' || asset.basePrice >= 3500000) {
+          // Actifs intermédiaires : 5% à 22% détenus
+          const pct = 5 + (h % 18);
+          targetTotalAi = Math.min(maxPossibleAi, pct * 10);
+        } else {
+          // Petits commerces : 45% sont vierges, 55% ont juste 1% à 8%
+          if (h % 100 < 45) {
+            targetTotalAi = 0;
+          } else {
+            const pct = 1 + (h % 8);
+            targetTotalAi = Math.min(maxPossibleAi, pct * 10);
+          }
+        }
+
+        if (targetTotalAi <= 0) {
+          this.state.aiHoldings[asset.id] = [];
+          return [];
+        }
+
+        const pool = isMajor
+          ? RIVAL_AI_PROFILES.filter(p => p.tier !== 'local')
+          : RIVAL_AI_PROFILES;
+
+        const numHolders = isMajor ? (2 + (h % 2)) : 1;
+        const holdings = [];
+        let remaining = targetTotalAi;
+
+        for (let i = 0; i < numHolders && remaining > 0; i++) {
+          const ai = pool[(h + i * 3) % pool.length];
+          if (holdings.some(x => x.aiId === ai.id)) continue;
+          const shareSlice = i === numHolders - 1
+            ? remaining
+            : Math.max(10, Math.round(remaining * (0.52 + ((h >> i) % 20) / 100)));
+          const clamped = Math.min(remaining, shareSlice);
+          if (clamped > 0) {
+            holdings.push({
+              aiId: ai.id,
+              name: ai.name,
+              avatar: ai.avatar,
+              color: ai.color,
+              shares: clamped
+            });
+            remaining -= clamped;
+          }
+        }
+
+        this.state.aiHoldings[asset.id] = holdings;
+        return holdings;
+      }
+
+      getAiHoldingsSummary(assetId) {
+        const asset = this.getAssetById(assetId);
+        if (!asset) return { list: [], totalAiShares: 0, topHolder: null };
+        const list = this.ensureAssetAiHoldings(asset);
+        const totalAiShares = list.reduce((s, x) => s + x.shares, 0);
+        const sorted = [...list].sort((a, b) => b.shares - a.shares);
+        return {
+          list: sorted,
+          totalAiShares,
+          topHolder: sorted[0] || null
+        };
+      }
+
+      seedGlobalRivalOwnership() {
+        for (const t of CONGLOMERATE_TARGETS) {
+          this.state.savedAssets[t.id] = { ...t, cityName: t.city, countryName: t.country };
+          this.ensureAssetAiHoldings(t);
+        }
+        this.saveState();
+      }
+
+      simulateOfflineRivalActivity() {
+        const now = Date.now();
+        const lastSim = this.state.lastRivalSimTick || now;
+        const elapsedMin = Math.min(240, Math.floor((now - lastSim) / 60000));
+        this.state.lastRivalSimTick = now;
+        if (elapsedMin < 3) return;
+
+        const cycles = Math.min(10, Math.floor(elapsedMin / 3));
+        for (let i = 0; i < cycles; i++) {
+          this.simulateLiveRivalTrade(true);
+        }
+        this.saveState();
+      }
+
+      simulateLiveRivalTrade(silent = false) {
+        this.state.lastRivalSimTick = Date.now();
+
+        // 1. Parfois une IA surenchérit dans la salle des ventes
+        if (Math.random() < 0.35 && this.state.auctions?.lots?.length > 0) {
+          const lot = this.state.auctions.lots[Math.floor(Math.random() * this.state.auctions.lots.length)];
+          if (lot && !lot.isPlayerLeading && Math.random() < 0.45) {
+            const ai = RIVAL_AI_PROFILES[1 + Math.floor(Math.random() * (RIVAL_AI_PROFILES.length - 1))];
+            lot.currentBid = Math.round(lot.currentBid * 1.08);
+            lot.highestBidder = `${ai.avatar} ${ai.name}`;
+            this.pushAiActivityLog(ai, `a surenchéri (${fmtMoney(lot.currentBid)}) sur ${lot.asset.name}`);
+            if (this.activeTab === 'empire' && this.empireSubTab === 'auctions') this.renderAuctions();
+            this.saveState();
+            return;
+          }
+        }
+
+        // 2. Achat de parts par une IA sur la carte ou un mégaprojet
+        const pool = [
+          ...CONGLOMERATE_TARGETS,
+          ...this.realAssets
+        ].filter(a => {
+          const pShares = this.state.portfolio[a.id]?.shares || 0;
+          const aiSum = this.getAiHoldingsSummary(a.id).totalAiShares;
+          // Les IA laissent toujours au moins 12% libre sur le marché pour que le joueur puisse investir
+          return (pShares + aiSum) < (TOTAL_SHARES - 120);
+        });
+
+        if (pool.length === 0) return;
+
+        // Priorité 65% aux actifs importants, 35% aux commerces locaux
+        const majorPool = pool.filter(a => a.category === 'territory' || a.category === 'landmark' || String(a.id).startsWith('cong_') || a.basePrice >= 8000000);
+        const chosenPool = (majorPool.length > 0 && Math.random() < 0.65) ? majorPool : pool;
+        const asset = chosenPool[Math.floor(Math.random() * chosenPool.length)];
+
+        const pShares = this.state.portfolio[asset.id]?.shares || 0;
+        const aiList = this.ensureAssetAiHoldings(asset);
+        const aiTotal = aiList.reduce((s, x) => s + x.shares, 0);
+        const marketLeft = Math.max(0, TOTAL_SHARES - 120 - pShares - aiTotal);
+        if (marketLeft < 5) return;
+
+        const isMajor = asset.category === 'territory' || asset.category === 'landmark' || String(asset.id).startsWith('cong_');
+        const aiPool = isMajor ? RIVAL_AI_PROFILES.filter(p => p.tier !== 'local') : RIVAL_AI_PROFILES;
+        const ai = aiPool[Math.floor(Math.random() * aiPool.length)];
+
+        const maxStep = isMajor ? 25 : 8;
+        const qty = Math.min(marketLeft, Math.max(2, Math.floor(Math.random() * maxStep) + 2));
+
+        const existingEntry = aiList.find(x => x.aiId === ai.id);
+        if (existingEntry) {
+          existingEntry.shares += qty;
+        } else {
+          aiList.push({
+            aiId: ai.id,
+            name: ai.name,
+            avatar: ai.avatar,
+            color: ai.color,
+            shares: qty
+          });
+        }
+
+        const pctBought = ((qty / TOTAL_SHARES) * 100).toFixed(1);
+        this.pushAiActivityLog(ai, `a acquis +${pctBought}% (${qty} parts) de ${asset.name}`);
+        this.saveState();
+
+        if (!silent) {
+          if (this.activeTab === 'nearby') this.renderAssetList();
+          if (this.activeTab === 'empire' && this.empireSubTab === 'conglomerate') this.renderConglomerate();
+          if (this.selectedQuickAssetId === asset.id) this.openQuickSheet(asset.id);
+        }
+      }
+
+      pushAiActivityLog(ai, text) {
+        if (!Array.isArray(this.state.aiActivityFeed)) this.state.aiActivityFeed = [];
+        const time = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+        this.state.aiActivityFeed.unshift({
+          avatar: ai.avatar,
+          name: ai.name,
+          text,
+          time
+        });
+        if (this.state.aiActivityFeed.length > 12) {
+          this.state.aiActivityFeed = this.state.aiActivityFeed.slice(0, 12);
+        }
+      }
+
+      /* =====================================================================
+         PWA SETUP
+         ===================================================================== */
       setupPWA() {
         try {
           const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FDE047"/><stop offset="50%" stop-color="#F59E0B"/><stop offset="100%" stop-color="#D97706"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="#050814"/><rect x="18" y="18" width="476" height="476" rx="96" fill="none" stroke="url(#g)" stroke-width="18"/><text x="256" y="325" font-size="235" text-anchor="middle">🏛️</text></svg>`;
@@ -1200,7 +1418,10 @@
           auctions: { cycleEndsAt: 0, lots: [] },
           wealthHistory: [],
           portfolio: {},
-          savedAssets: {}
+          savedAssets: {},
+          aiHoldings: {},
+          aiActivityFeed: [],
+          lastRivalSimTick: now
         };
         try {
           const raw = localStorage.getItem(SAVE_KEY);
@@ -1219,7 +1440,10 @@
             auctions: { ...def.auctions, ...(p.auctions || {}) },
             wealthHistory: Array.isArray(p.wealthHistory) ? p.wealthHistory : [],
             portfolio: p.portfolio || {},
-            savedAssets: p.savedAssets || {}
+            savedAssets: p.savedAssets || {},
+            aiHoldings: p.aiHoldings || {},
+            aiActivityFeed: Array.isArray(p.aiActivityFeed) ? p.aiActivityFeed : [],
+            lastRivalSimTick: p.lastRivalSimTick || now
           };
         } catch (e) {
           return def;
@@ -1330,6 +1554,10 @@
         owned.shares = TOTAL_SHARES;
         owned.invested += opaCost;
         owned.soleOwner = true;
+        // L'OPA rachète également toutes les parts détenues par les IA sur ce bien
+        if (this.state.aiHoldings) {
+          this.state.aiHoldings[assetId] = [];
+        }
         this.advanceQuest('q_buy', remaining);
         this.addXP(Math.max(40, Math.round(opaCost / 6000)));
         this.recordWealthSnapshot(true);
@@ -1337,7 +1565,7 @@
         this.saveState();
         this.renderAll();
         this.openPropertyModal(assetId);
-        this.toast('👑 OPA Réussie !', `Vous êtes l’unique propriétaire (100%) de ${asset.name} !`, 'gold');
+        this.toast('👑 OPA Réussie !', `Vous avez évincé les IA et pris 100% de ${asset.name} !`, 'gold');
       }
 
       hireLocalManager(assetId, managerId) {
@@ -1529,15 +1757,18 @@
         const endsAt = now + AUCTION_CYCLE_MS;
         this.state.auctions = {
           cycleEndsAt: endsAt,
-          lots: shuffled.map((item, i) => ({
-            lotId: `lot_${now}_${i}`,
-            asset: item,
-            shares: 100,
-            currentBid: Math.round((item.basePrice / TOTAL_SHARES) * 100 * 0.85),
-            highestBidder: 'Rival IA',
-            isPlayerLeading: false,
-            expiresAt: endsAt
-          }))
+          lots: shuffled.map((item, i) => {
+            const rival = RIVAL_AI_PROFILES[1 + ((i + hashString(item.id)) % (RIVAL_AI_PROFILES.length - 1))];
+            return {
+              lotId: `lot_${now}_${i}`,
+              asset: item,
+              shares: 100,
+              currentBid: Math.round((item.basePrice / TOTAL_SHARES) * 100 * 0.85),
+              highestBidder: `${rival.avatar} ${rival.name}`,
+              isPlayerLeading: false,
+              expiresAt: endsAt
+            };
+          })
         };
         this.saveState();
       }
@@ -1575,14 +1806,17 @@
           if (lot.isPlayerLeading) {
             const a = lot.asset;
             this.state.savedAssets[a.id] = { ...a, cityName: a.city, countryName: a.country };
+            const aiSum = this.getAiHoldingsSummary(a.id).totalAiShares;
+            const maxAdd = Math.max(0, TOTAL_SHARES - aiSum - (this.state.portfolio[a.id]?.shares || 0));
+            const granted = Math.min(lot.shares, maxAdd);
             if (!this.state.portfolio[a.id]) {
-              this.state.portfolio[a.id] = { shares: lot.shares, invested: lot.currentBid, upgrades: [] };
+              this.state.portfolio[a.id] = { shares: granted, invested: lot.currentBid, upgrades: [] };
             } else {
-              this.state.portfolio[a.id].shares = Math.min(TOTAL_SHARES, this.state.portfolio[a.id].shares + lot.shares);
+              this.state.portfolio[a.id].shares += granted;
               this.state.portfolio[a.id].invested += lot.currentBid;
             }
             this.stampPassportLocation(a.city, a.country);
-            this.toast('🏆 Enchère Remportée !', `+${lot.shares} parts de ${a.name} livrées dans votre portefeuille !`, 'gold');
+            this.toast('🏆 Enchère Remportée !', `+${granted} parts de ${a.name} livrées dans votre portefeuille !`, 'gold');
           }
         }
         this.ensureAuctionLots();
@@ -1602,7 +1836,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 class="text-base sm:text-lg font-extrabold text-white">🔨 Salle des Ventes &amp; Enchères Mondiales</h2>
-                <p class="text-xs text-slate-300">Misez sur des blocs exclusifs de <strong>100 parts (10%)</strong> de monuments mondiaux. Clôture toutes les 30 min.</p>
+                <p class="text-xs text-slate-300">Misez contre les magnats IA sur des blocs exclusifs de <strong>100 parts (10%)</strong> de monuments mondiaux.</p>
               </div>
               <span class="font-mono-num px-3.5 py-2 rounded-2xl bg-amber-400/20 border border-amber-400/45 text-amber-300 font-extrabold text-xs">
                 ⏳ Clôture : <span id="auctionsCountdownTimer">${fmtTime(remSec)}</span>
@@ -1630,7 +1864,7 @@
                 </div>
                 <div class="flex justify-between">
                   <span class="text-slate-400">En tête :</span>
-                  <strong class="${lot.isPlayerLeading ? 'text-emerald-400' : 'text-rose-300'}">${lot.highestBidder}</strong>
+                  <strong class="${lot.isPlayerLeading ? 'text-emerald-400' : 'text-sky-300'}">${lot.highestBidder}</strong>
                 </div>
               </div>
               <button onclick="game.placeAuctionBid('${lot.lotId}')"
@@ -2014,6 +2248,7 @@
 
         for (const t of nextTerritories) {
           this.state.savedAssets[t.id] = t;
+          this.ensureAssetAiHoldings(t);
         }
         const nonTerritories = this.realAssets.filter(a => a.category !== 'territory');
         this.realAssets = [...nextTerritories, ...nonTerritories];
@@ -2091,6 +2326,9 @@
             return haversineKm(eff.lat, eff.lon, a.lat, a.lon) - haversineKm(eff.lat, eff.lon, b.lat, b.lon);
           });
           this.realAssets = list.slice(0, 350);
+          for (const item of this.realAssets) {
+            this.ensureAssetAiHoldings(item);
+          }
           const realCount = this.realAssets.filter(x => x.category !== 'territory').length;
 
           const mapBadge = document.getElementById('mapRadarBadgeCount');
@@ -2144,6 +2382,7 @@
         ];
         for (const t of territoryItems) {
           this.state.savedAssets[t.id] = t;
+          this.ensureAssetAiHoldings(t);
           list.push(t);
         }
 
@@ -2462,8 +2701,14 @@
           return;
         }
         const currentShares = existing ? existing.shares : 0;
-        const qty = Math.min(TOTAL_SHARES - currentShares, Math.max(1, Math.floor(qtyToBuy)));
-        if (qty <= 0) return;
+        const aiSum = this.getAiHoldingsSummary(targetId).totalAiShares;
+        const freeOnMarket = Math.max(0, TOTAL_SHARES - currentShares - aiSum);
+        const qty = Math.min(freeOnMarket, Math.max(1, Math.floor(qtyToBuy)));
+        if (qty <= 0) {
+          sound.warn();
+          this.toast('🔒 Plus de parts libres', 'Les autres parts sont détenues par des IA. Atteignez >50% pour lancer une OPA.', 'warn');
+          return;
+        }
 
         const fin = this.getAssetFinances(target);
         const fullCost = fin.sharePrice * qty;
@@ -2507,6 +2752,10 @@
         const upgrades = owned && Array.isArray(owned.upgrades) ? owned.upgrades : [];
         const manager = owned?.managerId ? LOCAL_MANAGERS.find(m => m.id === owned.managerId) : null;
 
+        const aiInfo = this.getAiHoldingsSummary(asset.id);
+        const aiShares = aiInfo.totalAiShares;
+        const availableShares = Math.max(0, TOTAL_SHARES - sharesOwned - aiShares);
+
         let incomeMult = 1 + (this.state.skills.landlord || 0) * 0.05;
         let upkeepMult = Math.max(0.30, 1 - (this.state.skills.innovator || 0) * 0.06);
 
@@ -2549,6 +2798,10 @@
 
         return {
           sharesOwned,
+          aiShares,
+          aiHolders: aiInfo.list,
+          topAiHolder: aiInfo.topHolder,
+          availableShares,
           ownershipRatio,
           sharePrice,
           rawSharePrice,
@@ -2630,11 +2883,15 @@
           this.toast('📦 Emplacements pleins', 'Améliorez Magnat d\'Expansion dans Empire > Talents.', 'warn');
           return;
         }
-        const currentShares = existing ? existing.shares : 0;
-        const qty = Math.min(TOTAL_SHARES - currentShares, Math.max(1, Math.floor(qtyToBuy)));
+        const fin = this.getAssetFinances(asset);
+        if (fin.availableShares <= 0) {
+          sound.warn();
+          this.toast('🤖 Parts détenues par des IA', 'Toutes les parts libres ont été achetées. Atteignez >50% pour racheter les IA par OPA !', 'warn');
+          return;
+        }
+        const qty = Math.min(fin.availableShares, Math.max(1, Math.floor(qtyToBuy)));
         if (qty <= 0) return;
 
-        const fin = this.getAssetFinances(asset);
         const cost = fin.sharePrice * qty;
         if (this.state.player.cash < cost) {
           sound.warn();
@@ -2818,6 +3075,8 @@
         const distKm = haversineKm(eff.lat, eff.lon, asset.lat, asset.lon);
         const distStr = distKm < 1 ? `${Math.round(distKm * 1000)} m` : `${distKm.toFixed(2)} km`;
         const ownedPct = ((fin.sharesOwned / TOTAL_SHARES) * 100).toFixed(1);
+        const aiPct = ((fin.aiShares / TOTAL_SHARES) * 100).toFixed(1);
+        const freePct = ((fin.availableShares / TOTAL_SHARES) * 100).toFixed(1);
 
         sheet.innerHTML = `
           <div class="flex items-start justify-between gap-3">
@@ -2831,23 +3090,25 @@
                   ${fin.hasMonopoly ? `<span class="px-1.5 py-0.5 rounded-md bg-amber-400/20 text-amber-300 text-[9px] font-extrabold">👑 MONOPOLE</span>` : ''}
                   ${fin.isPrimeZone ? `<span class="px-1.5 py-0.5 rounded-md bg-purple-500/20 text-purple-300 text-[9px] font-extrabold">💎 ZONE PRIME</span>` : ''}
                 </div>
-                <div class="text-[11px] text-slate-300 truncate mt-1">${asset.categoryLabel} • ${distStr} • Détenu : <strong class="font-mono-num text-amber-300">${ownedPct}%</strong></div>
+                <div class="text-[11px] text-slate-300 truncate mt-1">
+                  Vous : <strong class="font-mono-num text-amber-300">${ownedPct}%</strong> • IA : <strong class="font-mono-num text-sky-300">${aiPct}%</strong> • Libre : <strong class="font-mono-num text-emerald-300">${freePct}%</strong> (${distStr})
+                </div>
               </div>
             </div>
             <button onclick="game.closeQuickSheet()" class="w-8 h-8 rounded-xl btn-glass text-white text-xs font-extrabold cursor-pointer shrink-0 flex items-center justify-center">✕</button>
           </div>
           <div class="grid grid-cols-2 gap-2.5">
-            ${fin.sharesOwned < TOTAL_SHARES ? `
+            ${fin.availableShares > 0 ? `
               <button onclick="game.buyShares('${asset.id}', 1, true)"
                 class="py-2.5 px-3 rounded-2xl btn-emerald text-xs cursor-pointer">
                 +1 part (<span class="font-mono-num">${fmtMoney(fin.sharePrice)}</span>)
               </button>` : `
-              <div class="py-2.5 px-3 rounded-2xl bg-amber-400/15 border border-amber-400/35 text-amber-300 font-extrabold text-xs text-center">
-                ${fin.manager ? `${fin.manager.icon} Géré` : '100% Détenu'}
+              <div class="py-2.5 px-3 rounded-2xl bg-sky-500/15 border border-sky-400/35 text-sky-300 font-extrabold text-xs text-center">
+                ${fin.soleOwner ? '100% Détenu' : '0% Libre (IA en place)'}
               </div>`}
             <button onclick="game.openPropertyModal('${asset.id}')"
               class="py-2.5 px-3 rounded-2xl btn-gold text-xs cursor-pointer">
-              Gérer &amp; OPA ›
+              Actionnaires &amp; OPA ›
             </button>
           </div>
         `;
@@ -3056,6 +3317,8 @@
         const ownedObj = this.state.portfolio[a.id];
         const owned = Boolean(ownedObj);
         const isSoleOwner = Boolean(ownedObj && (ownedObj.soleOwner || ownedObj.shares >= TOTAL_SHARES));
+        const aiSum = this.getAiHoldingsSummary(a.id);
+        const hasAi = aiSum.totalAiShares > 0 && !isSoleOwner;
         const isFlash = this.flashEvent && this.flashEvent.expiresAt > Date.now() && this.flashEvent.assetId === a.id;
         const hovered = this.map.hoveredId === a.id || this.selectedQuickAssetId === a.id;
         const r = hovered ? 20 : (isSoleOwner ? 19 : (isFlash ? 18 : 16));
@@ -3094,7 +3357,7 @@
         ctx.fill();
 
         ctx.lineWidth = isSoleOwner || hovered ? 2.8 : 2;
-        ctx.strokeStyle = isSoleOwner ? '#FEF9C3' : (isFlash ? '#FDE047' : (owned ? '#FDE68A' : (a.category === 'landmark' ? '#C084FC' : '#38BDF8')));
+        ctx.strokeStyle = isSoleOwner ? '#FEF9C3' : (isFlash ? '#FDE047' : (owned ? '#FDE68A' : (hasAi ? '#38BDF8' : '#34D399')));
         ctx.stroke();
 
         ctx.font = '14px "Plus Jakarta Sans", sans-serif';
@@ -3102,6 +3365,17 @@
         ctx.textBaseline = 'middle';
         ctx.fillStyle = '#FFFFFF';
         ctx.fillText(isFlash ? '🔥' : a.icon, sx, sy + 0.5);
+
+        // Petit badge IA sur l'épaule du marqueur si une IA détient des parts
+        if (hasAi && !owned) {
+          ctx.beginPath();
+          ctx.arc(sx + r * 0.72, sy - r * 0.72, 6, 0, Math.PI * 2);
+          ctx.fillStyle = '#0284C7';
+          ctx.fill();
+          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.stroke();
+        }
 
         if (this.map.zoom >= 15.2 || hovered || isFlash || isSoleOwner) {
           ctx.font = '700 11px "Plus Jakarta Sans", sans-serif';
@@ -3612,6 +3886,7 @@
         if (sub === 'auctions') this.renderAuctions();
         if (sub === 'passport') this.renderPassport();
         if (sub === 'bank') this.renderBank();
+        if (sub === 'conglomerate') this.renderConglomerate();
       }
 
       renderPassport() {
@@ -3914,6 +4189,7 @@
           const distKm = haversineKm(eff.lat, eff.lon, a.lat, a.lon);
           const distStr = a.category === 'territory' ? 'Zone actuelle' : (distKm < 1 ? `${Math.round(distKm * 1000)} m` : `${distKm.toFixed(2)} km`);
           const ownedPct = ((fin.sharesOwned / TOTAL_SHARES) * 100).toFixed(1);
+          const aiPct = ((fin.aiShares / TOTAL_SHARES) * 100).toFixed(1);
           const isFlash = fin.isFlashDiscount || fin.isFlashBoost;
           const isMegaTerritory = a.category === 'territory' && a.basePrice >= 1000000000;
 
@@ -3941,29 +4217,106 @@
             </div>
 
             <div class="space-y-1.5">
-              <div class="flex justify-between text-[11px]">
-                <span class="text-slate-400">Parts : <strong class="font-mono-num text-white">${fin.sharesOwned} / ${TOTAL_SHARES} (${ownedPct}%)</strong></span>
+              <div class="flex justify-between text-[11px] flex-wrap gap-1">
+                <span class="text-slate-400">
+                  Vous : <strong class="font-mono-num text-amber-300">${ownedPct}%</strong>
+                  ${fin.aiShares > 0 ? ` • <span class="text-sky-300 font-bold">IA (${fin.topAiHolder?.name.split(' ')[0]}) : ${aiPct}%</span>` : ''}
+                </span>
                 <span class="font-mono-num text-emerald-400 font-extrabold">+${fmtMoney(fin.fullGrossPerHour * 0.001)}/h / part</span>
               </div>
-              <div class="w-full h-1.5 bg-[#04070F] rounded-full overflow-hidden border border-white/5">
-                <div class="h-full bg-gradient-to-r from-amber-500 via-amber-300 to-yellow-200 transition-all" style="width: ${ownedPct}%"></div>
+              <div class="w-full h-1.5 bg-[#04070F] rounded-full overflow-hidden border border-white/5 flex">
+                <div class="h-full bg-gradient-to-r from-amber-500 to-yellow-300 transition-all" style="width: ${ownedPct}%"></div>
+                <div class="h-full bg-sky-500 transition-all" style="width: ${aiPct}%"></div>
               </div>
             </div>
 
-            <div class="grid grid-cols-2 gap-2 pt-1">
-              ${fin.sharesOwned < TOTAL_SHARES ? `
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+              ${fin.availableShares > 0 ? `
                 <button onclick="game.buyShares('${a.id}', 1)"
                   class="py-2.5 px-3 rounded-2xl btn-emerald text-xs cursor-pointer">
                   +1 part (<span class="font-mono-num">${fmtMoney(fin.sharePrice)}</span>)
                 </button>` : `
-                <div class="py-2.5 px-3 rounded-2xl bg-amber-400/15 border border-amber-400/35 text-amber-300 font-extrabold text-xs text-center">
-                  ${fin.manager ? `${fin.manager.icon} ${fin.manager.name}` : '100% Détenu'}
+                <div class="py-2.5 px-3 rounded-2xl bg-sky-500/15 border border-sky-400/35 text-sky-300 font-extrabold text-[11px] text-center">
+                  ${fin.soleOwner ? '100% Détenu' : '0% Libre (IA en place)'}
                 </div>`}
               <button onclick="game.openPropertyModal('${a.id}')"
-                class="py-2.5 px-3 rounded-2xl btn-gold text-xs cursor-pointer">
-                Gérer &amp; OPA ›
+                class="py-2.5 px-3 rounded-2xl btn-glass text-xs font-extrabold text-white cursor-pointer">
+                Actionnaires &amp; OPA
               </button>
             </div>
+          </div>`;
+        }).join('');
+      }
+
+      renderPortfolio() {
+        const summary = this.getEmpireSummary();
+        const monopolies = this.getNeighborhoodMonopolies();
+        const primeIds = this.getPrimeZoneIds();
+        const ids = Object.keys(this.state.portfolio);
+
+        document.getElementById('portTotalValue').textContent = fmtMoney(summary.portfolioValue);
+        document.getElementById('portGrossHour').textContent = `+${fmtMoney(summary.grossHour)}`;
+        document.getElementById('portCostHour').textContent = `-${fmtMoney(summary.upkeepHour + summary.loanHourly)}`;
+        document.getElementById('portSlotsSummary').textContent = `${ids.length} / ${this.getMaxPropertySlots()}`;
+
+        this.renderPortfolioProjection();
+        this.renderWealthChart();
+
+        const monoCard = document.getElementById('portfolioMonopolyCard');
+        if (monoCard) {
+          monoCard.innerHTML = `
+            <div>
+              <div class="text-xs font-extrabold text-amber-300">👑 Monopoles &amp; 💎 Zones Prime</div>
+              <div class="text-[11px] text-slate-300 mt-0.5">
+                3 biens à ≤ 350 m = <strong>+25% loyers</strong> • 2 biens rénovés à ≤ 400 m = <strong>+15% valeur de revente</strong>.
+              </div>
+            </div>
+            <div class="flex gap-2">
+              <span class="font-mono-num px-3 py-1.5 rounded-xl bg-amber-400/20 border border-amber-400/35 text-amber-300 font-extrabold text-xs">
+                👑 ${monopolies.count} Monopole
+              </span>
+              <span class="font-mono-num px-3 py-1.5 rounded-xl bg-purple-500/20 border border-purple-400/35 text-purple-300 font-extrabold text-xs">
+                💎 ${primeIds.size} Prime
+              </span>
+            </div>
+          `;
+        }
+
+        const container = document.getElementById('portfolioListContainer');
+        if (ids.length === 0) {
+          container.innerHTML = `<div class="glass-card rounded-3xl p-8 text-center text-xs text-slate-400">
+            Votre portefeuille est vide. Touchez un icône sur la carte pour acheter votre première part !
+          </div>`;
+          return;
+        }
+
+        container.innerHTML = ids.map(id => {
+          const a = this.getAssetById(id);
+          if (!a) return '';
+          const fin = this.getAssetFinances(a);
+          const pct = ((fin.sharesOwned / TOTAL_SHARES) * 100).toFixed(1);
+          const aiPct = ((fin.aiShares / TOTAL_SHARES) * 100).toFixed(1);
+          return `<div class="${fin.soleOwner ? 'gold-card' : 'glass-card'} glass-card-interactive rounded-3xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <div class="w-12 h-12 rounded-2xl bg-[#050914] border ${fin.soleOwner ? 'border-amber-400' : 'border-white/10'} flex items-center justify-center text-2xl shrink-0 shadow-inner">${a.icon}</div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-sm font-extrabold text-white truncate">${a.name}</span>
+                  ${fin.soleOwner ? `<span class="px-1.5 py-0.5 rounded-md gold-gradient-bg text-slate-950 text-[9px] font-extrabold">♛ PROPRIÉTAIRE UNIQUE</span>` : ''}
+                  ${fin.manager ? `<span class="px-1.5 py-0.5 rounded-md bg-sky-500/20 border border-sky-400/35 text-sky-300 text-[9px] font-extrabold">${fin.manager.icon} ${fin.manager.name}</span>` : ''}
+                  ${fin.hasMonopoly ? `<span class="px-1.5 py-0.5 rounded-md bg-amber-400/20 text-amber-300 text-[9px] font-extrabold">👑 +25%</span>` : ''}
+                  ${fin.isPrimeZone ? `<span class="px-1.5 py-0.5 rounded-md bg-purple-500/20 text-purple-300 text-[9px] font-extrabold">💎 +15% VALEUR</span>` : ''}
+                </div>
+                <div class="text-xs text-slate-400 mt-0.5">
+                  Vous : <strong class="font-mono-num text-amber-300">${pct}%</strong>
+                  ${fin.aiShares > 0 ? ` • IA : <strong class="font-mono-num text-sky-300">${aiPct}%</strong>` : ''}
+                  • Net : <strong class="font-mono-num text-emerald-400">+${fmtMoney(fin.myNetPerHour)}/h</strong>
+                </div>
+              </div>
+            </div>
+            <button onclick="game.openPropertyModal('${a.id}')" class="px-4 py-2.5 rounded-2xl btn-gold text-xs cursor-pointer shrink-0">
+              Gérer &amp; OPA
+            </button>
           </div>`;
         }).join('');
       }
@@ -3973,325 +4326,248 @@
         const deltaBadge = document.getElementById('historyDeltaBadge');
         if (!container) return;
 
-        const hist = this.state.wealthHistory || [];
-        if (hist.length < 2) {
-          container.innerHTML = `<div class="h-full flex items-center justify-center text-xs text-slate-400">
-            Achetez des parts ou encaissez vos loyers pour tracer votre courbe de richesse.
-          </div>`;
+        const pts = this.state.wealthHistory || [];
+        if (pts.length < 2) {
+          container.innerHTML = `<div class="text-[11px] text-slate-500 font-medium">Les points de votre courbe patrimoniale s’enregistrent automatiquement à chaque transaction.</div>`;
+          if (deltaBadge) deltaBadge.textContent = fmtMoney(this.getEmpireSummary().netWorth);
           return;
         }
 
-        const firstVal = hist[0].netWorth;
-        const lastVal = hist[hist.length - 1].netWorth;
-        const delta = lastVal - firstVal;
+        const first = pts[0].netWorth;
+        const last = pts[pts.length - 1].netWorth;
+        const diff = last - first;
         if (deltaBadge) {
-          deltaBadge.textContent = `${delta >= 0 ? '+' : ''}${fmtMoney(delta)}`;
-          deltaBadge.className = `font-mono-num px-3 py-1 rounded-xl border font-extrabold text-xs ${
-            delta >= 0 ? 'bg-emerald-500/15 border-emerald-400/30 text-emerald-300' : 'bg-rose-500/15 border-rose-400/30 text-rose-300'
+          deltaBadge.textContent = `${diff >= 0 ? '+' : ''}${fmtMoney(diff)} (${pts[0].label} → ${pts[pts.length - 1].label})`;
+          deltaBadge.className = `font-mono-num px-3 py-1 rounded-xl font-extrabold text-xs border ${
+            diff >= 0
+              ? 'bg-emerald-500/15 border-emerald-400/30 text-emerald-300'
+              : 'bg-rose-500/15 border-rose-400/30 text-rose-300'
           }`;
         }
 
-        const w = 640, h = 115, padX = 12, padY = 14;
-        const vals = hist.map(p => p.netWorth);
-        const minV = Math.min(...vals);
-        const maxV = Math.max(...vals);
-        const span = Math.max(1, maxV - minV);
+        const minVal = Math.min(...pts.map(p => p.netWorth));
+        const maxVal = Math.max(...pts.map(p => p.netWorth));
+        const span = Math.max(1000, maxVal - minVal);
+        const w = 520, h = 104, padX = 12, padY = 14;
 
-        const coords = hist.map((pt, i) => {
-          const x = padX + (i / (hist.length - 1)) * (w - padX * 2);
-          const y = h - padY - ((pt.netWorth - minV) / span) * (h - padY * 2);
-          return { x, y, label: pt.label, val: pt.netWorth };
+        const coords = pts.map((p, idx) => {
+          const x = padX + (idx / (pts.length - 1)) * (w - padX * 2);
+          const y = h - padY - ((p.netWorth - minVal) / span) * (h - padY * 2);
+          return `${x.toFixed(1)},${y.toFixed(1)}`;
         });
 
-        const linePoints = coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
-        const areaPoints = `${coords[0].x.toFixed(1)},${h} ${linePoints} ${coords[coords.length - 1].x.toFixed(1)},${h}`;
-        const lastPt = coords[coords.length - 1];
+        const areaCoords = `${padX},${h - padY} ${coords.join(' ')} ${w - padX},${h - padY}`;
+        const lastPt = coords[coords.length - 1].split(',');
 
         container.innerHTML = `
           <svg viewBox="0 0 ${w} ${h}" class="w-full h-full overflow-visible">
             <defs>
               <linearGradient id="wealthAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.38" />
-                <stop offset="100%" stop-color="#F59E0B" stop-opacity="0.0" />
+                <stop offset="0%" stop-color="#10B981" stop-opacity="0.38" />
+                <stop offset="100%" stop-color="#10B981" stop-opacity="0.0" />
               </linearGradient>
             </defs>
-            <polygon points="${areaPoints}" fill="url(#wealthAreaGrad)" />
-            <polyline fill="none" stroke="#FBBF24" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${linePoints}" />
-            <circle cx="${lastPt.x.toFixed(1)}" cy="${lastPt.y.toFixed(1)}" r="5" fill="#FDE047" stroke="#050814" stroke-width="2" />
-            <text x="${padX}" y="11" fill="#94A3B8" font-size="10" font-weight="700">${hist[0].label} • ${fmtMoney(firstVal)}</text>
-            <text x="${w - padX}" y="11" text-anchor="end" fill="#FDE047" font-size="10" font-weight="800">${hist[hist.length - 1].label} • ${fmtMoney(lastVal)}</text>
+            <polygon points="${areaCoords}" fill="url(#wealthAreaGrad)" />
+            <polyline fill="none" stroke="#34D399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${coords.join(' ')}" />
+            <circle cx="${lastPt[0]}" cy="${lastPt[1]}" r="4.5" fill="#FDE047" stroke="#050814" stroke-width="1.5" />
           </svg>
         `;
       }
 
-      renderPortfolio() {
-        const summary = this.getEmpireSummary();
-        const monopolies = this.getNeighborhoodMonopolies();
-        const primeIds = this.getPrimeZoneIds();
-        document.getElementById('portTotalValue').textContent = fmtMoney(summary.portfolioValue);
-        document.getElementById('portGrossHour').textContent = `+${fmtMoney(summary.grossHour)}`;
-        document.getElementById('portCostHour').textContent = `-${fmtMoney(summary.upkeepHour + summary.loanHourly)}`;
-        document.getElementById('portSlotsSummary').textContent = `${summary.ownedCount} / ${this.getMaxPropertySlots()}`;
-
-        this.renderPortfolioProjection();
-        this.renderWealthChart();
-
-        const monoCard = document.getElementById('portfolioMonopolyCard');
-        if (monoCard) {
-          monoCard.innerHTML = `
-            <div class="text-xs font-extrabold text-amber-300">👑 Synergies de Quartier &amp; Zones Prime</div>
-            <div class="text-xs text-slate-300 font-semibold">
-              ${monopolies.count > 0 ? `${monopolies.count} bien(s) Monopole (+25% loyers)` : '0 Monopole (3 biens ≤ 350m)'}
-              ${primeIds.size > 0 ? ` • <span class="text-purple-300 font-extrabold">💎 ${primeIds.size} bien(s) Zone Prime (+15% valeur)</span>` : ''}
-            </div>
-          `;
-        }
-
-        const list = document.getElementById('portfolioListContainer');
-        const ids = Object.keys(this.state.portfolio);
-        if (ids.length === 0) {
-          list.innerHTML = `<div class="glass-card rounded-3xl p-8 text-center text-xs text-slate-400">
-            Votre portefeuille est vide. Touchez un commerce sur la carte pour acheter vos premières parts !
-          </div>`;
-          return;
-        }
-
-        list.innerHTML = ids.map(id => {
-          const a = this.getAssetById(id);
-          if (!a) return '';
-          const fin = this.getAssetFinances(a);
-          return `<div class="${fin.soleOwner ? 'gold-card' : 'glass-card'} glass-card-interactive rounded-3xl p-4 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3.5 min-w-0">
-              <div class="w-12 h-12 rounded-2xl bg-[#050914] border ${fin.soleOwner ? 'border-amber-400' : 'border-white/10'} flex items-center justify-center text-2xl shrink-0 shadow-inner">${a.icon}</div>
-              <div class="min-w-0">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="text-sm font-extrabold text-white truncate">${a.name}</span>
-                  ${fin.soleOwner ? `<span class="px-1.5 py-0.5 rounded-md gold-gradient-bg text-slate-950 text-[9px] font-extrabold">♛ UNIQUE</span>` : ''}
-                  ${fin.manager ? `<span class="px-1.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 text-[9px] font-extrabold">${fin.manager.icon} GÉRÉ</span>` : ''}
-                  ${fin.hasMonopoly ? `<span class="px-1.5 py-0.5 rounded-md bg-amber-400/20 text-amber-300 text-[9px] font-extrabold">👑 MONOPOLE</span>` : ''}
-                  ${fin.isPrimeZone ? `<span class="px-1.5 py-0.5 rounded-md bg-purple-500/20 text-purple-300 text-[9px] font-extrabold">💎 PRIME</span>` : ''}
-                </div>
-                <div class="text-xs text-slate-400 mt-0.5"><span class="font-mono-num text-white font-bold">${fin.sharesOwned}/${TOTAL_SHARES}</span> parts • Net : <strong class="font-mono-num text-emerald-400">+${fmtMoney(fin.myNetPerHour)}/h</strong></div>
-              </div>
-            </div>
-            <button onclick="game.openPropertyModal('${a.id}')"
-              class="px-4 py-2.5 rounded-2xl btn-gold text-xs cursor-pointer shrink-0">
-              Gérer
-            </button>
-          </div>`;
-        }).join('');
-      }
-
       renderButler() {
-        const dash = document.getElementById('butlerDashboardCard');
-        const presets = document.getElementById('butlerPresetsGrid');
-        const inputEl = document.getElementById('butlerAddressInput');
-        const inputBox = document.getElementById('butlerInputBox');
         const eff = this.getEffectiveCoords();
         const cdRem = this.getButlerCooldownRemainingMs();
-        const isCooldown = cdRem > 0;
+        const onCooldown = cdRem > 0;
+        const card = document.getElementById('butlerDashboardCard');
 
-        if (inputEl) {
-          inputEl.disabled = isCooldown;
-          inputEl.placeholder = isCooldown
-            ? `Majordome en récupération (${fmtTime(cdRem / 1000)})...`
-            : 'Ex: Tour Eiffel, 5th Avenue New York, Shibuya Tokyo, Monaco, Dubaï...';
-        }
-        if (inputBox) {
-          inputBox.classList.toggle('opacity-55', isCooldown);
-        }
-
-        if (dash) {
-          let statusBanner = '';
-          if (eff.active && isCooldown) {
-            statusBanner = `
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <div class="rounded-2xl bg-emerald-500/15 border border-emerald-400/35 p-3 text-xs text-emerald-200 font-bold">
-                  📍 Radar actif sur <strong>${eff.destName}</strong> (<span id="butlerActiveTimer" class="font-mono-num">${fmtTime(eff.remainingMs / 1000)}</span>)
-                </div>
-                <div class="rounded-2xl bg-rose-500/15 border border-rose-400/35 p-3 text-xs text-rose-200 font-bold">
-                  ⏳ Prochain voyage dans <span id="butlerCooldownTimer" class="font-mono-num">${fmtTime(cdRem / 1000)}</span>
-                </div>
-              </div>`;
-          } else if (isCooldown) {
-            statusBanner = `
-              <div class="rounded-2xl bg-rose-500/15 border border-rose-400/35 p-3.5 text-xs text-rose-200 font-bold">
-                ⏳ Le majordome se repose après sa dernière mission. Prochain déploiement disponible dans <span id="butlerCooldownTimer" class="font-mono-num text-white">${fmtTime(cdRem / 1000)}</span>.
-              </div>`;
-          } else {
-            statusBanner = `
-              <div class="rounded-2xl bg-emerald-500/15 border border-emerald-400/35 p-3.5 text-xs text-emerald-200 font-bold">
-                ✅ Le majordome est prêt à décoller immédiatement vers n’importe quelle adresse du globe !
-              </div>`;
-          }
-
-          dash.innerHTML = `
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-3">
-                <div class="w-12 h-12 rounded-2xl gold-gradient-bg flex items-center justify-center text-2xl text-slate-950 shadow-lg">🎩</div>
+        if (card) {
+          card.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3.5">
+                <div class="w-14 h-14 rounded-2xl gold-gradient-bg flex items-center justify-center text-3xl text-slate-950 shadow-[0_8px_24px_rgba(245,158,11,0.45)] border border-yellow-200/70">🎩</div>
                 <div>
-                  <h2 class="text-lg font-extrabold text-white">Majordome — Voyage Mondial</h2>
-                  <p class="text-xs text-slate-300 mt-0.5">Explorez n'importe quelle rue, monument, ville ou pays à distance (cooldown 2h).</p>
+                  <h2 class="text-lg font-extrabold text-white">Majordome Mondial</h2>
+                  <p class="text-xs text-slate-300 mt-0.5">${eff.active
+                    ? `En poste à <strong class="text-amber-300">${eff.destName}</strong> • Fin du scan dans <span id="butlerActiveTimer" class="font-mono-num text-amber-300 font-extrabold">${fmtTime(eff.remainingMs / 1000)}</span>`
+                    : (onCooldown
+                      ? `En récupération de voyage • Disponible dans <span id="butlerCooldownTimer" class="font-mono-num text-rose-300 font-extrabold">${fmtTime(cdRem / 1000)}</span>`
+                      : 'Prêt à scanner n’importe quelle adresse ou monument dans le monde (1,5 km).')}</p>
                 </div>
               </div>
-              <span class="font-mono-num px-3.5 py-2 rounded-2xl bg-amber-400/20 border border-amber-400/45 text-amber-300 font-extrabold text-xs shrink-0">
-                ${this.state.butler.remainingToday} / 5 vols
+              <span class="font-mono-num px-3.5 py-2 rounded-2xl bg-amber-400/20 border border-amber-400/45 text-amber-300 font-extrabold text-xs shadow-inner">
+                ${this.state.butler.remainingToday} / 5 missions
               </span>
             </div>
-            ${statusBanner}
+            ${onCooldown ? `
+              <div class="rounded-2xl bg-rose-500/15 border border-rose-400/35 px-4 py-3 text-xs text-rose-200 flex items-center justify-between gap-2">
+                <span>⏳ Temps de trajet obligatoire (2h) entre deux déploiements internationaux.</span>
+                <span class="font-mono-num font-extrabold text-rose-300 shrink-0">${fmtTime(cdRem / 1000)}</span>
+              </div>` : ''}
           `;
         }
 
-        if (presets) {
-          presets.innerHTML = BUTLER_PRESETS.map(p => `
-            <button onclick="game.dispatchButlerTo(${p.lat}, ${p.lon}, '${p.name.replace(/'/g, "\\'")}', '${p.country}', '${p.region}', '${p.city}')"
-              ${isCooldown ? 'disabled' : ''}
-              class="p-3.5 rounded-2xl glass-card glass-card-interactive text-left flex items-center justify-between gap-2 transition ${isCooldown ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}">
-              <div>
-                <div class="text-xs font-extrabold text-white">${p.name}</div>
-                <div class="text-[10px] text-slate-400 mt-0.5">${p.country}</div>
-              </div>
-              <span class="font-mono-num px-3 py-1.5 rounded-xl ${isCooldown ? 'bg-white/10 text-slate-400' : 'btn-gold'} text-[11px] shrink-0">
-                ${isCooldown ? '⏳ 2h' : '✈️ Aller'}
-              </span>
+        const grid = document.getElementById('butlerPresetsGrid');
+        if (grid) {
+          grid.innerHTML = BUTLER_PRESETS.map(p => `
+            <button onclick="game.dispatchButlerTo(${p.lat}, ${p.lon}, '${p.name.replace(/'/g, "\\'")}', '${p.country.replace(/'/g, "\\'")}', '${p.region.replace(/'/g, "\\'")}', '${p.city.replace(/'/g, "\\'")}')"
+              ${onCooldown ? 'disabled' : ''}
+              class="text-left p-3.5 rounded-2xl transition ${onCooldown
+                ? 'bg-white/[0.03] border border-white/5 opacity-50 cursor-not-allowed'
+                : 'glass-card glass-card-interactive cursor-pointer'}">
+              <div class="text-xs font-extrabold text-white truncate">✈️ ${p.name}</div>
+              <div class="text-[11px] text-amber-300 mt-0.5">${p.city}, ${p.country}</div>
             </button>
           `).join('');
         }
       }
 
       renderConglomerate() {
-        const headerCard = document.getElementById('conglomerateHeaderCard');
-        const aiGrid = document.getElementById('aiAgentsGrid');
-        const targetsGrid = document.getElementById('conglomerateTargetsGrid');
-        const badge = document.getElementById('conglomeratePowerBadge');
         const stats = this.getConglomerateStats();
         const summary = this.getEmpireSummary();
-        const playerLvl = this.state.player.level;
+        const playerLevel = this.state.player.level;
 
+        const headerCard = document.getElementById('conglomerateHeaderCard');
+        const badge = document.getElementById('conglomeratePowerBadge');
         if (badge) badge.textContent = `${stats.partners.length} / 3 IA recrutées`;
 
         if (headerCard) {
           headerCard.innerHTML = `
-            <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 class="text-lg font-extrabold text-white">🤝 Conglomérat &amp; Mégaprojets Mondiaux</h2>
-                <p class="text-xs text-slate-300 mt-1">Les magnats IA exigent un <strong>Niveau</strong>, un <strong>Patrimoine Net</strong> minimum et une <strong>prime de signature</strong> avant de co-financer vos mégaprojets.</p>
+                <h2 class="text-lg font-extrabold text-white">🤝 Conglomérat &amp; Co-Investissement IA</h2>
+                <p class="text-xs text-slate-300 mt-1">Alliez-vous avec des magnats IA pour co-financer jusqu’à <strong>64%</strong> des monuments les plus chers du monde.</p>
               </div>
-              <div class="flex flex-wrap gap-2 text-xs">
-                <span class="font-mono-num px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-extrabold">Co-financement : -${stats.coFundPct}%</span>
-                <span class="font-mono-num px-3 py-1.5 rounded-xl bg-amber-400/20 border border-amber-400/40 text-amber-300 font-extrabold">Synergie : +${Math.round(stats.yieldBonus * 100)}%</span>
-                <span class="font-mono-num px-3 py-1.5 rounded-xl bg-rose-500/20 border border-rose-400/40 text-rose-300 font-extrabold">Frais IA : +${stats.mgmtFeePct}%</span>
+              <div class="flex flex-wrap gap-2">
+                <div class="px-3 py-2 rounded-2xl bg-emerald-500/15 border border-emerald-400/35 text-center shadow-inner">
+                  <div class="text-[9px] text-emerald-300 uppercase font-bold tracking-wider">Co-financement IA</div>
+                  <div class="font-mono-num text-sm font-extrabold text-emerald-400">-${stats.coFundPct}% prix</div>
+                </div>
+                <div class="px-3 py-2 rounded-2xl bg-amber-400/20 border border-amber-400/40 text-center shadow-inner">
+                  <div class="text-[9px] text-amber-300 uppercase font-bold tracking-wider">Bonus Loyers</div>
+                  <div class="font-mono-num text-sm font-extrabold text-amber-300">+${Math.round(stats.yieldBonus * 100)}%</div>
+                </div>
+                <div class="px-3 py-2 rounded-2xl bg-rose-500/15 border border-rose-400/35 text-center shadow-inner">
+                  <div class="text-[9px] text-rose-300 uppercase font-bold tracking-wider">Frais Gestion IA</div>
+                  <div class="font-mono-num text-sm font-extrabold text-rose-300">+${stats.mgmtFeePct}% charges</div>
+                </div>
               </div>
             </div>
           `;
         }
 
-        if (targetsGrid) {
-          targetsGrid.innerHTML = CONGLOMERATE_TARGETS.map(t => {
-            const fin = this.getAssetFinances(t);
-            const rawPart = Math.round(t.basePrice / TOTAL_SHARES);
-            const myPart = Math.max(10, Math.round(rawPart * stats.playerShareRatio));
-            const ownedPct = ((fin.sharesOwned / TOTAL_SHARES) * 100).toFixed(1);
-            const hasPartners = stats.partners.length > 0;
-            const levelOk = playerLvl >= t.minLevel;
-            const canBuy = hasPartners && levelOk;
+        const agentsGrid = document.getElementById('aiAgentsGrid');
+        if (agentsGrid) {
+          agentsGrid.innerHTML = AI_TYCOONS.map(ai => {
+            const hired = (this.state.conglomerate?.selectedAiIds || []).includes(ai.id);
+            const meetsLevel = playerLevel >= ai.minLevel;
+            const meetsWorth = summary.netWorth >= ai.minNetWorth;
+            const unlocked = meetsLevel && meetsWorth;
 
-            return `<div class="${levelOk ? 'glass-card glass-card-interactive' : 'bg-white/[0.02] border border-white/[0.06] opacity-75'} rounded-3xl p-4 flex flex-col justify-between gap-3">
-              <div class="flex items-start justify-between gap-2">
-                <div class="flex items-center gap-3 min-w-0">
-                  <div class="w-12 h-12 rounded-2xl bg-[#050914] border border-white/10 flex items-center justify-center text-2xl shrink-0 shadow-inner">${t.icon}</div>
-                  <div class="min-w-0">
-                    <div class="flex items-center gap-1.5 flex-wrap">
-                      <span class="text-sm font-extrabold text-white truncate">${t.name}</span>
-                      <span class="font-mono-num px-2 py-0.5 rounded-md ${levelOk ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'} text-[9px] font-extrabold shrink-0">
-                        ${levelOk ? `✓ Niv.${t.minLevel}` : `🔒 Niv.${t.minLevel} requis`}
-                      </span>
-                    </div>
-                    <div class="text-[11px] text-slate-400 mt-0.5">${t.categoryLabel} • Valeur : <span class="font-mono-num">${fmtMoney(t.basePrice)}</span></div>
-                  </div>
-                </div>
-                <div class="text-right shrink-0">
-                  <div class="text-[9px] text-slate-400 font-bold uppercase">Votre part</div>
-                  <div class="font-mono-num text-sm font-extrabold text-amber-300">${fmtMoney(myPart)}</div>
-                  ${stats.coFundPct > 0 ? `<div class="font-mono-num text-[9px] text-slate-500 line-through">${fmtMoney(rawPart)}</div>` : ''}
-                </div>
-              </div>
-
-              <div class="space-y-1.5">
-                <div class="flex justify-between text-[11px]">
-                  <span class="text-slate-400">Parts détenues : <strong class="font-mono-num text-white">${fin.sharesOwned}/${TOTAL_SHARES} (${ownedPct}%)</strong></span>
-                  <span class="font-mono-num text-emerald-400 font-extrabold">+${fmtMoney(fin.fullGrossPerHour * 0.001)}/h / part</span>
-                </div>
-                <div class="w-full h-1.5 bg-[#04070F] rounded-full overflow-hidden border border-white/5">
-                  <div class="h-full bg-gradient-to-r from-amber-500 via-amber-300 to-yellow-200" style="width: ${ownedPct}%"></div>
-                </div>
-              </div>
-
-              <div class="grid grid-cols-2 gap-2">
-                <button onclick="game.buyJointConglomerateShares('${t.id}', 1)"
-                  class="py-2.5 px-3 rounded-2xl text-xs transition ${canBuy ? 'btn-emerald cursor-pointer' : 'bg-white/10 text-slate-400 border border-white/10 cursor-not-allowed'}">
-                  +1 part (<span class="font-mono-num">${fmtMoney(myPart)}</span>)
-                </button>
-                <button onclick="game.buyJointConglomerateShares('${t.id}', 5)"
-                  class="py-2.5 px-3 rounded-2xl text-xs transition ${canBuy ? 'btn-gold cursor-pointer' : 'bg-white/10 text-slate-400 border border-white/10 cursor-not-allowed'}">
-                  +5 parts (<span class="font-mono-num">${fmtMoney(myPart * 5)}</span>)
-                </button>
-              </div>
-            </div>`;
-          }).join('');
-        }
-
-        if (aiGrid) {
-          aiGrid.innerHTML = AI_TYCOONS.map(ai => {
-            const selected = (this.state.conglomerate?.selectedAiIds || []).includes(ai.id);
-            const levelOk = playerLvl >= ai.minLevel;
-            const worthOk = summary.netWorth >= ai.minNetWorth;
-            const unlocked = levelOk && worthOk;
-
-            return `<div class="${selected ? 'gold-card' : (unlocked ? 'glass-card glass-card-interactive' : 'bg-white/[0.02] border border-white/[0.06] opacity-75')} rounded-3xl p-4 flex flex-col justify-between gap-3">
-              <div class="flex items-start justify-between gap-2.5">
+            return `<div class="${hired ? 'gold-card' : 'glass-card'} glass-card-interactive rounded-3xl p-4 flex flex-col justify-between gap-3 ${!unlocked && !hired ? 'opacity-75' : ''}">
+              <div class="flex items-start justify-between gap-3">
                 <div class="flex items-center gap-3">
                   <div class="w-12 h-12 rounded-2xl bg-[#050914] border border-white/10 flex items-center justify-center text-2xl shrink-0 shadow-inner">${ai.avatar}</div>
                   <div>
                     <div class="flex items-center gap-1.5 flex-wrap">
                       <span class="text-sm font-extrabold text-white">${ai.name}</span>
-                      <span class="px-1.5 py-0.5 rounded-md bg-white/10 text-slate-300 text-[9px] font-extrabold">${ai.tier}</span>
-                      ${selected ? `<span class="px-1.5 py-0.5 rounded-md gold-gradient-bg text-slate-950 text-[9px] font-extrabold">ACTIF</span>` : ''}
+                      <span class="px-1.5 py-0.5 rounded-md bg-white/10 text-amber-300 text-[9px] font-extrabold uppercase">${ai.tier}</span>
+                      ${hired ? '<span class="px-1.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 text-[9px] font-extrabold">ACTIF</span>' : ''}
                     </div>
                     <div class="text-[11px] text-amber-300 font-semibold mt-0.5">${ai.specialty}</div>
-                    <div class="text-[10px] text-slate-400">${ai.power} • "${ai.motto}"</div>
+                    <div class="text-[10px] text-slate-400 italic mt-0.5">« ${ai.motto} »</div>
                   </div>
                 </div>
               </div>
-
-              <div class="flex flex-wrap gap-1.5 text-[10px] font-extrabold">
-                <span class="font-mono-num px-2.5 py-1 rounded-lg ${levelOk ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/15 text-rose-300'}">
-                  ${levelOk ? '✓' : '🔒'} Niveau ${ai.minLevel}
-                </span>
-                <span class="font-mono-num px-2.5 py-1 rounded-lg ${worthOk ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/15 text-rose-300'}">
-                  ${worthOk ? '✓' : '🔒'} Patrimoine ${fmtMoney(ai.minNetWorth)}
-                </span>
-                <span class="font-mono-num px-2.5 py-1 rounded-lg bg-amber-400/15 text-amber-300">
-                  Signature : ${fmtMoney(ai.retainerFee)}
-                </span>
+              <div class="grid grid-cols-2 gap-2 lux-input rounded-2xl p-2.5 text-[11px]">
+                <div>Apport IA : <strong class="font-mono-num text-emerald-400">-${ai.coFundPct}% prix</strong></div>
+                <div>Synergie : <strong class="font-mono-num text-amber-300">+${Math.round(ai.yieldBonus * 100)}% loyers</strong></div>
+                <div class="${meetsLevel ? 'text-slate-300' : 'text-rose-400 font-bold'}">Requis : <span class="font-mono-num">Niv. ${ai.minLevel}</span></div>
+                <div class="${meetsWorth ? 'text-slate-300' : 'text-rose-400 font-bold'}">Fortune : <span class="font-mono-num">${fmtMoney(ai.minNetWorth)}</span></div>
               </div>
+              <button onclick="game.toggleAiPartner('${ai.id}')"
+                class="w-full py-2.5 rounded-2xl text-xs cursor-pointer ${
+                  hired
+                    ? 'btn-danger'
+                    : (unlocked ? 'btn-emerald' : 'bg-white/5 border border-white/10 text-slate-400 font-bold')
+                }">
+                ${hired
+                  ? 'Libérer ce partenaire'
+                  : (unlocked
+                    ? `Recruter (Prime : ${fmtMoney(ai.retainerFee)})`
+                    : `🔒 Bloqué (Niv. ${ai.minLevel} & ${fmtMoney(ai.minNetWorth)})`)}
+              </button>
+            </div>`;
+          }).join('');
+        }
 
-              <div class="flex items-center justify-between pt-2.5 border-t border-white/10 text-xs">
-                <div class="flex gap-3">
-                  <span class="text-emerald-400 font-extrabold">Finance ${ai.coFundPct}%</span>
-                  <span class="text-amber-300 font-extrabold">+${Math.round(ai.yieldBonus * 100)}% Loyers</span>
+        const targetsGrid = document.getElementById('conglomerateTargetsGrid');
+        if (targetsGrid) {
+          targetsGrid.innerHTML = CONGLOMERATE_TARGETS.map(t => {
+            const fin = this.getAssetFinances(t);
+            const pct = ((fin.sharesOwned / TOTAL_SHARES) * 100).toFixed(1);
+            const aiPct = ((fin.aiShares / TOTAL_SHARES) * 100).toFixed(1);
+            const full10 = fin.sharePrice * 10;
+            const discounted10 = Math.max(10, Math.round(full10 * stats.playerShareRatio));
+            const lockedByLevel = playerLevel < t.minLevel;
+
+            return `<div class="${lockedByLevel ? 'glass-card opacity-75' : 'gold-card glass-card-interactive'} rounded-3xl p-4 flex flex-col justify-between gap-3">
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-12 h-12 rounded-2xl bg-[#050914] border border-amber-400/35 flex items-center justify-center text-2xl shrink-0 shadow-inner">${t.icon}</div>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <span class="text-sm font-extrabold text-white truncate">${t.name}</span>
+                      <span class="font-mono-num px-1.5 py-0.5 rounded-md bg-amber-400/20 text-amber-300 text-[9px] font-extrabold">Niv. ${t.minLevel}+</span>
+                    </div>
+                    <div class="text-[11px] text-slate-300 truncate mt-0.5">${t.categoryLabel}</div>
+                    <div class="text-[10px] text-slate-400 mt-1">
+                      Vous : <strong class="font-mono-num text-amber-300">${pct}%</strong> • Actionnaires IA : <strong class="font-mono-num text-sky-300">${aiPct}%</strong>
+                    </div>
+                  </div>
                 </div>
-                <button onclick="game.toggleAiPartner('${ai.id}')"
-                  class="px-4 py-2 rounded-2xl text-xs cursor-pointer transition ${
-                    selected
-                      ? 'btn-danger'
-                      : (unlocked ? 'btn-gold' : 'bg-white/10 text-slate-400 border border-white/10')
-                  }">
-                  ${selected ? 'Libérer' : (unlocked ? `Recruter (${fmtMoney(ai.retainerFee)})` : 'Conditions requises')}
-                </button>
+                <div class="text-right shrink-0">
+                  <div class="text-[9px] text-slate-400 font-bold uppercase">10 parts (1%)</div>
+                  ${stats.coFundPct > 0 ? `<div class="font-mono-num text-[10px] text-slate-500 line-through">${fmtMoney(full10)}</div>` : ''}
+                  <div class="font-mono-num text-xs font-extrabold text-emerald-400">${fmtMoney(discounted10)}</div>
+                </div>
+              </div>
+              <div class="w-full h-1.5 bg-[#04070F] rounded-full overflow-hidden border border-white/5 flex">
+                <div class="h-full bg-gradient-to-r from-amber-500 to-yellow-300 transition-all" style="width: ${pct}%"></div>
+                <div class="h-full bg-sky-500 transition-all" style="width: ${aiPct}%"></div>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                ${lockedByLevel ? `
+                  <div class="col-span-2 py-2.5 px-3 rounded-2xl bg-white/5 border border-white/10 text-slate-400 font-extrabold text-xs text-center">
+                    🔒 Débloqué au Niveau ${t.minLevel}
+                  </div>` : `
+                  <button onclick="game.buyJointConglomerateShares('${t.id}', 10)"
+                    class="py-2.5 px-3 rounded-2xl btn-gold text-xs cursor-pointer">
+                    Co-acheter 1% (<span class="font-mono-num">${fmtMoney(discounted10)}</span>)
+                  </button>
+                  <button onclick="game.openPropertyModal('${t.id}')"
+                    class="py-2.5 px-3 rounded-2xl btn-glass text-xs font-extrabold text-white cursor-pointer">
+                    Actionnaires &amp; OPA
+                  </button>`}
               </div>
             </div>`;
           }).join('');
+        }
+
+        const feedList = document.getElementById('aiActivityFeedList');
+        if (feedList) {
+          const logs = this.state.aiActivityFeed || [];
+          if (logs.length === 0) {
+            feedList.innerHTML = `<div class="text-xs text-slate-400">Les magnats IA analysent le marché mondial...</div>`;
+          } else {
+            feedList.innerHTML = logs.slice(0, 8).map(item => `
+              <div class="flex items-center justify-between gap-2 text-xs py-1.5 border-b border-white/5 last:border-b-0">
+                <div class="min-w-0 truncate text-slate-300">
+                  <span>${item.avatar}</span> <strong class="text-white">${item.name}</strong> ${item.text}
+                </div>
+                <span class="font-mono-num text-[10px] text-slate-500 shrink-0">${item.time}</span>
+              </div>
+            `).join('');
+          }
         }
       }
 
@@ -4299,23 +4575,23 @@
         const container = document.getElementById('skillsListContainer');
         if (!container) return;
         container.innerHTML = SKILLS_CATALOG.map(sk => {
-          const curLvl = this.state.skills[sk.id] || 0;
-          const maxed = curLvl >= sk.maxLevel;
-          const cost = Math.round(sk.baseCost * Math.pow(1.25, curLvl));
+          const lvl = this.state.skills[sk.id] || 0;
+          const isMax = lvl >= sk.maxLevel;
+          const cost = Math.round(sk.baseCost * Math.pow(1.25, lvl));
           return `<div class="glass-card glass-card-interactive rounded-3xl p-4 flex flex-col justify-between gap-3">
-            <div class="flex items-start justify-between gap-3">
-              <div class="flex items-center gap-3.5">
-                <div class="w-12 h-12 rounded-2xl bg-[#050914] border border-white/10 flex items-center justify-center text-2xl shrink-0 shadow-inner">${sk.icon}</div>
-                <div>
-                  <div class="text-sm font-extrabold text-white">${sk.name}</div>
-                  <div class="text-xs text-slate-400 mt-0.5">${sk.desc}</div>
+            <div class="flex items-start gap-3">
+              <div class="w-12 h-12 rounded-2xl bg-[#050914] border border-white/10 flex items-center justify-center text-2xl shrink-0 shadow-inner">${sk.icon}</div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-sm font-extrabold text-white">${sk.name}</span>
+                  <span class="font-mono-num px-2 py-0.5 rounded-lg bg-amber-400/20 border border-amber-400/35 text-amber-300 text-[10px] font-extrabold">Niv. ${lvl}/${sk.maxLevel}</span>
                 </div>
+                <p class="text-xs text-slate-400 mt-1">${sk.desc}</p>
               </div>
-              <span class="font-mono-num px-2.5 py-1 rounded-xl bg-amber-400/20 border border-amber-400/35 text-amber-300 text-xs font-extrabold shrink-0">Niv. ${curLvl}/${sk.maxLevel}</span>
             </div>
-            <button onclick="game.upgradeSkill('${sk.id}')" ${maxed ? 'disabled' : ''}
-              class="w-full py-2.5 rounded-2xl text-xs cursor-pointer ${maxed ? 'bg-emerald-500/20 border border-emerald-400/35 text-emerald-300 font-extrabold' : 'btn-gold'}">
-              ${maxed ? '✓ Niveau Maximum' : `Améliorer (<span class="font-mono-num">${cost}</span> 🪙)`}
+            <button onclick="game.upgradeSkill('${sk.id}')" ${isMax ? 'disabled' : ''}
+              class="w-full py-2.5 rounded-2xl text-xs cursor-pointer ${isMax ? 'bg-white/5 border border-white/10 text-slate-500 font-bold' : 'btn-gold'}">
+              ${isMax ? 'Niveau Maximum' : `Améliorer (${cost} 🪙)`}
             </button>
           </div>`;
         }).join('');
@@ -4324,108 +4600,151 @@
       upgradeSkill(skillId) {
         const sk = SKILLS_CATALOG.find(s => s.id === skillId);
         if (!sk) return;
-        const curLvl = this.state.skills[skillId] || 0;
-        if (curLvl >= sk.maxLevel) return;
-        const cost = Math.round(sk.baseCost * Math.pow(1.25, curLvl));
+        const lvl = this.state.skills[skillId] || 0;
+        if (lvl >= sk.maxLevel) return;
+        const cost = Math.round(sk.baseCost * Math.pow(1.25, lvl));
         if (this.state.player.coins < cost) {
           sound.warn();
-          this.toast('🪙 Or insuffisant', `Il faut ${cost} pièces d'or.`, 'warn');
+          this.toast('🪙 Or insuffisant', `Il faut ${cost} 🪙.`, 'warn');
           return;
         }
         this.state.player.coins -= cost;
-        this.state.skills[skillId] = curLvl + 1;
+        this.state.skills[skillId] = lvl + 1;
         sound.buy();
         this.saveState();
         this.renderAll();
-        this.toast('⚡ Compétence améliorée', `${sk.name} Niveau ${curLvl + 1}`, 'gold');
+        this.toast('⚡ Talent amélioré', `${sk.name} Niveau ${lvl + 1}`, 'gold');
       }
 
       openPropertyModal(assetId) {
         const asset = this.getAssetById(assetId);
         if (!asset) return;
         const fin = this.getAssetFinances(asset);
-        const owned = this.state.portfolio[assetId];
-        const remaining = TOTAL_SHARES - fin.sharesOwned;
         const ownedPct = ((fin.sharesOwned / TOTAL_SHARES) * 100).toFixed(1);
-        const isConglomerate = Boolean(owned?.isJoint || String(asset.id).startsWith('cong_'));
-        const opaCost = Math.round(fin.rawSharePrice * remaining * 1.15);
+        const aiPct = ((fin.aiShares / TOTAL_SHARES) * 100).toFixed(1);
+        const freePct = ((fin.availableShares / TOTAL_SHARES) * 100).toFixed(1);
+        const isCongTarget = String(asset.id).startsWith('cong_');
+        const cStats = this.getConglomerateStats();
 
-        const backdrop = document.getElementById('propertyModalBackdrop');
-        const card = document.getElementById('propertyModalCard');
-        card.innerHTML = `
-          <div class="p-4 sm:p-5 border-b border-white/10 flex items-center justify-between gap-3 bg-[#070B16]">
+        const remainingShares = TOTAL_SHARES - fin.sharesOwned;
+        const canLaunchOpa = fin.sharesOwned > 500 && remainingShares > 0;
+        const opaCost = Math.round(fin.rawSharePrice * remainingShares * 1.15);
+
+        const aiShareholdersHtml = fin.aiHolders.length > 0
+          ? fin.aiHolders.map(h => `
+              <span class="inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-sky-500/15 border border-sky-400/30 text-[11px] font-bold text-sky-200">
+                ${h.avatar} ${h.name} <strong class="font-mono-num text-white">${((h.shares / TOTAL_SHARES) * 100).toFixed(1)}%</strong>
+              </span>
+            `).join('')
+          : `<span class="text-[11px] text-slate-400">Aucune IA actionnaire pour le moment.</span>`;
+
+        const modal = document.getElementById('propertyModalCard');
+        modal.innerHTML = `
+          <div class="p-4 sm:p-5 border-b border-white/10 bg-[#050914]/90 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
-              <div class="w-12 h-12 rounded-2xl bg-[#050914] border ${fin.soleOwner ? 'border-amber-400' : 'border-amber-400/35'} flex items-center justify-center text-2xl shrink-0 shadow-inner">${asset.icon}</div>
+              <div class="w-12 h-12 rounded-2xl bg-[#0B1120] border ${fin.soleOwner ? 'border-amber-400 shadow-lg shadow-amber-400/20' : 'border-white/15'} flex items-center justify-center text-2xl shrink-0">${asset.icon}</div>
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <h3 class="text-base font-extrabold text-white truncate">${asset.name}</h3>
-                  ${fin.soleOwner ? `<span class="px-1.5 py-0.5 rounded-md gold-gradient-bg text-slate-950 text-[9px] font-extrabold">♛ PROPRIÉTAIRE UNIQUE</span>` : ''}
+                  ${fin.soleOwner ? `<span class="px-2 py-0.5 rounded-md gold-gradient-bg text-slate-950 text-[9px] font-extrabold">♛ PROPRIÉTAIRE UNIQUE</span>` : ''}
                   ${fin.hasMonopoly ? `<span class="px-1.5 py-0.5 rounded-md bg-amber-400/20 text-amber-300 text-[9px] font-extrabold">👑 MONOPOLE +25%</span>` : ''}
                   ${fin.isPrimeZone ? `<span class="px-1.5 py-0.5 rounded-md bg-purple-500/20 text-purple-300 text-[9px] font-extrabold">💎 ZONE PRIME +15%</span>` : ''}
                 </div>
-                <p class="text-xs text-slate-400 truncate mt-0.5">${asset.categoryLabel} • Valeur : <span class="font-mono-num text-white">${fmtMoney(asset.basePrice)}</span></p>
+                <p class="text-xs text-slate-400 truncate mt-0.5">${asset.categoryLabel} ${asset.address ? '• ' + asset.address : ''}</p>
               </div>
             </div>
-            <button onclick="game.closeModal()" class="w-9 h-9 rounded-2xl btn-glass text-white font-extrabold cursor-pointer shrink-0 flex items-center justify-center">✕</button>
+            <button onclick="game.closeModal()" class="w-9 h-9 rounded-2xl btn-glass text-white font-extrabold cursor-pointer">✕</button>
           </div>
+
           <div class="p-4 sm:p-5 overflow-y-auto space-y-4">
-            <div class="grid grid-cols-3 gap-2.5">
-              <div class="lux-input rounded-2xl p-3">
-                <div class="text-[10px] text-slate-400 font-bold uppercase">Parts détenues</div>
-                <div class="font-mono-num text-sm font-extrabold text-white mt-0.5">${fin.sharesOwned}/${TOTAL_SHARES} (${ownedPct}%)</div>
+            <div class="grid grid-cols-3 gap-2.5 text-center">
+              <div class="glass-card rounded-2xl p-3">
+                <div class="text-[9px] text-slate-400 uppercase font-bold tracking-wider">Valeur Totale</div>
+                <div class="font-mono-num text-xs sm:text-sm font-extrabold text-white mt-0.5">${fmtMoney(asset.basePrice)}</div>
               </div>
-              <div class="lux-input rounded-2xl p-3">
-                <div class="text-[10px] text-slate-400 font-bold uppercase">Prix / Part</div>
-                <div class="font-mono-num text-sm font-extrabold text-amber-300 mt-0.5">${fmtMoney(fin.sharePrice)}</div>
+              <div class="glass-card rounded-2xl p-3">
+                <div class="text-[9px] text-slate-400 uppercase font-bold tracking-wider">Votre Part</div>
+                <div class="font-mono-num text-xs sm:text-sm font-extrabold text-amber-300 mt-0.5">${ownedPct}% (${fin.sharesOwned})</div>
               </div>
-              <div class="lux-input rounded-2xl p-3">
-                <div class="text-[10px] text-slate-400 font-bold uppercase">Votre Net / h</div>
-                <div class="font-mono-num text-sm font-extrabold text-emerald-400 mt-0.5">+${fmtMoney(fin.myNetPerHour)}</div>
+              <div class="glass-card rounded-2xl p-3">
+                <div class="text-[9px] text-slate-400 uppercase font-bold tracking-wider">Vos Loyers Nets</div>
+                <div class="font-mono-num text-xs sm:text-sm font-extrabold text-emerald-400 mt-0.5">+${fmtMoney(fin.myNetPerHour)}/h</div>
               </div>
             </div>
 
-            ${remaining > 0 ? `
-              <div class="space-y-2">
-                <div class="text-xs font-extrabold text-white">Acheter des parts</div>
-                <div class="grid grid-cols-3 gap-2">
-                  ${[1, 10, Math.min(remaining, Math.max(1, Math.floor(this.state.player.cash / fin.sharePrice)))].map(q => `
-                    <button onclick="${isConglomerate ? `game.buyJointConglomerateShares('${asset.id}', ${q})` : `game.buyShares('${asset.id}', ${q})`}"
-                      class="p-3 rounded-2xl btn-emerald text-xs cursor-pointer">
-                      +${q} part${q > 1 ? 's' : ''}<br><span class="font-mono-num text-[10px] opacity-85">${fmtMoney(fin.sharePrice * q)}</span>
-                    </button>
-                  `).join('')}
-                </div>
+            <!-- Répartition du Capital (Vous vs IA vs Libre) -->
+            <div class="glass-card rounded-2xl p-3.5 space-y-2.5">
+              <div class="flex items-center justify-between text-[11px] font-bold">
+                <span class="text-amber-300">Vous : ${ownedPct}%</span>
+                <span class="text-sky-300">Concurrents IA : ${aiPct}%</span>
+                <span class="text-emerald-300">Libre : ${freePct}%</span>
               </div>
+              <div class="w-full h-2.5 bg-[#04070F] rounded-full overflow-hidden border border-white/10 flex">
+                <div class="h-full bg-gradient-to-r from-amber-500 to-yellow-300 transition-all" style="width: ${ownedPct}%"></div>
+                <div class="h-full bg-sky-500 transition-all" style="width: ${aiPct}%"></div>
+              </div>
+              <div class="flex flex-wrap gap-1.5 pt-0.5">
+                ${aiShareholdersHtml}
+              </div>
+            </div>
 
-              ${fin.sharesOwned > 500 ? `
-                <div class="gold-card rounded-2xl p-3.5 space-y-2.5">
-                  <div class="flex items-center justify-between gap-2">
-                    <div>
-                      <div class="text-xs font-extrabold text-amber-300">⚔️ Offre Publique d’Achat Hostile (OPA 100%)</div>
-                      <div class="text-[11px] text-slate-300">Rachetez d’un coup les ${remaining} parts restantes (prime +15%) pour devenir Propriétaire Unique et débloquer le Directeur Local.</div>
-                    </div>
-                  </div>
-                  <button onclick="game.executeHostileTakeover('${asset.id}')"
-                    class="w-full py-2.5 rounded-xl btn-gold text-xs cursor-pointer">
-                    Lancer l’OPA (<span class="font-mono-num">${fmtMoney(opaCost)}</span>)
-                  </button>
+            <div class="space-y-2">
+              <div class="text-xs font-extrabold text-white">Acheter des parts libres sur le marché (${fin.availableShares} dispo)</div>
+              ${fin.availableShares > 0 ? `
+                <div class="grid grid-cols-3 gap-2.5">
+                  ${[1, 10, 50].map(q => {
+                    const actual = Math.min(fin.availableShares, q);
+                    const cost = fin.sharePrice * actual;
+                    return `<button onclick="game.buyShares('${asset.id}', ${actual})"
+                      class="p-3 rounded-2xl btn-emerald text-center cursor-pointer">
+                      <div class="font-mono-num text-xs">+${actual} part${actual > 1 ? 's' : ''}</div>
+                      <div class="font-mono-num text-[10px] opacity-85 mt-0.5">${fmtMoney(cost)}</div>
+                    </button>`;
+                  }).join('')}
+                </div>` : `
+                <div class="p-3 rounded-2xl bg-sky-500/15 border border-sky-400/35 text-xs text-sky-200">
+                  ${fin.soleOwner
+                    ? '👑 Vous détenez 100% du capital de cet actif.'
+                    : '🤖 Toutes les parts libres ont été achetées par les magnats IA. Dépassez 50% (501+ parts) pour racheter leurs parts par OPA !'}
+                </div>`}
+              ${isCongTarget && cStats.partners.length > 0 && fin.availableShares > 0 ? `
+                <button onclick="game.buyJointConglomerateShares('${asset.id}', 10)"
+                  class="w-full py-3 rounded-2xl btn-gold text-xs cursor-pointer">
+                  🤝 Co-acheter 10 parts avec vos IA (<span class="font-mono-num">${fmtMoney(Math.round(fin.sharePrice * 10 * cStats.playerShareRatio))}</span> au lieu de <span class="font-mono-num">${fmtMoney(fin.sharePrice * 10)}</span>)
+                </button>` : ''}
+            </div>
+
+            ${canLaunchOpa ? `
+              <div class="gold-card rounded-2xl p-4 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <div class="text-xs font-extrabold text-amber-300">👑 OPA Hostile &amp; Éviction des IA</div>
+                  <span class="font-mono-num text-[10px] text-slate-300">${remainingShares} parts restantes</span>
                 </div>
-              ` : ''}
+                <p class="text-[11px] text-slate-300">Rachetez d’un seul coup toutes les parts restantes (y compris celles détenues par les IA) pour devenir <strong>Propriétaire Unique (100%)</strong>.</p>
+                <button onclick="game.executeHostileTakeover('${asset.id}')"
+                  class="w-full py-3 rounded-2xl btn-gold text-xs cursor-pointer">
+                  Lancer l’OPA intégrale (<span class="font-mono-num">${fmtMoney(opaCost)}</span>)
+                </button>
+              </div>
             ` : ''}
 
-            ${fin.sharesOwned >= TOTAL_SHARES ? `
-              <div class="gold-card rounded-2xl p-4 space-y-2.5">
-                <div class="text-xs font-extrabold text-amber-300">👔 Directeur Local (Exclusif 100% Propriétaire)</div>
-                <div class="text-[11px] text-slate-300">Nommez un directeur pour booster les loyers, réduire les charges et générer <strong>+1 🪙 toutes les 2 heures</strong> !</div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  ${LOCAL_MANAGERS.map(mgr => {
-                    const activeMgr = owned?.managerId === mgr.id;
-                    const hireCost = Math.round(asset.basePrice * mgr.hireCostMult);
-                    return `<button onclick="game.hireLocalManager('${asset.id}', '${mgr.id}')" ${activeMgr ? 'disabled' : ''}
-                      class="p-3 rounded-xl text-left text-xs transition ${activeMgr ? 'bg-emerald-500/20 border border-emerald-400/45 text-emerald-300' : 'glass-card glass-card-interactive cursor-pointer'}">
-                      <div class="font-extrabold">${mgr.icon} ${mgr.name}</div>
-                      <div class="text-[10px] text-slate-300 mt-0.5">+${Math.round(mgr.incomeBoost * 100)}% loyers • -${Math.round(mgr.upkeepReduction * 100)}% charges</div>
-                      <div class="font-mono-num text-[10px] font-extrabold text-amber-300 mt-1">${activeMgr ? '✓ En poste (+1 🪙/2h)' : `Recruter : ${fmtMoney(hireCost)}`}</div>
+            ${fin.soleOwner ? `
+              <div class="glass-card rounded-2xl p-4 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <div class="text-xs font-extrabold text-sky-300">👔 Direction Générale Locale (100% requis)</div>
+                  <span class="text-[10px] text-amber-300 font-bold">+1 🪙 toutes les 2h</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  ${LOCAL_MANAGERS.map(m => {
+                    const isHired = fin.manager?.id === m.id;
+                    const cost = Math.round(asset.basePrice * m.hireCostMult);
+                    return `<button onclick="game.hireLocalManager('${asset.id}', '${m.id}')" ${isHired ? 'disabled' : ''}
+                      class="p-3 rounded-2xl text-left transition ${isHired
+                        ? 'bg-sky-500/20 border border-sky-400/50 text-sky-200 font-extrabold'
+                        : 'btn-glass cursor-pointer'}">
+                      <div class="text-xs font-extrabold">${m.icon} ${m.name}</div>
+                      <div class="text-[10px] text-emerald-400 font-bold mt-0.5">+${Math.round(m.incomeBoost * 100)}% loyers • -${Math.round(m.upkeepReduction * 100)}% charges</div>
+                      <div class="font-mono-num text-[10px] text-amber-300 mt-1">${isHired ? '✓ En poste' : `Recruter : ${fmtMoney(cost)}`}</div>
                     </button>`;
                   }).join('')}
                 </div>
@@ -4434,50 +4753,49 @@
 
             ${fin.sharesOwned > 0 ? `
               <div class="space-y-2">
-                <div class="text-xs font-extrabold text-white">Rénovations &amp; Améliorations</div>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                  ${UPGRADE_MODULES.map(mod => {
-                    const inst = fin.upgrades.includes(mod.id);
-                    const cost = Math.round(asset.basePrice * fin.ownershipRatio * mod.costMult);
-                    return `<button onclick="game.installUpgrade('${asset.id}', '${mod.id}')" ${inst ? 'disabled' : ''}
-                      class="p-3 rounded-2xl text-left text-xs transition ${inst ? 'bg-emerald-500/20 border border-emerald-400/40 text-emerald-300' : 'glass-card glass-card-interactive cursor-pointer'}">
-                      <div class="font-extrabold">${mod.icon} ${mod.name}</div>
-                      <div class="font-mono-num text-[10px] text-amber-300 mt-1">${inst ? '✓ Installé' : fmtMoney(cost)}</div>
+                <div class="text-xs font-extrabold text-white">Rénovations (2 biens rénovés ≤ 400 m = Zone Prime +15% valeur)</div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  ${UPGRADE_MODULES.map(m => {
+                    const has = fin.upgrades.includes(m.id);
+                    const cost = Math.round(asset.basePrice * (fin.sharesOwned / TOTAL_SHARES) * m.costMult);
+                    return `<button onclick="game.installUpgrade('${asset.id}', '${m.id}')" ${has ? 'disabled' : ''}
+                      class="p-3 rounded-2xl text-left transition ${has ? 'bg-emerald-500/20 border border-emerald-400/45 text-emerald-300 font-bold' : 'btn-glass cursor-pointer'}">
+                      <div class="text-xs font-extrabold">${m.icon} ${m.name}</div>
+                      <div class="text-[10px] text-emerald-400 font-semibold mt-0.5">+${Math.round(m.incomeBoost * 100)}% loyers</div>
+                      <div class="font-mono-num text-[10px] text-amber-300 mt-1">${has ? '✓ Installé' : fmtMoney(cost)}</div>
                     </button>`;
                   }).join('')}
                 </div>
               </div>
 
               <div class="pt-3 border-t border-white/10 flex items-center justify-between gap-2">
-                <span class="text-xs text-slate-400">Revente (${fin.isPrimeZone ? '<span class="text-purple-300 font-bold">115% Zone Prime</span>' : '95%'})</span>
+                <span class="text-xs text-slate-400">Revente (${fin.isPrimeZone ? '<strong class="text-purple-300">115% Prime</strong>' : '95% valeur'}) :</span>
                 <div class="flex gap-2">
                   <button onclick="game.sellShares('${asset.id}', 1)" class="px-3.5 py-2 rounded-xl btn-danger text-xs cursor-pointer">Vendre 1</button>
                   <button onclick="game.sellShares('${asset.id}', ${fin.sharesOwned})" class="px-3.5 py-2 rounded-xl btn-danger text-xs cursor-pointer">Tout vendre</button>
                 </div>
-              </div>
-            ` : ''}
+              </div>` : ''}
           </div>
         `;
-        backdrop.classList.remove('hidden');
+        document.getElementById('propertyModalBackdrop').classList.remove('hidden');
       }
 
-      closeModal() {
-        document.getElementById('propertyModalBackdrop')?.classList.add('hidden');
-      }
+      closeModal() { document.getElementById('propertyModalBackdrop').classList.add('hidden'); }
 
-      toast(title, msg, tone = 'info') {
+      toast(title, msg, type = 'info') {
         const container = document.getElementById('toastContainer');
         if (!container) return;
-        const border = tone === 'gold'
-          ? 'border-amber-400/55 bg-[#120F0A]/95'
-          : (tone === 'warn'
-            ? 'border-rose-400/55 bg-[#160B10]/95'
-            : 'border-emerald-400/50 bg-[#0A1412]/95');
+        const colors = {
+          success: 'border-emerald-400/45 bg-[#091513]/95',
+          gold: 'border-amber-400/50 bg-[#171208]/95',
+          warn: 'border-rose-400/45 bg-[#190A10]/95',
+          info: 'border-sky-400/40 bg-[#09111E]/95'
+        };
         const el = document.createElement('div');
-        el.className = `pointer-events-auto rounded-2xl border ${border} backdrop-blur-2xl p-3.5 shadow-[0_14px_34px_rgba(0,0,0,0.8)] animate-modal`;
+        el.className = `pointer-events-auto border ${colors[type] || colors.info} backdrop-blur-2xl rounded-2xl p-3.5 shadow-[0_14px_34px_rgba(0,0,0,0.8)] animate-modal`;
         el.innerHTML = `<div class="text-xs font-extrabold text-white">${title}</div><div class="text-[11px] text-slate-300 mt-0.5">${msg}</div>`;
         container.appendChild(el);
-        setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 250); }, 3600);
+        setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 250); }, 3400);
       }
     }
 
