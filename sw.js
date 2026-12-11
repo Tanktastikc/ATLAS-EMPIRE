@@ -1,0 +1,43 @@
+const APP_CACHE = 'landlord-app-v2';
+const TILE_CACHE = 'landlord-tiles-v2';
+
+self.addEventListener('install', (event) => {
+  self.skipWaiting();
+  event.waitUntil(
+    caches.open(APP_CACHE).then((cache) => cache.addAll(['./', './index.html', './manifest.json']).catch(() => {}))
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(self.clients.claim());
+});
+
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+  const url = event.request.url;
+
+  if (url.includes('basemaps.cartocdn.com') || url.includes('tile.openstreetmap.org') || url.includes('arcgisonline.com')) {
+    event.respondWith(
+      caches.open(TILE_CACHE).then((cache) =>
+        cache.match(event.request).then((cached) => {
+          if (cached) return cached;
+          return fetch(event.request).then((resp) => {
+            if (resp && resp.status === 200) cache.put(event.request, resp.clone());
+            return resp;
+          }).catch(() => cached);
+        })
+      )
+    );
+    return;
+  }
+
+  if (event.request.mode === 'navigate') {
+    event.respondWith(
+      fetch(event.request).then((resp) => {
+        const copy = resp.clone();
+        caches.open(APP_CACHE).then((c) => c.put(event.request, copy)).catch(() => {});
+        return resp;
+      }).catch(() => caches.match('./index.html'))
+    );
+  }
+});
