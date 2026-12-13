@@ -3322,7 +3322,7 @@
 
         if (list.length >= 3) {
           sound.warn();
-          this.toast('🤝 Limite de 3 partenaires atteinte', 'Retirez un partenaire actuel avant d'en recruter un nouveau.', 'warn');
+          this.toast('🤝 Limite de 3 partenaires atteinte', 'Retirez un partenaire actuel avant d’en recruter un nouveau.', 'warn');
           return;
         }
 
@@ -3374,7 +3374,7 @@
         const existing = this.state.portfolio[targetId];
         if (!existing && Object.keys(this.state.portfolio).length >= this.getMaxPropertySlots()) {
           sound.warn();
-          this.toast('📦 Emplacements pleins', 'Améliorez Magnat d'Expansion dans Empire > Talents.', 'warn');
+          this.toast('📦 Emplacements pleins', 'Améliorez Magnat d’Expansion dans Empire > Talents.', 'warn');
           return;
         }
         const currentShares = existing ? existing.shares : 0;
@@ -3563,7 +3563,7 @@
         const existing = this.state.portfolio[assetId];
         if (!existing && Object.keys(this.state.portfolio).length >= this.getMaxPropertySlots()) {
           sound.warn();
-          this.toast('📦 Emplacements pleins', 'Améliorez Magnat d'Expansion dans Empire > Talents.', 'warn');
+          this.toast('📦 Emplacements pleins', 'Améliorez Magnat d’Expansion dans Empire > Talents.', 'warn');
           return;
         }
         const fin = this.getAssetFinances(asset);
