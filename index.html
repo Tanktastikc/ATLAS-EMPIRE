@@ -123,7 +123,7 @@
   <header class="z-30 px-2.5 sm:px-5 pt-2 pb-2 bg-[#060913]/92 backdrop-blur-2xl border-b border-white/[0.08] shadow-[0_8px_28px_rgba(0,0,0,0.5)] shrink-0">
     <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
       <div class="flex items-center gap-2 shrink-0">
-        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl gold-gradient-bg flex items-center justify-center text-slate-950 font-extrabold text-lg border border-amber-300/60 shadow-[0_0_20px_rgba(245,158,11,0.4)] shrink-0">🏛️</div>
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl overflow-hidden border border-amber-300/60 shadow-[0_0_20px_rgba(245,158,11,0.4)] shrink-0 bg-[#050811] flex items-center justify-center"><img src="./icon-192.png" alt="Atlas Empire" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='🏛️'" /></div>
         <div class="hidden md:block">
           <div class="flex items-center gap-1.5">
             <span class="font-extrabold tracking-tight text-white text-sm">ATLAS EMPIRE</span>
@@ -4189,7 +4189,13 @@
       promptInstallApp() {
         if (window._deferredPwaPrompt) {
           window._deferredPwaPrompt.prompt();
-          window._deferredPwaPrompt.userChoice.finally(() => { window._deferredPwaPrompt = null; });
+          window._deferredPwaPrompt.userChoice.then((choice) => {
+            if (choice && choice.outcome === 'accepted') {
+              localStorage.setItem('atlas_pwa_installed', '1');
+              const btn = document.getElementById('pwaInstallBtn');
+              if (btn) btn.classList.add('hidden');
+            }
+          }).finally(() => { window._deferredPwaPrompt = null; });
         } else {
           this.toast('📲 Installation PWA', 'Dans le menu de votre navigateur (⋮ ou Partager), touchez « Ajouter à l’écran d’accueil ».', 'info');
         }
@@ -4215,15 +4221,27 @@
     const game = new AtlasEmpireGame();
 
     (function setupPWA() {
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      const wasInstalled = localStorage.getItem('atlas_pwa_installed') === '1';
+      if (isStandalone || wasInstalled) {
+        const btn = document.getElementById('pwaInstallBtn');
+        if (btn) btn.classList.add('hidden');
+      }
+
       window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
         window._deferredPwaPrompt = e;
+        localStorage.removeItem('atlas_pwa_installed');
         const btn = document.getElementById('pwaInstallBtn');
-        if (btn) btn.classList.add('animate-pulse');
+        if (btn && !isStandalone) {
+          btn.classList.remove('hidden');
+          btn.classList.add('animate-pulse');
+        }
       });
 
       window.addEventListener('appinstalled', () => {
         window._deferredPwaPrompt = null;
+        localStorage.setItem('atlas_pwa_installed', '1');
         const btn = document.getElementById('pwaInstallBtn');
         if (btn) btn.classList.add('hidden');
       });
