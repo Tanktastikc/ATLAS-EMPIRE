@@ -1,43 +1,34 @@
-const APP_CACHE = 'landlord-app-v2';
-const TILE_CACHE = 'landlord-tiles-v2';
+const CACHE_NAME = 'landlord-app-v3';
+const ASSETS = [
+  './',
+  './index.html',
+  './manifest.json',
+  './icon-192.png',
+  './icon-512.png'
+];
 
-self.addEventListener('install', (event) => {
+self.addEventListener('install', (e) => {
   self.skipWaiting();
-  event.waitUntil(
-    caches.open(APP_CACHE).then((cache) => cache.addAll(['./', './index.html', './manifest.json']).catch(() => {}))
+  e.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => {
+      return cache.addAll(ASSETS);
+    })
   );
 });
 
-self.addEventListener('activate', (event) => {
-  event.waitUntil(self.clients.claim());
+self.addEventListener('activate', (e) => {
+  e.waitUntil(
+    caches.keys().then((keys) => {
+      return Promise.all(
+        keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
+      );
+    })
+  );
+  self.clients.claim();
 });
 
-self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
-  const url = event.request.url;
-
-  if (url.includes('basemaps.cartocdn.com') || url.includes('tile.openstreetmap.org') || url.includes('arcgisonline.com')) {
-    event.respondWith(
-      caches.open(TILE_CACHE).then((cache) =>
-        cache.match(event.request).then((cached) => {
-          if (cached) return cached;
-          return fetch(event.request).then((resp) => {
-            if (resp && resp.status === 200) cache.put(event.request, resp.clone());
-            return resp;
-          }).catch(() => cached);
-        })
-      )
-    );
-    return;
-  }
-
-  if (event.request.mode === 'navigate') {
-    event.respondWith(
-      fetch(event.request).then((resp) => {
-        const copy = resp.clone();
-        caches.open(APP_CACHE).then((c) => c.put(event.request, copy)).catch(() => {});
-        return resp;
-      }).catch(() => caches.match('./index.html'))
-    );
-  }
+self.addEventListener('fetch', (e) => {
+  e.respondWith(
+    caches.match(e.request).then((res) => res || fetch(e.request))
+  );
 });
