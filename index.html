@@ -2553,6 +2553,7 @@
 
         for (const savedItem of Object.values(this.state.savedAssets || {})) {
           if (!savedItem || savedItem.category === 'territory' || !savedItem.lat) continue;
+          if (String(savedItem.id).startsWith('local_')) continue;
           if (haversineKm(eff.lat, eff.lon, savedItem.lat, savedItem.lon) <= GPS_RADIUS_KM) {
             const normKey = `${savedItem.name.toLowerCase()}_${savedItem.lat.toFixed(4)}_${savedItem.lon.toFixed(4)}`;
             if (!seen.has(normKey)) { seen.add(normKey); list.push(savedItem); }
@@ -2563,6 +2564,7 @@
           const cachedRaw = localStorage.getItem(zoneCacheKey);
           if (cachedRaw) {
             for (const item of JSON.parse(cachedRaw)) {
+              if (String(item.id).startsWith('local_')) continue;
               if (haversineKm(eff.lat, eff.lon, item.lat, item.lon) <= GPS_RADIUS_KM) {
                 const normKey = `${item.name.toLowerCase()}_${item.lat.toFixed(4)}_${item.lon.toFixed(4)}`;
                 if (!seen.has(normKey)) {
@@ -2598,26 +2600,29 @@
           list.push(asset);
         };
 
-        const query = `[out:json][timeout:6];(
+        const query = `[out:json][timeout:10];(
           node(around:1500,${eff.lat},${eff.lon})["name"]["shop"];
           node(around:1500,${eff.lat},${eff.lon})["name"]["amenity"];
           way(around:1500,${eff.lat},${eff.lon})["name"]["shop"];
           way(around:1500,${eff.lat},${eff.lon})["name"]["amenity"];
           node(around:1500,${eff.lat},${eff.lon})["name"]["tourism"];
           way(around:1500,${eff.lat},${eff.lon})["name"]["leisure"];
-          way(around:700,${eff.lat},${eff.lon})["name"]["highway"~"^(primary|secondary|tertiary|pedestrian)$"];
+          way(around:850,${eff.lat},${eff.lon})["name"]["highway"~"^(primary|secondary|tertiary|pedestrian|residential)$"];
         );out center 500;`;
 
         const endpoints = [
           'https://overpass-api.de/api/interpreter',
-          'https://overpass.kumi.systems/api/interpreter'
+          'https://overpass.kumi.systems/api/interpreter',
+          'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
+          'https://overpass.private.coffee/api/interpreter'
         ];
 
+        let fetchedRealCount = 0;
         for (const url of endpoints) {
           if (signal.aborted) return;
           try {
             const timeoutCtrl = new AbortController();
-            const timer = setTimeout(() => timeoutCtrl.abort(), 5000);
+            const timer = setTimeout(() => timeoutCtrl.abort(), 9000);
             const resp = await fetch(url, {
               method: 'POST',
               headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -2632,24 +2637,64 @@
                   const tags = el.tags || {};
                   const itemLat = el.lat ?? el.center?.lat;
                   const itemLon = el.lon ?? el.center?.lon;
-                  if (tags.name && itemLat && itemLon) pushRealAsset(`osm_${el.type}_${el.id}`, tags.name, tags, itemLat, itemLon);
+                  if (tags.name && itemLat && itemLon) {
+                    pushRealAsset(`osm_${el.type}_${el.id}`, tags.name, tags, itemLat, itemLon);
+                    fetchedRealCount++;
+                  }
                 }
-                syncUI();
-                break;
+                if (fetchedRealCount > 0) {
+                  syncUI();
+                  break;
+                }
               }
             }
           } catch (e) {}
         }
 
-        if (list.filter(x => x.category !== 'territory').length === 0) {
-          const fallbackItems = this.buildGuaranteedLocalFallback(eff.lat, eff.lon, eff.cityName, eff.countryName);
-          for (const fb of fallbackItems) { this.state.savedAssets[fb.id] = fb; list.push(fb); }
+        // Secondary real-world fallback via Photon (Komoot OSM search) if all Overpass servers timed out
+        if (fetchedRealCount === 0 && !signal.aborted) {
+          const keywords = ['restaurant', 'boulangerie', 'pharmacie', 'cafe', 'supermarche', 'banque', 'rue', 'avenue', 'parc'];
+          await Promise.all(keywords.map(async (kw) => {
+            try {
+              const r = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(kw)}&lat=${eff.lat}&lon=${eff.lon}&limit=12`);
+              if (!r.ok) return;
+              const d = await r.json();
+              for (const f of (d.features || [])) {
+                const p = f.properties || {};
+                const coords = f.geometry?.coordinates || [];
+                if (!p.name || coords.length < 2) continue;
+                const tags = {
+                  shop: p.osm_key === 'shop' ? p.osm_value : '',
+                  amenity: p.osm_key === 'amenity' ? p.osm_value : '',
+                  leisure: p.osm_key === 'leisure' ? p.osm_value : '',
+                  tourism: p.osm_key === 'tourism' ? p.osm_value : '',
+                  highway: p.osm_key === 'highway' ? p.osm_value : '',
+                  'addr:housenumber': p.housenumber,
+                  'addr:street': p.street
+                };
+                pushRealAsset(`photon_${p.osm_type || 'N'}_${p.osm_id || hashString(p.name)}`, p.name, tags, coords[1], coords[0]);
+              }
+            } catch (e) {}
+          }));
         }
 
-        try {
-          const toCache = list.filter(x => x.category !== 'territory' && x.category !== 'custom_build').slice(0, 300);
-          if (toCache.length > 0) localStorage.setItem(zoneCacheKey, JSON.stringify(toCache));
-        } catch (e) {}
+        const realItems = list.filter(x => x.category !== 'territory' && !String(x.id).startsWith('local_'));
+
+        if (realItems.length === 0) {
+          const fallbackItems = this.buildGuaranteedLocalFallback(eff.lat, eff.lon, eff.cityName, eff.countryName);
+          for (const fb of fallbackItems) {
+            if (!seen.has(fb.id)) {
+              seen.add(fb.id);
+              list.push(fb);
+            }
+          }
+        } else {
+          // Cache ONLY genuine OpenStreetMap/Photon assets so the 8-item fallback never pollutes the zone cache
+          try {
+            const toCache = realItems.filter(x => x.category !== 'custom_build').slice(0, 300);
+            if (toCache.length > 0) localStorage.setItem(zoneCacheKey, JSON.stringify(toCache));
+          } catch (e) {}
+        }
 
         this.isScanning = false;
         this.saveState();
