@@ -1,9 +1,9 @@
 {
-  "id": "./index.html",
+  "id": "/atlas-empire/",
   "name": "Atlas Empire — Real Estate Tycoon",
   "short_name": "Atlas Empire",
   "description": "Jeu de stratégie immobilière mondiale géolocalisée avec majordome, banque centrale et enchères quotidiennes.",
-  "start_url": "./index.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
@@ -34,5 +34,6 @@
       "type": "image/png",
       "purpose": "maskable"
     }
-  ]
+  ],
+  "prefer_related_applications": false
 }

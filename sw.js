@@ -1,5 +1,5 @@
-const APP_CACHE = 'atlas-empire-app-v1';
-const TILE_CACHE = 'atlas-empire-tiles-v1';
+const APP_CACHE = 'atlas-empire-app-v2';
+const TILE_CACHE = 'atlas-empire-tiles-v2';
 
 const CORE_ASSETS = [
   './',
@@ -12,7 +12,7 @@ const CORE_ASSETS = [
 self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil(
-    caches.open(APP_CACHE).then((cache) => cache.addAll(CORE_ASSETS).catch(() => {}))
+    caches.open(APP_CACHE).then((cache) => cache.addAll(CORE_ASSETS))
   );
 });
 
@@ -57,11 +57,13 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(event.request)
         .then((resp) => {
-          const copy = resp.clone();
-          caches.open(APP_CACHE).then((c) => c.put('./index.html', copy)).catch(() => {});
+          if (resp && resp.status === 200) {
+            const copy = resp.clone();
+            caches.open(APP_CACHE).then((c) => c.put('./index.html', copy)).catch(() => {});
+          }
           return resp;
         })
-        .catch(() => caches.match('./index.html'))
+        .catch(() => caches.match('./index.html').then((r) => r || caches.match('./')))
     );
     return;
   }
