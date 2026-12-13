@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#050811" />
   <link id="pwaManifestLink" rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23050811'/%3E%3Cpath d='M32 10L10 22H54L32 10Z' fill='%23F59E0B'/%3E%3Crect x='13' y='23.5' width='38' height='3' rx='1.5' fill='%23FDE047'/%3E%3Crect x='16' y='28.5' width='4.5' height='19' rx='1.5' fill='%23F59E0B'/%3E%3Crect x='25.5' y='28.5' width='4.5' height='19' rx='1.5' fill='%23F59E0B'/%3E%3Crect x='34' y='28.5' width='4.5' height='19' rx='1.5' fill='%23F59E0B'/%3E%3Crect x='43.5' y='28.5' width='4.5' height='19' rx='1.5' fill='%23F59E0B'/%3E%3Crect x='12' y='49' width='40' height='3' rx='1.5' fill='%23FDE047'/%3E%3Crect x='9' y='53.5' width='46' height='3.5' rx='1.5' fill='%23D97706'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23050811'/%3E%3Cpath d='M32 10L10 22H54L32 10Z' fill='%23F59E0B'/%3E%3Crect x='13' y='23.5' width='38' height='3' rx='1.5' fill='%23FDE047'/%3E%3Crect x='16' y='28.5' width='4.5' height='19' rx='1.5' fill='%23F59E0B'/%3E%3Crect x='25.5' y='28.5' width='4.5' height='19' rx='1.5' fill='%23F59E0B'/%3E%3Crect x='34' y='28.5' width='4.5' height='19' rx='1.5' fill='%23F59E0B'/%3E%3Crect x='43.5' y='28.5' width='4.5' height='19' rx='1.5' fill='%23F59E0B'/%3E%3Crect x='12' y='49' width='40' height='3' rx='1.5' fill='%23FDE047'/%3E%3Crect x='9' y='53.5' width='46' height='3.5' rx='1.5' fill='%23D97706'/%3E%3C/svg%3E" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Atlas Empire — Real Estate Tycoon</title>
@@ -123,7 +123,25 @@
   <header class="z-30 px-2.5 sm:px-5 pt-2 pb-2 bg-[#060913]/92 backdrop-blur-2xl border-b border-white/[0.08] shadow-[0_8px_28px_rgba(0,0,0,0.5)] shrink-0">
     <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
       <div class="flex items-center gap-2 shrink-0">
-        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl overflow-hidden border border-amber-300/60 shadow-[0_0_20px_rgba(245,158,11,0.4)] shrink-0 bg-[#050811] flex items-center justify-center"><img src="./icon-192.png" alt="Atlas Empire" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='🏛️'" /></div>
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl overflow-hidden border border-amber-300/60 shadow-[0_0_20px_rgba(245,158,11,0.4)] shrink-0 bg-gradient-to-br from-[#0F172A] to-[#050811] flex items-center justify-center p-1.5">
+          <svg viewBox="0 0 64 64" class="w-full h-full drop-shadow-[0_2px_6px_rgba(245,158,11,0.45)]" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="atlasGold" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FEF08A"/>
+                <stop offset="45%" stop-color="#F59E0B"/>
+                <stop offset="100%" stop-color="#B45309"/>
+              </linearGradient>
+            </defs>
+            <path d="M32 8L8 21H56L32 8Z" fill="url(#atlasGold)"/>
+            <rect x="11" y="22.5" width="42" height="3.5" rx="1.5" fill="url(#atlasGold)"/>
+            <rect x="14" y="28" width="5" height="21" rx="1.5" fill="url(#atlasGold)"/>
+            <rect x="24.5" y="28" width="5" height="21" rx="1.5" fill="url(#atlasGold)"/>
+            <rect x="34.5" y="28" width="5" height="21" rx="1.5" fill="url(#atlasGold)"/>
+            <rect x="45" y="28" width="5" height="21" rx="1.5" fill="url(#atlasGold)"/>
+            <rect x="10" y="50.5" width="44" height="3.5" rx="1.5" fill="url(#atlasGold)"/>
+            <rect x="7" y="55" width="50" height="4" rx="2" fill="url(#atlasGold)"/>
+          </svg>
+        </div>
         <div class="hidden md:block">
           <div class="flex items-center gap-1.5">
             <span class="font-extrabold tracking-tight text-white text-sm">ATLAS EMPIRE</span>
