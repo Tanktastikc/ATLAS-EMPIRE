@@ -639,9 +639,9 @@
     ];
 
     const CONSTRUCTION_BLUEPRINTS = [
-      { id: 'mall', name: 'Centre Commercial Prestige', icon: '🏬', categoryLabel: 'Promotion Immobilière • Centre Commercial', landAndBuildCost: 320000, finalValue: 950000, durationMs: 30 * 60 * 1000, durationLabel: '30 min', yieldRate: 0.438, upkeepRate: 0.02, auraBoost: 0.08, speedupCoins: 6 },
-      { id: 'hotel5', name: 'Palace & Hôtel 5 Étoiles', icon: '🏨', categoryLabel: 'Promotion Immobilière • Hôtellerie Luxe', landAndBuildCost: 1450000, finalValue: 4400000, durationMs: 90 * 60 * 1000, durationLabel: '1h 30m', yieldRate: 0.463, upkeepRate: 0.022, auraBoost: 0.12, speedupCoins: 15 },
-      { id: 'skyscraper', name: 'Gratte-Ciel Iconique', icon: '🏙️', categoryLabel: 'Promotion Immobilière • Tour Financière', landAndBuildCost: 5800000, finalValue: 18500000, durationMs: 240 * 60 * 1000, durationLabel: '4h 00m', yieldRate: 0.5, upkeepRate: 0.024, auraBoost: 0.18, speedupCoins: 35 }
+      { id: 'mall', name: 'Centre Commercial Prestige', icon: '🏬', categoryLabel: 'Promotion Immobilière • Centre Commercial', landAndBuildCost: 320000, finalValue: 950000, durationMs: 30 * 60 * 1000, durationLabel: '30 min', yieldRate: 3.723, upkeepRate: 0.15, auraBoost: 0.08, speedupCoins: 6 },
+      { id: 'hotel5', name: 'Palace & Hôtel 5 Étoiles', icon: '🏨', categoryLabel: 'Promotion Immobilière • Hôtellerie Luxe', landAndBuildCost: 1450000, finalValue: 4400000, durationMs: 90 * 60 * 1000, durationLabel: '1h 30m', yieldRate: 3.936, upkeepRate: 0.165, auraBoost: 0.12, speedupCoins: 15 },
+      { id: 'skyscraper', name: 'Gratte-Ciel Iconique', icon: '🏙️', categoryLabel: 'Promotion Immobilière • Tour Financière', landAndBuildCost: 5800000, finalValue: 18500000, durationMs: 240 * 60 * 1000, durationLabel: '4h 00m', yieldRate: 4.25, upkeepRate: 0.18, auraBoost: 0.18, speedupCoins: 35 }
     ];
 
     const CITY_VALUATION_CATALOG = {
@@ -677,14 +677,14 @@
       const key = normGeoKey(rawName);
       if (type === 'city') {
         const found = CITY_VALUATION_CATALOG[key];
-        if (found) return { basePrice: found.price, categoryLabel: found.label, icon: '🏙️', yieldRate: 0.33 };
+        if (found) return { basePrice: found.price, categoryLabel: found.label, icon: '🏙️', yieldRate: 2.805 };
         const h = hashString(key || 'commune');
-        return { basePrice: (95 + (h % 145)) * 1000000, categoryLabel: 'Commune & Agglomération', icon: '🏙️', yieldRate: 0.338 };
+        return { basePrice: (95 + (h % 145)) * 1000000, categoryLabel: 'Commune & Agglomération', icon: '🏙️', yieldRate: 2.873 };
       } else {
         const found = COUNTRY_VALUATION_CATALOG[key];
-        if (found) return { basePrice: found.price, categoryLabel: found.label, icon: found.icon, yieldRate: 0.312 };
+        if (found) return { basePrice: found.price, categoryLabel: found.label, icon: found.icon, yieldRate: 2.652 };
         const h = hashString(key || 'pays');
-        return { basePrice: (4500 + (h % 6500)) * 1000000, categoryLabel: 'Pays Souverain', icon: '🌍', yieldRate: 0.32 };
+        return { basePrice: (4500 + (h % 6500)) * 1000000, categoryLabel: 'Pays Souverain', icon: '🌍', yieldRate: 2.72 };
       }
     }
 
@@ -714,27 +714,27 @@
     ];
 
     const CONGLOMERATE_TARGETS = [
-      { id: 'cong_galeries', name: 'Galeries Lafayette Haussmann', category: 'landmark', categoryLabel: 'Grand Magasin Iconique • Paris', icon: '🛍️', lat: 48.8738, lon: 2.3320, city: 'Paris', country: 'France', basePrice: 12000000, yieldRate: 0.4, upkeepRate: 0.022, minLevel: 2 },
-      { id: 'cong_eiffel', name: 'Tour Eiffel & Champ-de-Mars', category: 'landmark', categoryLabel: 'Monument Mondial • Paris', icon: '🗼', lat: 48.8584, lon: 2.2945, city: 'Paris', country: 'France', basePrice: 35000000, yieldRate: 0.425, upkeepRate: 0.02, minLevel: 4 },
-      { id: 'cong_times_square', name: 'One Times Square Tower', category: 'landmark', categoryLabel: 'Gratte-Ciel Iconique • New York', icon: '🗽', lat: 40.7564, lon: -73.9865, city: 'New York', country: 'États-Unis', basePrice: 85000000, yieldRate: 0.45, upkeepRate: 0.021, minLevel: 7 },
-      { id: 'cong_burj', name: 'Burj Khalifa & Dubai Mall', category: 'landmark', categoryLabel: 'Mégastructure Mondiale • Dubaï', icon: '🏙️', lat: 25.1972, lon: 55.2744, city: 'Dubaï', country: 'Émirats arabes unis', basePrice: 220000000, yieldRate: 0.475, upkeepRate: 0.02, minLevel: 10 }
+      { id: 'cong_galeries', name: 'Galeries Lafayette Haussmann', category: 'landmark', categoryLabel: 'Grand Magasin Iconique • Paris', icon: '🛍️', lat: 48.8738, lon: 2.3320, city: 'Paris', country: 'France', basePrice: 12000000, yieldRate: 3.4, upkeepRate: 0.165, minLevel: 2 },
+      { id: 'cong_eiffel', name: 'Tour Eiffel & Champ-de-Mars', category: 'landmark', categoryLabel: 'Monument Mondial • Paris', icon: '🗼', lat: 48.8584, lon: 2.2945, city: 'Paris', country: 'France', basePrice: 35000000, yieldRate: 3.612, upkeepRate: 0.15, minLevel: 4 },
+      { id: 'cong_times_square', name: 'One Times Square Tower', category: 'landmark', categoryLabel: 'Gratte-Ciel Iconique • New York', icon: '🗽', lat: 40.7564, lon: -73.9865, city: 'New York', country: 'États-Unis', basePrice: 85000000, yieldRate: 3.825, upkeepRate: 0.158, minLevel: 7 },
+      { id: 'cong_burj', name: 'Burj Khalifa & Dubai Mall', category: 'landmark', categoryLabel: 'Mégastructure Mondiale • Dubaï', icon: '🏙️', lat: 25.1972, lon: 55.2744, city: 'Dubaï', country: 'Émirats arabes unis', basePrice: 220000000, yieldRate: 4.037, upkeepRate: 0.15, minLevel: 10 }
     ];
 
     const AUCTION_CATALOG = [
       // Quartier & Commerces accessibles (dès ~12 000 € à ~95 000 €)
-      { id: 'auc_boulangerie_stgermain', name: 'Boulangerie Saint-Germain', icon: '🥖', category: 'retail', categoryLabel: 'Artisanat & Terroir • Paris', lat: 48.8539, lon: 2.3338, city: 'Paris', country: 'France', basePrice: 1200000, yieldRate: 0.40, upkeepRate: 0.022 },
-      { id: 'auc_cafe_flore', name: 'Café de Flore (Terrasse)', icon: '☕', category: 'retail', categoryLabel: 'Café Historique • Paris', lat: 48.8542, lon: 2.3326, city: 'Paris', country: 'France', basePrice: 2400000, yieldRate: 0.41, upkeepRate: 0.022 },
-      { id: 'auc_pizzeria_napoli', name: 'Trattoria Via Toledo', icon: '🍕', category: 'retail', categoryLabel: 'Restaurant Local • Naples', lat: 40.8418, lon: 14.2489, city: 'Naples', country: 'Italie', basePrice: 1650000, yieldRate: 0.405, upkeepRate: 0.022 },
-      { id: 'auc_pharmacie_opera', name: 'Grande Pharmacie de l’Opéra', icon: '💊', category: 'retail', categoryLabel: 'Santé & Proximité • Lyon', lat: 45.7676, lon: 4.8361, city: 'Lyon', country: 'France', basePrice: 2900000, yieldRate: 0.395, upkeepRate: 0.021 },
-      { id: 'auc_librairie_shakespeare', name: 'Shakespeare and Company', icon: '📚', category: 'retail', categoryLabel: 'Librairie Mythique • Paris', lat: 48.8526, lon: 2.3471, city: 'Paris', country: 'France', basePrice: 3500000, yieldRate: 0.40, upkeepRate: 0.021 },
-      { id: 'auc_bistro_montmartre', name: 'Bistrot des Abbesses', icon: '🍷', category: 'retail', categoryLabel: 'Brasserie • Montmartre', lat: 48.8845, lon: 2.3385, city: 'Paris', country: 'France', basePrice: 1950000, yieldRate: 0.41, upkeepRate: 0.022 },
+      { id: 'auc_boulangerie_stgermain', name: 'Boulangerie Saint-Germain', icon: '🥖', category: 'retail', categoryLabel: 'Artisanat & Terroir • Paris', lat: 48.8539, lon: 2.3338, city: 'Paris', country: 'France', basePrice: 1200000, yieldRate: 3.4, upkeepRate: 0.165 },
+      { id: 'auc_cafe_flore', name: 'Café de Flore (Terrasse)', icon: '☕', category: 'retail', categoryLabel: 'Café Historique • Paris', lat: 48.8542, lon: 2.3326, city: 'Paris', country: 'France', basePrice: 2400000, yieldRate: 3.485, upkeepRate: 0.165 },
+      { id: 'auc_pizzeria_napoli', name: 'Trattoria Via Toledo', icon: '🍕', category: 'retail', categoryLabel: 'Restaurant Local • Naples', lat: 40.8418, lon: 14.2489, city: 'Naples', country: 'Italie', basePrice: 1650000, yieldRate: 3.443, upkeepRate: 0.165 },
+      { id: 'auc_pharmacie_opera', name: 'Grande Pharmacie de l’Opéra', icon: '💊', category: 'retail', categoryLabel: 'Santé & Proximité • Lyon', lat: 45.7676, lon: 4.8361, city: 'Lyon', country: 'France', basePrice: 2900000, yieldRate: 3.357, upkeepRate: 0.158 },
+      { id: 'auc_librairie_shakespeare', name: 'Shakespeare and Company', icon: '📚', category: 'retail', categoryLabel: 'Librairie Mythique • Paris', lat: 48.8526, lon: 2.3471, city: 'Paris', country: 'France', basePrice: 3500000, yieldRate: 3.4, upkeepRate: 0.158 },
+      { id: 'auc_bistro_montmartre', name: 'Bistrot des Abbesses', icon: '🍷', category: 'retail', categoryLabel: 'Brasserie • Montmartre', lat: 48.8845, lon: 2.3385, city: 'Paris', country: 'France', basePrice: 1950000, yieldRate: 3.485, upkeepRate: 0.165 },
       // Prestige & Monuments internationaux (lots fractionnés accessibles dès ~85 000 € - 450 000 €)
-      { id: 'auc_galeries_lafayette', name: 'Galeries Lafayette Haussmann', icon: '🛍️', category: 'retail', categoryLabel: 'Grand Magasin • Paris', lat: 48.8738, lon: 2.3320, city: 'Paris', country: 'France', basePrice: 12000000, yieldRate: 0.415, upkeepRate: 0.021 },
-      { id: 'auc_ritz', name: 'Hôtel Ritz Place Vendôme', icon: '👑', category: 'landmark', categoryLabel: 'Palace Historique • Paris', lat: 48.8681, lon: 2.3289, city: 'Paris', country: 'France', basePrice: 28000000, yieldRate: 0.42, upkeepRate: 0.02 },
-      { id: 'auc_harrods', name: 'Harrods Knightsbridge', icon: '🏰', category: 'landmark', categoryLabel: 'Temple du Luxe • Londres', lat: 51.4994, lon: -0.1632, city: 'Londres', country: 'Royaume-Uni', basePrice: 32000000, yieldRate: 0.425, upkeepRate: 0.021 },
-      { id: 'auc_ginza', name: 'Ginza Six Flagship', icon: '⛩️', category: 'landmark', categoryLabel: 'Quartier Prestige • Tokyo', lat: 35.6696, lon: 139.7640, city: 'Tokyo', country: 'Japon', basePrice: 36000000, yieldRate: 0.43, upkeepRate: 0.02 },
-      { id: 'auc_casino_mc', name: 'Casino de Monte-Carlo', icon: '🎰', category: 'landmark', categoryLabel: 'Palace Mythique • Monaco', lat: 43.7391, lon: 7.4279, city: 'Monaco', country: 'Monaco', basePrice: 45000000, yieldRate: 0.438, upkeepRate: 0.02 },
-      { id: 'auc_fifth_ave', name: 'Fifth Avenue Flagship', icon: '💎', category: 'landmark', categoryLabel: 'Artère Mondiale • New York', lat: 40.7638, lon: -73.9730, city: 'New York', country: 'États-Unis', basePrice: 52000000, yieldRate: 0.45, upkeepRate: 0.021 }
+      { id: 'auc_galeries_lafayette', name: 'Galeries Lafayette Haussmann', icon: '🛍️', category: 'retail', categoryLabel: 'Grand Magasin • Paris', lat: 48.8738, lon: 2.3320, city: 'Paris', country: 'France', basePrice: 12000000, yieldRate: 3.527, upkeepRate: 0.158 },
+      { id: 'auc_ritz', name: 'Hôtel Ritz Place Vendôme', icon: '👑', category: 'landmark', categoryLabel: 'Palace Historique • Paris', lat: 48.8681, lon: 2.3289, city: 'Paris', country: 'France', basePrice: 28000000, yieldRate: 3.57, upkeepRate: 0.15 },
+      { id: 'auc_harrods', name: 'Harrods Knightsbridge', icon: '🏰', category: 'landmark', categoryLabel: 'Temple du Luxe • Londres', lat: 51.4994, lon: -0.1632, city: 'Londres', country: 'Royaume-Uni', basePrice: 32000000, yieldRate: 3.612, upkeepRate: 0.158 },
+      { id: 'auc_ginza', name: 'Ginza Six Flagship', icon: '⛩️', category: 'landmark', categoryLabel: 'Quartier Prestige • Tokyo', lat: 35.6696, lon: 139.7640, city: 'Tokyo', country: 'Japon', basePrice: 36000000, yieldRate: 3.655, upkeepRate: 0.15 },
+      { id: 'auc_casino_mc', name: 'Casino de Monte-Carlo', icon: '🎰', category: 'landmark', categoryLabel: 'Palace Mythique • Monaco', lat: 43.7391, lon: 7.4279, city: 'Monaco', country: 'Monaco', basePrice: 45000000, yieldRate: 3.723, upkeepRate: 0.15 },
+      { id: 'auc_fifth_ave', name: 'Fifth Avenue Flagship', icon: '💎', category: 'landmark', categoryLabel: 'Artère Mondiale • New York', lat: 40.7638, lon: -73.9730, city: 'New York', country: 'États-Unis', basePrice: 52000000, yieldRate: 3.825, upkeepRate: 0.158 }
     ];
 
     const PASSPORT_MILESTONES = [
@@ -905,7 +905,43 @@
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state)); } catch (e) {}
       }
 
+      migrateLegacyYieldRates() {
+        if (!this.state || this.state.yield8hMigrated) return;
+        for (const a of Object.values(this.state.savedAssets || {})) {
+          if (a && typeof a.yieldRate === 'number' && a.yieldRate < 1.5) {
+            a.yieldRate = Math.round(a.yieldRate * 8.5 * 1000) / 1000;
+            if (typeof a.upkeepRate === 'number' && a.upkeepRate < 0.08) {
+              a.upkeepRate = Math.round(a.upkeepRate * 7.5 * 1000) / 1000;
+            }
+          }
+        }
+        try {
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && k.startsWith('osm_zone_cache_atlas_')) {
+              const arr = JSON.parse(localStorage.getItem(k) || '[]');
+              if (Array.isArray(arr)) {
+                let changed = false;
+                for (const item of arr) {
+                  if (item && typeof item.yieldRate === 'number' && item.yieldRate < 1.5) {
+                    item.yieldRate = Math.round(item.yieldRate * 8.5 * 1000) / 1000;
+                    if (typeof item.upkeepRate === 'number' && item.upkeepRate < 0.08) {
+                      item.upkeepRate = Math.round(item.upkeepRate * 7.5 * 1000) / 1000;
+                    }
+                    changed = true;
+                  }
+                }
+                if (changed) localStorage.setItem(k, JSON.stringify(arr));
+              }
+            }
+          }
+        } catch (e) {}
+        this.state.yield8hMigrated = true;
+        this.saveState();
+      }
+
       init() {
+        this.migrateLegacyYieldRates();
         this.ensureDailyQuests();
         this.ensureAuctionLots();
         this.seedAllKnownHoldings();
@@ -2614,8 +2650,8 @@
         const countryMeta = getTerritoryPricing('country', countryName);
 
         const nextTerritories = [
-          { id: `terr_city_${normGeoKey(cityName)}`, name: cityName, category: 'territory', categoryLabel: cityMeta.categoryLabel, icon: cityMeta.icon, lat: eff.lat, lon: eff.lon, basePrice: cityMeta.basePrice, yieldRate: cityMeta.yieldRate, upkeepRate: 0.018, stars: 4, cityName, countryName },
-          { id: `terr_country_${normGeoKey(countryName)}`, name: countryName, category: 'territory', categoryLabel: countryMeta.categoryLabel, icon: countryMeta.icon, lat: eff.lat, lon: eff.lon, basePrice: countryMeta.basePrice, yieldRate: countryMeta.yieldRate, upkeepRate: 0.015, stars: 5, cityName, countryName }
+          { id: `terr_city_${normGeoKey(cityName)}`, name: cityName, category: 'territory', categoryLabel: cityMeta.categoryLabel, icon: cityMeta.icon, lat: eff.lat, lon: eff.lon, basePrice: cityMeta.basePrice, yieldRate: cityMeta.yieldRate, upkeepRate: 0.135, stars: 4, cityName, countryName },
+          { id: `terr_country_${normGeoKey(countryName)}`, name: countryName, category: 'territory', categoryLabel: countryMeta.categoryLabel, icon: countryMeta.icon, lat: eff.lat, lon: eff.lon, basePrice: countryMeta.basePrice, yieldRate: countryMeta.yieldRate, upkeepRate: 0.112, stars: 5, cityName, countryName }
         ];
         for (const t of nextTerritories) {
           this.state.savedAssets[t.id] = t;
@@ -2642,19 +2678,19 @@
         const city = cityName || 'Centre';
         const country = countryName || 'Monde';
         const templates = [
-          { name: `Boulangerie du ${city}`, icon: '🥖', cat: 'retail', label: 'Boulangerie & Pâtisserie', price: 1425000, y: 0.388, dLat: 0.0018, dLon: 0.0022 },
-          { name: `Brasserie de la Place (${city})`, icon: '🍽️', cat: 'retail', label: 'Restaurant', price: 2200000, y: 0.375, dLat: -0.0021, dLon: 0.0015 },
-          { name: `Pharmacie Centrale ${city}`, icon: '💊', cat: 'retail', label: 'Pharmacie', price: 3450000, y: 0.362, dLat: 0.0026, dLon: -0.0019 },
-          { name: `Supermarché Express ${city}`, icon: '🛒', cat: 'retail', label: 'Supermarché & Galerie', price: 7250000, y: 0.362, dLat: -0.0032, dLon: -0.0024 },
-          { name: `Café des Arts — ${city}`, icon: '☕', cat: 'retail', label: 'Café & Brasserie', price: 1650000, y: 0.375, dLat: 0.0011, dLon: -0.0031 },
-          { name: `Parc Municipal de ${city}`, icon: '🗿', cat: 'landmark', label: 'Parc & Monument', price: 16000000, y: 0.312, dLat: -0.0041, dLon: 0.0035 },
-          { name: `Avenue Principale de ${city}`, icon: '🛣️', cat: 'street', label: 'Rue & Avenue', price: 4600000, y: 0.338, dLat: 0.0038, dLon: 0.0029 },
-          { name: `Agence Bancaire ${city}`, icon: '🏦', cat: 'retail', label: 'Agence Bancaire', price: 4900000, y: 0.35, dLat: -0.0014, dLon: -0.0042 }
+          { name: `Boulangerie du ${city}`, icon: '🥖', cat: 'retail', label: 'Boulangerie & Pâtisserie', price: 1425000, y: 3.298, dLat: 0.0018, dLon: 0.0022 },
+          { name: `Brasserie de la Place (${city})`, icon: '🍽️', cat: 'retail', label: 'Restaurant', price: 2200000, y: 3.188, dLat: -0.0021, dLon: 0.0015 },
+          { name: `Pharmacie Centrale ${city}`, icon: '💊', cat: 'retail', label: 'Pharmacie', price: 3450000, y: 3.077, dLat: 0.0026, dLon: -0.0019 },
+          { name: `Supermarché Express ${city}`, icon: '🛒', cat: 'retail', label: 'Supermarché & Galerie', price: 7250000, y: 3.077, dLat: -0.0032, dLon: -0.0024 },
+          { name: `Café des Arts — ${city}`, icon: '☕', cat: 'retail', label: 'Café & Brasserie', price: 1650000, y: 3.188, dLat: 0.0011, dLon: -0.0031 },
+          { name: `Parc Municipal de ${city}`, icon: '🗿', cat: 'landmark', label: 'Parc & Monument', price: 16000000, y: 2.652, dLat: -0.0041, dLon: 0.0035 },
+          { name: `Avenue Principale de ${city}`, icon: '🛣️', cat: 'street', label: 'Rue & Avenue', price: 4600000, y: 2.873, dLat: 0.0038, dLon: 0.0029 },
+          { name: `Agence Bancaire ${city}`, icon: '🏦', cat: 'retail', label: 'Agence Bancaire', price: 4900000, y: 2.975, dLat: -0.0014, dLon: -0.0042 }
         ];
         return templates.map((t, idx) => ({
           id: `local_${lat.toFixed(3)}_${lon.toFixed(3)}_${idx}`,
           name: t.name, category: t.cat, categoryLabel: t.label, icon: t.icon,
-          lat: lat + t.dLat, lon: lon + t.dLon, basePrice: t.price, yieldRate: t.y, upkeepRate: 0.022,
+          lat: lat + t.dLat, lon: lon + t.dLon, basePrice: t.price, yieldRate: t.y, upkeepRate: 0.165,
           stars: 3, address: city, cityName: city, countryName: country
         }));
       }
@@ -2692,8 +2728,8 @@
         const countryMeta = getTerritoryPricing('country', countryName);
 
         const territoryItems = [
-          { id: `terr_city_${normGeoKey(cityName)}`, name: cityName, category: 'territory', categoryLabel: cityMeta.categoryLabel, icon: cityMeta.icon, lat: eff.lat, lon: eff.lon, basePrice: cityMeta.basePrice, yieldRate: cityMeta.yieldRate, upkeepRate: 0.018, stars: 4, cityName, countryName },
-          { id: `terr_country_${normGeoKey(countryName)}`, name: countryName, category: 'territory', categoryLabel: countryMeta.categoryLabel, icon: countryMeta.icon, lat: eff.lat, lon: eff.lon, basePrice: countryMeta.basePrice, yieldRate: countryMeta.yieldRate, upkeepRate: 0.015, stars: 5, cityName, countryName }
+          { id: `terr_city_${normGeoKey(cityName)}`, name: cityName, category: 'territory', categoryLabel: cityMeta.categoryLabel, icon: cityMeta.icon, lat: eff.lat, lon: eff.lon, basePrice: cityMeta.basePrice, yieldRate: cityMeta.yieldRate, upkeepRate: 0.135, stars: 4, cityName, countryName },
+          { id: `terr_country_${normGeoKey(countryName)}`, name: countryName, category: 'territory', categoryLabel: countryMeta.categoryLabel, icon: countryMeta.icon, lat: eff.lat, lon: eff.lon, basePrice: countryMeta.basePrice, yieldRate: countryMeta.yieldRate, upkeepRate: 0.112, stars: 5, cityName, countryName }
         ];
         for (const t of territoryItems) {
           this.state.savedAssets[t.id] = t;
@@ -2852,16 +2888,16 @@
       }
 
       classifyOsmTags(tags) {
-        if (tags.highway) return { category: 'street', label: 'Rue & Avenue', icon: '🛣️', basePrice: 4250000, yieldRate: 0.338, upkeepRate: 0.022, stars: 3 };
-        if (tags.leisure || tags.tourism || tags.historic) return { category: 'landmark', label: 'Parc & Monument', icon: '🗿', basePrice: 19000000, yieldRate: 0.312, upkeepRate: 0.020, stars: 4 };
+        if (tags.highway) return { category: 'street', label: 'Rue & Avenue', icon: '🛣️', basePrice: 4250000, yieldRate: 2.873, upkeepRate: 0.165, stars: 3 };
+        if (tags.leisure || tags.tourism || tags.historic) return { category: 'landmark', label: 'Parc & Monument', icon: '🗿', basePrice: 19000000, yieldRate: 2.652, upkeepRate: 0.15, stars: 4 };
         const shop = tags.shop || '', amenity = tags.amenity || '';
-        if (shop === 'supermarket' || shop === 'mall') return { category: 'retail', label: 'Supermarché & Galerie', icon: '🛒', basePrice: 8000000, yieldRate: 0.362, upkeepRate: 0.023, stars: 4 };
-        if (shop === 'bakery' || shop === 'pastry') return { category: 'retail', label: 'Boulangerie & Pâtisserie', icon: '🥖', basePrice: 1400000, yieldRate: 0.388, upkeepRate: 0.024, stars: 3 };
-        if (amenity === 'restaurant' || amenity === 'fast_food') return { category: 'retail', label: 'Restaurant', icon: '🍽️', basePrice: 2100000, yieldRate: 0.375, upkeepRate: 0.024, stars: 3 };
-        if (amenity === 'cafe' || amenity === 'bar') return { category: 'retail', label: 'Café & Brasserie', icon: '☕', basePrice: 1700000, yieldRate: 0.375, upkeepRate: 0.024, stars: 3 };
-        if (amenity === 'pharmacy') return { category: 'retail', label: 'Pharmacie', icon: '💊', basePrice: 3400000, yieldRate: 0.362, upkeepRate: 0.022, stars: 3 };
-        if (amenity === 'bank') return { category: 'retail', label: 'Agence Bancaire', icon: '🏦', basePrice: 4750000, yieldRate: 0.35, upkeepRate: 0.021, stars: 3 };
-        return { category: 'retail', label: 'Commerce Local', icon: '🏪', basePrice: 1600000, yieldRate: 0.362, upkeepRate: 0.024, stars: 2 };
+        if (shop === 'supermarket' || shop === 'mall') return { category: 'retail', label: 'Supermarché & Galerie', icon: '🛒', basePrice: 8000000, yieldRate: 3.077, upkeepRate: 0.172, stars: 4 };
+        if (shop === 'bakery' || shop === 'pastry') return { category: 'retail', label: 'Boulangerie & Pâtisserie', icon: '🥖', basePrice: 1400000, yieldRate: 3.298, upkeepRate: 0.18, stars: 3 };
+        if (amenity === 'restaurant' || amenity === 'fast_food') return { category: 'retail', label: 'Restaurant', icon: '🍽️', basePrice: 2100000, yieldRate: 3.188, upkeepRate: 0.18, stars: 3 };
+        if (amenity === 'cafe' || amenity === 'bar') return { category: 'retail', label: 'Café & Brasserie', icon: '☕', basePrice: 1700000, yieldRate: 3.188, upkeepRate: 0.18, stars: 3 };
+        if (amenity === 'pharmacy') return { category: 'retail', label: 'Pharmacie', icon: '💊', basePrice: 3400000, yieldRate: 3.077, upkeepRate: 0.165, stars: 3 };
+        if (amenity === 'bank') return { category: 'retail', label: 'Agence Bancaire', icon: '🏦', basePrice: 4750000, yieldRate: 2.975, upkeepRate: 0.158, stars: 3 };
+        return { category: 'retail', label: 'Commerce Local', icon: '🏪', basePrice: 1600000, yieldRate: 3.077, upkeepRate: 0.18, stars: 2 };
       }
 
       refreshRealPlacesNow() {
@@ -3748,7 +3784,7 @@
           const tType = item.kind === 'country' ? 'country' : 'city';
           const pricing = getTerritoryPricing(tType, item.title);
           const terrId = `terr_${tType}_${normGeoKey(item.title)}`;
-          const terrAsset = { id: terrId, name: item.title, category: 'territory', categoryLabel: pricing.categoryLabel, icon: pricing.icon, lat: item.lat, lon: item.lon, basePrice: pricing.basePrice, yieldRate: pricing.yieldRate, upkeepRate: 0.016, stars: 5, cityName: item.city || item.title, countryName: item.country || item.title };
+          const terrAsset = { id: terrId, name: item.title, category: 'territory', categoryLabel: pricing.categoryLabel, icon: pricing.icon, lat: item.lat, lon: item.lon, basePrice: pricing.basePrice, yieldRate: pricing.yieldRate, upkeepRate: 0.12, stars: 5, cityName: item.city || item.title, countryName: item.country || item.title };
           this.state.savedAssets[terrId] = terrAsset;
           this.ensureAssetOtherHoldings(terrAsset);
           this.map.lat = item.lat; this.map.lon = item.lon; this.map.zoom = tType === 'country' ? 6.0 : 12.0;
