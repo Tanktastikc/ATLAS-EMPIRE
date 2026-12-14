@@ -295,21 +295,36 @@
     <!-- VIEW 3: PORTFOLIO -->
     <section id="view-portfolio" class="w-full h-full overflow-y-auto p-3 sm:p-5">
       <div class="max-w-5xl mx-auto space-y-4 pb-6">
-        <div class="gold-card rounded-3xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <div class="text-[11px] uppercase tracking-widest text-amber-300 font-extrabold flex items-center gap-1.5">
-              <span>🏛️</span><span>Patrimoine Net Total</span>
+        <div class="gold-card rounded-3xl p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div class="min-w-0">
+              <div class="text-[11px] uppercase tracking-widest text-amber-300 font-extrabold flex items-center gap-1.5">
+                <span>🏛️</span><span>Patrimoine Net Total / Limite Coffre</span>
+              </div>
+              <div class="font-mono-num text-xl sm:text-3xl font-extrabold text-white tracking-tight mt-1 flex flex-wrap items-baseline gap-1.5">
+                <span id="portHeroNetWorth">150 000 €</span>
+                <span class="text-slate-400 font-normal text-base sm:text-xl">/</span>
+                <span id="portHeroVaultCap" class="text-amber-300 text-lg sm:text-2xl">500 000 €</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 mt-2 text-xs">
+                <span id="portHeroNetHour" class="font-mono-num px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/35 text-emerald-300 font-extrabold">+0 €/h net</span>
+                <span id="portHeroCashSub" class="font-mono-num text-slate-300">Coffre Cash : 150 000 € / 500 000 €</span>
+              </div>
             </div>
-            <div id="portHeroNetWorth" class="font-mono-num text-2xl sm:text-4xl font-extrabold text-white tracking-tight mt-1">150 000 €</div>
-            <div class="flex flex-wrap items-center gap-2 mt-1.5 text-xs">
-              <span id="portHeroNetHour" class="font-mono-num px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/35 text-emerald-300 font-extrabold">+0 €/h net</span>
-              <span id="portHeroCashSub" class="font-mono-num text-slate-300">Trésorerie : 150 000 €</span>
+            <button onclick="game.collectAccruedRent()"
+              class="px-4 py-2.5 rounded-2xl btn-emerald text-xs sm:text-sm font-extrabold cursor-pointer flex items-center gap-2 shadow-lg shrink-0">
+              <span>📥</span><span>Encaisser : <span id="portHeroPendingRent" class="font-mono-num">+0,00 €</span></span>
+            </button>
+          </div>
+          <div class="space-y-1">
+            <div class="flex justify-between text-[10px] font-bold">
+              <span class="text-slate-400">Remplissage du Coffre (Cash / Limite)</span>
+              <span id="portHeroVaultPctLabel" class="font-mono-num text-amber-300">30 %</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-900/90 overflow-hidden border border-white/10">
+              <div id="portHeroVaultBar" class="h-full gold-gradient-bg transition-all duration-300" style="width: 30%"></div>
             </div>
           </div>
-          <button onclick="game.collectAccruedRent()"
-            class="px-4 py-2.5 rounded-2xl btn-emerald text-xs sm:text-sm font-extrabold cursor-pointer flex items-center gap-2 shadow-lg">
-            <span>📥</span><span>Encaisser : <span id="portHeroPendingRent" class="font-mono-num">+0,00 €</span></span>
-          </button>
         </div>
 
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
@@ -450,9 +465,18 @@
           <div id="dailyQuestsContainer" class="space-y-2.5"></div>
         </div>
 
-        <div id="empire-sub-auctions" class="hidden space-y-4">
-          <div id="auctionsHeaderCard" class="gold-card rounded-3xl p-4 space-y-2"></div>
-          <div id="auctionsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+        <div id="empire-sub-auctions" class="hidden space-y-5">
+          <!-- 1. VENTE PRIVÉE QUOTIDIENNE : 3 MONUMENTS PREMIUM (1000 PARTS À 90%, RÉSERVÉ AU JOUEUR) -->
+          <div class="space-y-3">
+            <div id="premiumMonumentsHeaderCard" class="gold-card rounded-3xl p-4 space-y-2"></div>
+            <div id="premiumMonumentsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+          </div>
+
+          <!-- 2. ENCHÈRES BOURSIÈRES MONDIALES : ACTIONS IA (1 À 1000 PARTS, DÉPART 60%, ENCHÈRE LIBRE + CONCURRENCE IA) -->
+          <div class="space-y-3">
+            <div id="auctionsHeaderCard" class="glass-card border border-sky-400/35 rounded-3xl p-4 space-y-2"></div>
+            <div id="auctionsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+          </div>
         </div>
 
         <div id="empire-sub-passport" class="hidden space-y-4">
@@ -720,21 +744,32 @@
       { id: 'cong_burj', name: 'Burj Khalifa & Dubai Mall', category: 'landmark', categoryLabel: 'Mégastructure Mondiale • Dubaï', icon: '🏙️', lat: 25.1972, lon: 55.2744, city: 'Dubaï', country: 'Émirats arabes unis', basePrice: 220000000, yieldRate: 4.037, upkeepRate: 0.15, minLevel: 10 }
     ];
 
-    const AUCTION_CATALOG = [
-      // Quartier & Commerces accessibles (dès ~12 000 € à ~95 000 €)
-      { id: 'auc_boulangerie_stgermain', name: 'Boulangerie Saint-Germain', icon: '🥖', category: 'retail', categoryLabel: 'Artisanat & Terroir • Paris', lat: 48.8539, lon: 2.3338, city: 'Paris', country: 'France', basePrice: 1200000, yieldRate: 3.4, upkeepRate: 0.165 },
-      { id: 'auc_cafe_flore', name: 'Café de Flore (Terrasse)', icon: '☕', category: 'retail', categoryLabel: 'Café Historique • Paris', lat: 48.8542, lon: 2.3326, city: 'Paris', country: 'France', basePrice: 2400000, yieldRate: 3.485, upkeepRate: 0.165 },
-      { id: 'auc_pizzeria_napoli', name: 'Trattoria Via Toledo', icon: '🍕', category: 'retail', categoryLabel: 'Restaurant Local • Naples', lat: 40.8418, lon: 14.2489, city: 'Naples', country: 'Italie', basePrice: 1650000, yieldRate: 3.443, upkeepRate: 0.165 },
-      { id: 'auc_pharmacie_opera', name: 'Grande Pharmacie de l’Opéra', icon: '💊', category: 'retail', categoryLabel: 'Santé & Proximité • Lyon', lat: 45.7676, lon: 4.8361, city: 'Lyon', country: 'France', basePrice: 2900000, yieldRate: 3.357, upkeepRate: 0.158 },
-      { id: 'auc_librairie_shakespeare', name: 'Shakespeare and Company', icon: '📚', category: 'retail', categoryLabel: 'Librairie Mythique • Paris', lat: 48.8526, lon: 2.3471, city: 'Paris', country: 'France', basePrice: 3500000, yieldRate: 3.4, upkeepRate: 0.158 },
-      { id: 'auc_bistro_montmartre', name: 'Bistrot des Abbesses', icon: '🍷', category: 'retail', categoryLabel: 'Brasserie • Montmartre', lat: 48.8845, lon: 2.3385, city: 'Paris', country: 'France', basePrice: 1950000, yieldRate: 3.485, upkeepRate: 0.165 },
-      // Prestige & Monuments internationaux (lots fractionnés accessibles dès ~85 000 € - 450 000 €)
-      { id: 'auc_galeries_lafayette', name: 'Galeries Lafayette Haussmann', icon: '🛍️', category: 'retail', categoryLabel: 'Grand Magasin • Paris', lat: 48.8738, lon: 2.3320, city: 'Paris', country: 'France', basePrice: 12000000, yieldRate: 3.527, upkeepRate: 0.158 },
-      { id: 'auc_ritz', name: 'Hôtel Ritz Place Vendôme', icon: '👑', category: 'landmark', categoryLabel: 'Palace Historique • Paris', lat: 48.8681, lon: 2.3289, city: 'Paris', country: 'France', basePrice: 28000000, yieldRate: 3.57, upkeepRate: 0.15 },
-      { id: 'auc_harrods', name: 'Harrods Knightsbridge', icon: '🏰', category: 'landmark', categoryLabel: 'Temple du Luxe • Londres', lat: 51.4994, lon: -0.1632, city: 'Londres', country: 'Royaume-Uni', basePrice: 32000000, yieldRate: 3.612, upkeepRate: 0.158 },
-      { id: 'auc_ginza', name: 'Ginza Six Flagship', icon: '⛩️', category: 'landmark', categoryLabel: 'Quartier Prestige • Tokyo', lat: 35.6696, lon: 139.7640, city: 'Tokyo', country: 'Japon', basePrice: 36000000, yieldRate: 3.655, upkeepRate: 0.15 },
-      { id: 'auc_casino_mc', name: 'Casino de Monte-Carlo', icon: '🎰', category: 'landmark', categoryLabel: 'Palace Mythique • Monaco', lat: 43.7391, lon: 7.4279, city: 'Monaco', country: 'Monaco', basePrice: 45000000, yieldRate: 3.723, upkeepRate: 0.15 },
-      { id: 'auc_fifth_ave', name: 'Fifth Avenue Flagship', icon: '💎', category: 'landmark', categoryLabel: 'Artère Mondiale • New York', lat: 40.7638, lon: -73.9730, city: 'New York', country: 'États-Unis', basePrice: 52000000, yieldRate: 3.825, upkeepRate: 0.158 }
+    const PREMIUM_MONUMENTS_CATALOG = [
+      { id: 'prem_ritz', name: 'Hôtel Ritz Place Vendôme', icon: '👑', category: 'landmark', categoryLabel: 'Palace Historique • Paris', lat: 48.8681, lon: 2.3289, city: 'Paris', country: 'France', basePrice: 28000000, yieldRate: 3.57, upkeepRate: 0.15 },
+      { id: 'prem_harrods', name: 'Harrods Knightsbridge', icon: '🏰', category: 'landmark', categoryLabel: 'Temple du Luxe • Londres', lat: 51.4994, lon: -0.1632, city: 'Londres', country: 'Royaume-Uni', basePrice: 32000000, yieldRate: 3.612, upkeepRate: 0.158 },
+      { id: 'prem_ginza', name: 'Ginza Six Flagship', icon: '⛩️', category: 'landmark', categoryLabel: 'Quartier Prestige • Tokyo', lat: 35.6696, lon: 139.7640, city: 'Tokyo', country: 'Japon', basePrice: 36000000, yieldRate: 3.655, upkeepRate: 0.15 },
+      { id: 'prem_casino_mc', name: 'Casino de Monte-Carlo', icon: '🎰', category: 'landmark', categoryLabel: 'Palace Mythique • Monaco', lat: 43.7391, lon: 7.4279, city: 'Monaco', country: 'Monaco', basePrice: 45000000, yieldRate: 3.723, upkeepRate: 0.15 },
+      { id: 'prem_fifth_ave', name: 'Fifth Avenue Flagship', icon: '💎', category: 'landmark', categoryLabel: 'Artère Mondiale • New York', lat: 40.7638, lon: -73.9730, city: 'New York', country: 'États-Unis', basePrice: 52000000, yieldRate: 3.825, upkeepRate: 0.158 },
+      { id: 'prem_colisee', name: 'Palazzo Colosseo Heritage', icon: '🏛️', category: 'landmark', categoryLabel: 'Monument Impérial • Rome', lat: 41.8902, lon: 12.4922, city: 'Rome', country: 'Italie', basePrice: 39000000, yieldRate: 3.68, upkeepRate: 0.15 },
+      { id: 'prem_sagrada', name: 'Passeig de Gràcia Gaudí', icon: '⛪', category: 'landmark', categoryLabel: 'Joyau Architectural • Barcelone', lat: 41.3917, lon: 2.1649, city: 'Barcelone', country: 'Espagne', basePrice: 31000000, yieldRate: 3.60, upkeepRate: 0.152 },
+      { id: 'prem_marina_bay', name: 'Marina Bay SkyPark', icon: '🛸', category: 'landmark', categoryLabel: 'Icône Futuriste • Singapour', lat: 1.2834, lon: 103.8607, city: 'Singapour', country: 'Singapour', basePrice: 64000000, yieldRate: 3.90, upkeepRate: 0.155 },
+      { id: 'prem_opera_sydney', name: 'Sydney Harbour Opera Plaza', icon: '🎭', category: 'landmark', categoryLabel: 'Monument Mondial • Sydney', lat: -33.8568, lon: 151.2153, city: 'Sydney', country: 'Australie', basePrice: 48000000, yieldRate: 3.76, upkeepRate: 0.152 }
+    ];
+
+    const WORLD_STOCK_AUCTION_CATALOG = [
+      // Commerces & Lieux abordables dans le monde entier (idéal pour petits & moyens lots)
+      { id: 'wsa_boulangerie_paris', name: 'Boulangerie Saint-Germain', icon: '🥖', category: 'retail', categoryLabel: 'Boulangerie • Paris, France', lat: 48.8539, lon: 2.3338, city: 'Paris', country: 'France', basePrice: 1200000, yieldRate: 3.4, upkeepRate: 0.165 },
+      { id: 'wsa_trattoria_napoli', name: 'Trattoria Via Toledo', icon: '🍕', category: 'retail', categoryLabel: 'Restaurant • Naples, Italie', lat: 40.8418, lon: 14.2489, city: 'Naples', country: 'Italie', basePrice: 1650000, yieldRate: 3.443, upkeepRate: 0.165 },
+      { id: 'wsa_ramen_shibuya', name: 'Ichiran Ramen Shibuya', icon: '🍜', category: 'retail', categoryLabel: 'Gastronomie • Tokyo, Japon', lat: 35.6595, lon: 139.7004, city: 'Tokyo', country: 'Japon', basePrice: 2100000, yieldRate: 3.48, upkeepRate: 0.165 },
+      { id: 'wsa_cafe_vienna', name: 'Café Central Wien', icon: '☕', category: 'retail', categoryLabel: 'Café Historique • Vienne, Autriche', lat: 48.2103, lon: 16.3654, city: 'Vienne', country: 'Autriche', basePrice: 2800000, yieldRate: 3.42, upkeepRate: 0.16 },
+      { id: 'wsa_pub_dublin', name: 'The Temple Bar Pub', icon: '🍺', category: 'retail', categoryLabel: 'Brasserie • Dublin, Irlande', lat: 53.3455, lon: -6.2642, city: 'Dublin', country: 'Irlande', basePrice: 3400000, yieldRate: 3.45, upkeepRate: 0.16 },
+      { id: 'wsa_market_marrakech', name: 'Riad & Bazar Jemaa el-Fna', icon: '🕌', category: 'retail', categoryLabel: 'Commerce • Marrakech, Maroc', lat: 31.6258, lon: -7.9891, city: 'Marrakech', country: 'Maroc', basePrice: 1900000, yieldRate: 3.50, upkeepRate: 0.165 },
+      { id: 'wsa_diner_nyc', name: 'Brooklyn Bridge Diner', icon: '🍔', category: 'retail', categoryLabel: 'Restaurant • New York, USA', lat: 40.7061, lon: -73.9969, city: 'New York', country: 'États-Unis', basePrice: 3900000, yieldRate: 3.46, upkeepRate: 0.162 },
+      { id: 'wsa_churrascaria_rio', name: 'Copacabana Beach Club', icon: '🏖️', category: 'retail', categoryLabel: 'Club & Resto • Rio, Brésil', lat: -22.9711, lon: -43.1822, city: 'Rio de Janeiro', country: 'Brésil', basePrice: 4600000, yieldRate: 3.52, upkeepRate: 0.162 },
+      { id: 'wsa_watch_geneva', name: 'Manufacture Horlogère Rue du Rhône', icon: '⌚', category: 'retail', categoryLabel: 'Haute Horlogerie • Genève, Suisse', lat: 46.2044, lon: 6.1432, city: 'Genève', country: 'Suisse', basePrice: 8500000, yieldRate: 3.55, upkeepRate: 0.155 },
+      { id: 'wsa_tech_seoul', name: 'Gangnam Digital Plaza', icon: '📱', category: 'retail', categoryLabel: 'High-Tech • Séoul, Corée du Sud', lat: 37.4979, lon: 127.0276, city: 'Séoul', country: 'Corée du Sud', basePrice: 11500000, yieldRate: 3.58, upkeepRate: 0.158 },
+      { id: 'wsa_hotel_dubai', name: 'Palm Jumeirah Beach Resort', icon: '🌴', category: 'landmark', categoryLabel: 'Complexe Hôtelier • Dubaï, EAU', lat: 25.1124, lon: 55.1390, city: 'Dubaï', country: 'Émirats arabes unis', basePrice: 24000000, yieldRate: 3.65, upkeepRate: 0.155 },
+      { id: 'wsa_tower_toronto', name: 'CN Tower SkyPod', icon: '🗼', category: 'landmark', categoryLabel: 'Tour Panoramique • Toronto, Canada', lat: 43.6426, lon: -79.3871, city: 'Toronto', country: 'Canada', basePrice: 29000000, yieldRate: 3.68, upkeepRate: 0.152 }
     ];
 
     const PASSPORT_MILESTONES = [
@@ -865,6 +900,7 @@
           butler: { remainingToday: 5, lastResetDay: new Date().toISOString().slice(0, 10), cooldownUntil: 0, activeUntil: 0, destName: '', lat: null, lon: null, countryName: '', regionName: '', cityName: '' },
           dailyQuests: { day: '', items: [] },
           conglomerate: { selectedPartnerIds: [] },
+          premiumDaily: { dayKey: '', items: [] },
           auctions: { cycleEndsAt: 0, lots: [] },
           passport: { stamps: {}, claimedMilestones: [] },
           loans: [],
@@ -886,6 +922,7 @@
             butler: { ...def.butler, ...(parsed.butler || {}) },
             dailyQuests: { ...def.dailyQuests, ...(parsed.dailyQuests || {}) },
             conglomerate: { ...def.conglomerate, ...(parsed.conglomerate || {}) },
+            premiumDaily: { ...def.premiumDaily, ...(parsed.premiumDaily || {}) },
             auctions: { ...def.auctions, ...(parsed.auctions || {}) },
             passport: { ...def.passport, ...(parsed.passport || {}) },
             orderBook: { ...def.orderBook, ...(parsed.orderBook || {}) },
@@ -1781,28 +1818,11 @@
         const timeStr = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
         this.state.marketActivityFeed.unshift({ avatar: investor.avatar, name: investor.name, text: `a acquis +${qty} parts de ${target.name}`, time: timeStr });
         if (this.state.marketActivityFeed.length > 15) this.state.marketActivityFeed = this.state.marketActivityFeed.slice(0, 15);
-        // Rival AI investors also bid on public auctions up to 88% of market value
-        if (this.state.auctions?.lots?.length && Math.random() < 0.35) {
-          const lot = this.state.auctions.lots[Math.floor(Math.random() * this.state.auctions.lots.length)];
-          const marketVal = lot.marketValue || Math.round((lot.asset.basePrice / TOTAL_SHARES) * lot.shares);
-          const step = Math.max(500, Math.round(lot.currentBid * 0.06));
-          const nextBid = lot.currentBid + step;
-          if (nextBid <= marketVal * 0.88 && Math.random() < 0.45) {
-            const rival = INVESTOR_PROFILES[Math.floor(Math.random() * INVESTOR_PROFILES.length)];
-            if (lot.isPlayerLeading) {
-              this.state.player.cash += lot.currentBid;
-              this.toast('⚠️ Surenchère IA !', `${rival.name} a surenchéri à ${fmtMoney(nextBid)} sur ${lot.asset.name} (mise remboursée).`, 'warn');
-            }
-            lot.currentBid = nextBid;
-            lot.highestBidder = `${rival.avatar} ${rival.name}`;
-            lot.isPlayerLeading = false;
-          }
-        }
+        this.simulateStockAuctionAIBids();
 
         this.saveState();
         if (this.activeTab === 'nearby') this.renderAssetList();
         if (this.activeTab === 'empire' && this.empireSubTab === 'conglomerate') this.renderConglomerate();
-        if (this.activeTab === 'empire' && this.empireSubTab === 'auctions') this.renderAuctions();
       }
 
       openProfileModal() {
@@ -2193,59 +2213,114 @@
         this.toast('✅ Prêt Soldé !', `${loan.name} intégralement remboursé.`, 'success');
       }
 
+      ensurePremiumMonumentsDaily() {
+        const today = this.getTodayDayKey();
+        if (!this.state.premiumDaily) {
+          this.state.premiumDaily = { dayKey: '', items: [] };
+        }
+        if (this.state.premiumDaily.dayKey === today && Array.isArray(this.state.premiumDaily.items) && this.state.premiumDaily.items.length === 3) {
+          return;
+        }
+        const seed = hashString('prem_' + today);
+        const pool = [...PREMIUM_MONUMENTS_CATALOG];
+        const chosen = [];
+        for (let i = 0; i < 3 && pool.length > 0; i++) {
+          const idx = (seed + i * 5) % pool.length;
+          chosen.push(pool.splice(idx, 1)[0]);
+        }
+        this.state.premiumDaily = {
+          dayKey: today,
+          items: chosen.map((m, i) => ({
+            offerId: `prem_${today}_${i}`,
+            asset: m,
+            shares: TOTAL_SHARES, // 1000 parts (100%)
+            originalPrice: m.basePrice,
+            discountedPrice: Math.round(m.basePrice * 0.90), // 90% du prix !
+            purchased: false
+          }))
+        };
+        this.saveState();
+      }
+
+      buyPremiumMonumentDaily(offerId) {
+        this.ensurePremiumMonumentsDaily();
+        const offer = (this.state.premiumDaily?.items || []).find(x => x.offerId === offerId);
+        if (!offer || offer.purchased) return;
+
+        if (this.state.player.cash < offer.discountedPrice) {
+          sound.warn();
+          this.toast('💸 Trésorerie insuffisante', `Il faut ${fmtMoney(offer.discountedPrice)} pour acquérir les 1 000 parts.`, 'warn');
+          return;
+        }
+
+        const a = offer.asset;
+        this.state.player.cash -= offer.discountedPrice;
+        offer.purchased = true;
+
+        this.state.savedAssets[a.id] = { ...a, cityName: a.city, countryName: a.country };
+        // Exclusive 100% ownership (1000/1000 parts) reserved to player!
+        this.state.otherHoldings[a.id] = [];
+        this.state.portfolio[a.id] = {
+          shares: TOTAL_SHARES,
+          invested: offer.discountedPrice,
+          upgrades: [],
+          soleOwner: true
+        };
+
+        this.stampPassportLocation(a.city, a.country);
+        this.advanceQuest('q_buy', TOTAL_SHARES);
+        this.addXP(Math.max(100, Math.round(offer.discountedPrice / 25000)));
+        this.recordWealthSnapshot(true);
+        sound.buy();
+        this.saveState();
+        this.renderAll();
+        this.toast('👑 Monument Exclusif Acquis !', `${a.name} (1 000/1 000 parts) vous appartient à 100 % !`, 'gold');
+      }
+
       ensureAuctionLots(forceReset = false) {
+        this.ensurePremiumMonumentsDaily();
         const now = Date.now();
         if (!forceReset && this.state.auctions?.cycleEndsAt > now && Array.isArray(this.state.auctions.lots) && this.state.auctions.lots.length > 0) {
-          // Migrate legacy huge lots (> 1M€ starting bid) automatically so existing players immediately get accessible Landlord-style lots
-          const hasLegacyExpensiveOnly = this.state.auctions.lots.every(l => l.currentBid > 1000000 && !l.isPlayerLeading);
-          if (!hasLegacyExpensiveOnly) return;
+          // Ensure all lots use the new stock-market schema (has sellerName & minBidStep)
+          if (this.state.auctions.lots.every(l => l.sellerName && typeof l.marketValue === 'number')) return;
         }
 
         const endsAt = now + AUCTION_CYCLE_MS;
-        const allInvestors = INVESTOR_PROFILES;
-
-        // Build 3 accessible tiers like Landlord Tycoon:
-        // Lot 1: Local / Accessible (~15 000 € - 60 000 €) using real nearby assets or affordable catalog
-        const localCandidates = (this.realAssets || []).filter(a => a && a.category !== 'territory' && a.basePrice <= 6000000);
-        const affordableCat = AUCTION_CATALOG.filter(a => a.basePrice <= 4000000);
-        const tier1Pool = localCandidates.length > 0 ? localCandidates : affordableCat;
-        const item1 = tier1Pool[Math.floor(Math.random() * tier1Pool.length)];
-
-        // Lot 2: Mid-tier city/national (~60 000 € - 250 000 €)
-        const midPool = AUCTION_CATALOG.filter(a => a.basePrice >= 2000000 && a.basePrice <= 15000000 && a.id !== item1.id);
-        const item2 = (midPool.length > 0 ? midPool : AUCTION_CATALOG)[Math.floor(Math.random() * (midPool.length || AUCTION_CATALOG.length))];
-
-        // Lot 3: Prestige landmark fractional lot (~200 000 € - 650 000 €)
-        const prestigePool = AUCTION_CATALOG.filter(a => a.basePrice >= 25000000 && a.id !== item1.id && a.id !== item2.id);
-        const item3 = (prestigePool.length > 0 ? prestigePool : AUCTION_CATALOG)[Math.floor(Math.random() * (prestigePool.length || AUCTION_CATALOG.length))];
-
-        const configs = [
-          { item: item1, shares: 25, tierLabel: '🏘️ Lot Quartier (2,5%)' },
-          { item: item2, shares: 20, tierLabel: '🏙️ Lot Métropole (2,0%)' },
-          { item: item3, shares: 10, tierLabel: '🌍 Lot Prestige (1,0%)' }
-        ];
+        const globalPool = [...WORLD_STOCK_AUCTION_CATALOG, ...PREMIUM_MONUMENTS_CATALOG];
+        const shuffled = [...globalPool].sort(() => Math.random() - 0.5).slice(0, 3);
 
         this.state.auctions = {
           cycleEndsAt: endsAt,
-          lots: configs.map((cfg, i) => {
-            const rival = allInvestors[(i + hashString(cfg.item.id + now)) % allInvestors.length];
-            const marketVal = Math.round((cfg.item.basePrice / TOTAL_SHARES) * cfg.shares);
-            // Start bidding at 45% of market value so everyone can enter and fight for a bargain!
-            const startBid = Math.max(2500, Math.round(marketVal * 0.45));
+          lots: shuffled.map((item, i) => {
+            const seller = INVESTOR_PROFILES[(i * 3 + hashString(item.id + now)) % INVESTOR_PROFILES.length];
+            // Random share block between 1 and 1000 parts!
+            // Mix small, medium, and large blocks across the 3 slots
+            let shares;
+            if (i === 0) shares = 1 + Math.floor(Math.random() * 45);        // 1 à 45 parts
+            else if (i === 1) shares = 50 + Math.floor(Math.random() * 250); // 50 à 299 parts
+            else shares = 300 + Math.floor(Math.random() * 701);             // 300 à 1000 parts
+
+            const marketVal = Math.max(600, Math.round((item.basePrice / TOTAL_SHARES) * shares));
+            // Starts strictly at 60% of market value!
+            const startBid = Math.max(360, Math.round(marketVal * 0.60));
             return {
-              lotId: `lot_${now}_${i}`,
-              tierLabel: cfg.tierLabel,
+              lotId: `stock_auc_${now}_${i}`,
               asset: {
-                ...cfg.item,
-                city: cfg.item.city || cfg.item.cityName || this.state.player.cityName || 'Paris',
-                country: cfg.item.country || cfg.item.countryName || this.state.player.countryName || 'France'
+                ...item,
+                city: item.city || 'Paris',
+                country: item.country || 'France'
               },
-              shares: cfg.shares,
+              sellerName: `${seller.avatar} ${seller.name}`,
+              shares,
               marketValue: marketVal,
+              startBid,
               currentBid: startBid,
-              bidCount: 1,
-              highestBidder: `${rival.avatar} ${rival.name}`,
+              bidCount: 0,
+              highestBidder: 'Aucune offre (Mise à prix 60%)',
+              highestBidderIsAI: false,
               isPlayerLeading: false,
+              // AI bots have a hidden max willingness to pay between 82% and 104% of market value
+              aiMaxWillingness: Math.round(marketVal * (0.82 + Math.random() * 0.22)),
               expiresAt: endsAt
             };
           })
@@ -2253,29 +2328,89 @@
         this.saveState();
       }
 
-      placeAuctionBid(lotId) {
+      getMinNextAuctionBid(lot) {
+        if (!lot) return 0;
+        if ((lot.bidCount || 0) === 0) return lot.currentBid;
+        const minStep = Math.max(100, Math.round(lot.currentBid * 0.02));
+        return lot.currentBid + minStep;
+      }
+
+      placeCustomAuctionBid(lotId) {
         this.ensureAuctionLots();
         const lot = this.state.auctions.lots.find(l => l.lotId === lotId);
         if (!lot) return;
-        // Reasonable 6% bid increment (minimum +500 €) just like Landlord Tycoon
-        const step = Math.max(500, Math.round(lot.currentBid * 0.06));
-        const nextBid = lot.currentBid + step;
-        if (this.state.player.cash < nextBid) {
+
+        const minBid = this.getMinNextAuctionBid(lot);
+        const inputEl = document.getElementById(`bidInput_${lotId}`);
+        const rawVal = inputEl ? Number(String(inputEl.value).replace(/\s+/g, '').replace(',', '.')) : minBid;
+        const bidAmount = Math.round(rawVal);
+
+        if (!Number.isFinite(bidAmount) || bidAmount < minBid) {
           sound.warn();
-          this.toast('💸 Cash insuffisant', `Enchère requise : ${fmtMoney(nextBid)}.`, 'warn');
+          this.toast('⚠️ Montant trop bas', `Votre offre doit être d’au moins ${fmtMoney(minBid)}.`, 'warn');
+          if (inputEl) inputEl.value = minBid;
           return;
         }
+
+        const effectiveCash = this.state.player.cash + (lot.isPlayerLeading ? lot.currentBid : 0);
+        if (effectiveCash < bidAmount) {
+          sound.warn();
+          this.toast('💸 Trésorerie insuffisante', `Il vous faut ${fmtMoney(bidAmount)} disponibles.`, 'warn');
+          return;
+        }
+
         if (lot.isPlayerLeading) this.state.player.cash += lot.currentBid;
-        this.state.player.cash -= nextBid;
-        lot.currentBid = nextBid;
-        lot.bidCount = (lot.bidCount || 1) + 1;
+        this.state.player.cash -= bidAmount;
+        lot.currentBid = bidAmount;
+        lot.bidCount = (lot.bidCount || 0) + 1;
         lot.highestBidder = `👑 ${this.state.player.name || 'Magnat'}`;
+        lot.highestBidderIsAI = false;
         lot.isPlayerLeading = true;
+
         sound.coin();
         this.saveState();
         this.renderHUD();
         this.renderAuctions();
-        this.toast('🔨 Enchère Placée !', `Vous menez sur ${lot.asset.name} avec ${fmtMoney(nextBid)} !`, 'gold');
+        this.toast('📈 Ordre d’enchère enregistré !', `Vous êtes en tête sur ${lot.asset.name} (${lot.shares} parts) avec ${fmtMoney(bidAmount)}.`, 'gold');
+      }
+
+      simulateStockAuctionAIBids() {
+        if (!this.state.auctions?.lots?.length) return;
+        const now = Date.now();
+        if (this.state.auctions.cycleEndsAt <= now) return;
+
+        let changed = false;
+        for (const lot of this.state.auctions.lots) {
+          if (Math.random() > 0.42) continue;
+          const minNext = this.getMinNextAuctionBid(lot);
+          if (minNext > (lot.aiMaxWillingness || lot.marketValue * 0.92)) continue;
+
+          // AI bids between minNext and +5% above minNext, capped at aiMaxWillingness
+          const jump = Math.round(minNext * (1 + Math.random() * 0.04));
+          const aiBid = Math.min(lot.aiMaxWillingness, Math.max(minNext, jump));
+          if (aiBid <= lot.currentBid && (lot.bidCount || 0) > 0) continue;
+
+          const rival = INVESTOR_PROFILES[Math.floor(Math.random() * INVESTOR_PROFILES.length)];
+          if (`${rival.avatar} ${rival.name}` === lot.sellerName) continue;
+
+          if (lot.isPlayerLeading) {
+            this.state.player.cash += lot.currentBid;
+            this.toast('⚠️ Surenchère en Bourse !', `${rival.name} a enchéri ${fmtMoney(aiBid)} sur ${lot.asset.name} (votre mise de ${fmtMoney(lot.currentBid)} est remboursée).`, 'warn');
+          }
+
+          lot.currentBid = aiBid;
+          lot.bidCount = (lot.bidCount || 0) + 1;
+          lot.highestBidder = `${rival.avatar} ${rival.name}`;
+          lot.highestBidderIsAI = true;
+          lot.isPlayerLeading = false;
+          changed = true;
+        }
+
+        if (changed) {
+          this.saveState();
+          this.renderHUD();
+          if (this.activeTab === 'empire' && this.empireSubTab === 'auctions') this.renderAuctions();
+        }
       }
 
       settleExpiredAuctions() {
@@ -2290,8 +2425,10 @@
             const granted = Math.min(lot.shares, maxAdd);
             if (!this.state.portfolio[a.id]) this.state.portfolio[a.id] = { shares: granted, invested: lot.currentBid, upgrades: [] };
             else { this.state.portfolio[a.id].shares += granted; this.state.portfolio[a.id].invested += lot.currentBid; }
+            if (this.state.portfolio[a.id].shares >= TOTAL_SHARES) this.state.portfolio[a.id].soleOwner = true;
             this.stampPassportLocation(a.city, a.country);
-            this.toast('🏆 Enchère Remportée !', `+${granted} parts de ${a.name} livrées dans votre portefeuille !`, 'gold');
+            this.advanceQuest('q_buy', granted);
+            this.toast('🏆 Enchère Boursière Remportée !', `+${granted} parts de ${a.name} livrées dans votre portefeuille pour ${fmtMoney(lot.currentBid)} !`, 'gold');
           }
         }
         this.ensureAuctionLots(true);
@@ -2301,49 +2438,123 @@
       }
 
       renderAuctions() {
+        this.ensurePremiumMonumentsDaily();
         this.ensureAuctionLots();
-        const headerCard = document.getElementById('auctionsHeaderCard');
-        const grid = document.getElementById('auctionsGrid');
-        const remSec = Math.max(0, (this.state.auctions.cycleEndsAt - Date.now()) / 1000);
-        if (headerCard) {
-          headerCard.innerHTML = `
+
+        // 1. Render Premium Daily Monuments (Exclusive to player, 3 per day, 1000 parts at 90%)
+        const premHeader = document.getElementById('premiumMonumentsHeaderCard');
+        const premGrid = document.getElementById('premiumMonumentsGrid');
+        const midnightRemSec = Math.max(0, (this.getNextMidnightMs() - Date.now()) / 1000);
+
+        if (premHeader) {
+          premHeader.innerHTML = `
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 class="text-base sm:text-lg font-extrabold text-white">🔨 Salle des Ventes &amp; Enchères Publiques</h2>
-                <p class="text-xs text-slate-300">Mises de départ à <strong>-55 % sous la cote</strong> avec paliers de <strong>+6 %</strong> : investissez dès le début de partie comme dans Landlord Tycoon.</p>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h2 class="text-base sm:text-lg font-extrabold text-white">👑 Vente Privée : 3 Monuments Premium / Jour</h2>
+                  <span class="px-2 py-0.5 rounded-md gold-gradient-bg text-slate-950 text-[10px] font-extrabold">EXCLUSIF JOUEUR • -10 %</span>
+                </div>
+                <p class="text-xs text-slate-300 mt-0.5">Acquérez l’intégralité des <strong>1 000 parts (100 %)</strong> de monuments mondiaux à <strong>90 % de leur valeur</strong>. Aucune IA ne peut les acheter.</p>
               </div>
               <span class="font-mono-num px-3.5 py-2 rounded-2xl bg-amber-400/20 border border-amber-400/45 text-amber-300 font-extrabold text-xs">
-                ⏳ Clôture : <span id="auctionsCountdownTimer">${fmtTime(remSec)}</span>
+                🔄 Renouvellement : <span id="premiumDailyTimer">${fmtTime(midnightRemSec)}</span>
               </span>
             </div>
           `;
         }
-        if (grid) {
-          grid.innerHTML = this.state.auctions.lots.map(lot => {
-            const step = Math.max(500, Math.round(lot.currentBid * 0.06));
-            const nextBid = lot.currentBid + step;
-            const marketVal = lot.marketValue || Math.round((lot.asset.basePrice / TOTAL_SHARES) * lot.shares);
-            const discountPct = Math.round((1 - (nextBid / Math.max(1, marketVal))) * 100);
-            return `<div class="${lot.isPlayerLeading ? 'gold-card' : 'glass-card glass-card-interactive'} rounded-3xl p-4 flex flex-col justify-between gap-3">
+
+        if (premGrid) {
+          const items = this.state.premiumDaily?.items || [];
+          premGrid.innerHTML = items.map(offer => {
+            const a = offer.asset;
+            const netHour = a.basePrice * ((a.yieldRate - a.upkeepRate) / 24);
+            const canAfford = this.state.player.cash >= offer.discountedPrice;
+            return `<div class="${offer.purchased ? 'glass-card opacity-80' : 'gold-card'} rounded-3xl p-4 flex flex-col justify-between gap-3">
               <div class="flex items-start gap-3">
-                <div class="w-12 h-12 rounded-2xl bg-[#050914] border border-white/10 flex items-center justify-center text-2xl shrink-0">${lot.asset.icon}</div>
+                <div class="w-12 h-12 rounded-2xl bg-[#050914] border border-amber-400/35 flex items-center justify-center text-2xl shrink-0">${a.icon}</div>
                 <div class="min-w-0">
-                  <div class="text-sm font-extrabold text-white truncate">${lot.asset.name}</div>
-                  <div class="text-[11px] text-slate-400 truncate">${lot.asset.categoryLabel}</div>
+                  <div class="text-sm font-extrabold text-white truncate">${a.name}</div>
+                  <div class="text-[11px] text-slate-300 truncate">${a.categoryLabel}</div>
                   <div class="flex items-center gap-1.5 flex-wrap mt-1.5">
-                    <span class="px-2 py-0.5 rounded-md bg-amber-400/20 text-amber-300 text-[9px] font-extrabold">${lot.shares} PARTS (${(lot.shares / 10).toFixed(1)}%)</span>
-                    ${discountPct > 0 ? `<span class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 text-[9px] font-extrabold">-${discountPct}% vs cote</span>` : ''}
+                    <span class="px-2 py-0.5 rounded-md bg-amber-400/20 text-amber-300 text-[9px] font-extrabold">1 000 / 1 000 PARTS (100%)</span>
+                    <span class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 text-[9px] font-extrabold">PRIX 90 % (-10 %)</span>
                   </div>
                 </div>
               </div>
               <div class="lux-input rounded-2xl p-3 space-y-1 text-xs">
-                <div class="flex justify-between"><span class="text-slate-400">Valeur marché :</span><span class="font-mono-num text-slate-300">${fmtMoney(marketVal)}</span></div>
-                <div class="flex justify-between"><span class="text-slate-400">Enchère actuelle :</span><strong class="font-mono-num text-white">${fmtMoney(lot.currentBid)}</strong></div>
-                <div class="flex justify-between"><span class="text-slate-400">En tête :</span><strong class="${lot.isPlayerLeading ? 'text-emerald-400' : 'text-sky-300'}">${lot.highestBidder}</strong></div>
+                <div class="flex justify-between"><span class="text-slate-400">Valeur normale :</span><span class="font-mono-num text-slate-400 line-through">${fmtMoney(offer.originalPrice)}</span></div>
+                <div class="flex justify-between"><span class="text-slate-400">Prix VIP (90 %) :</span><strong class="font-mono-num text-amber-300">${fmtMoney(offer.discountedPrice)}</strong></div>
+                <div class="flex justify-between"><span class="text-slate-400">Revenu net (100 %) :</span><strong class="font-mono-num text-emerald-400">+${fmtMoney(netHour)}/h</strong></div>
               </div>
-              <button onclick="game.placeAuctionBid('${lot.lotId}')" class="w-full py-2.5 rounded-2xl text-xs cursor-pointer ${lot.isPlayerLeading ? 'btn-emerald' : 'btn-gold'}">
-                ${lot.isPlayerLeading ? '✅ En tête • Surenchérir' : '🔨 Enchérir'} (<span class="font-mono-num">${fmtMoney(nextBid)}</span>)
-              </button>
+              ${offer.purchased
+                ? `<button disabled class="w-full py-2.5 rounded-2xl bg-emerald-500/20 text-emerald-300 text-xs font-extrabold cursor-default">✅ Monument Acquis (100 %)</button>`
+                : `<button onclick="game.buyPremiumMonumentDaily('${offer.offerId}')" class="w-full py-2.5 rounded-2xl text-xs font-extrabold cursor-pointer ${canAfford ? 'btn-gold' : 'btn-glass text-slate-300'}">
+                    👑 Acheter les 1 000 parts (<span class="font-mono-num">${fmtMoney(offer.discountedPrice)}</span>)
+                  </button>`
+              }
+            </div>`;
+          }).join('');
+        }
+
+        // 2. Render World Stock Market Auctions (IA sellers selling 1..1000 parts, starts at 60%, custom bid input, IA rivals bidding)
+        const headerCard = document.getElementById('auctionsHeaderCard');
+        const grid = document.getElementById('auctionsGrid');
+        const remSec = Math.max(0, (this.state.auctions.cycleEndsAt - Date.now()) / 1000);
+
+        if (headerCard) {
+          headerCard.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h2 class="text-base sm:text-lg font-extrabold text-white">📈 Enchères Boursières Mondiales (1 à 1 000 parts)</h2>
+                  <span class="px-2 py-0.5 rounded-md bg-sky-500/20 border border-sky-400/35 text-sky-300 text-[10px] font-extrabold">DÉPART 60 % • ENCHÈRE LIBRE</span>
+                </div>
+                <p class="text-xs text-slate-300 mt-0.5">Des investisseurs IA mettent en vente des blocs de <strong>1 à 1 000 parts</strong> du monde entier à <strong>60 % de leur valeur</strong>. Proposez le montant de votre choix face aux autres acheteurs IA !</p>
+              </div>
+              <span class="font-mono-num px-3.5 py-2 rounded-2xl bg-sky-500/15 border border-sky-400/35 text-sky-300 font-extrabold text-xs">
+                ⏳ Clôture du lot : <span id="auctionsCountdownTimer">${fmtTime(remSec)}</span>
+              </span>
+            </div>
+          `;
+        }
+
+        if (grid) {
+          grid.innerHTML = this.state.auctions.lots.map(lot => {
+            const minNext = this.getMinNextAuctionBid(lot);
+            const pctOfMarket = Math.round((lot.currentBid / Math.max(1, lot.marketValue)) * 100);
+            const sharePct = ((lot.shares / TOTAL_SHARES) * 100).toFixed(lot.shares % 10 === 0 ? 0 : 1);
+            return `<div class="${lot.isPlayerLeading ? 'gold-card' : 'glass-card glass-card-interactive'} rounded-3xl p-4 flex flex-col justify-between gap-3">
+              <div class="flex items-start gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-[#050914] border border-sky-400/30 flex items-center justify-center text-2xl shrink-0">${lot.asset.icon}</div>
+                <div class="min-w-0">
+                  <div class="text-sm font-extrabold text-white truncate">${lot.asset.name}</div>
+                  <div class="text-[11px] text-slate-400 truncate">${lot.asset.categoryLabel}</div>
+                  <div class="flex items-center gap-1.5 flex-wrap mt-1.5">
+                    <span class="px-2 py-0.5 rounded-md bg-sky-500/20 text-sky-300 text-[9px] font-extrabold">${lot.shares} PART${lot.shares > 1 ? 'S' : ''} (${sharePct}%)</span>
+                    <span class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 text-[9px] font-extrabold">COTE : ${pctOfMarket}%</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="lux-input rounded-2xl p-3 space-y-1 text-xs">
+                <div class="flex justify-between"><span class="text-slate-400">Vendeur IA :</span><span class="text-slate-200 font-semibold truncate max-w-[155px]">${lot.sellerName}</span></div>
+                <div class="flex justify-between"><span class="text-slate-400">Valeur boursière (100%) :</span><span class="font-mono-num text-slate-300">${fmtMoney(lot.marketValue)}</span></div>
+                <div class="flex justify-between"><span class="text-slate-400">Enchère actuelle :</span><strong class="font-mono-num text-white">${fmtMoney(lot.currentBid)}</strong></div>
+                <div class="flex justify-between"><span class="text-slate-400">Meilleur enchérisseur :</span><strong class="${lot.isPlayerLeading ? 'text-emerald-400' : (lot.highestBidderIsAI ? 'text-amber-300' : 'text-slate-400')} truncate max-w-[155px]">${lot.highestBidder}</strong></div>
+              </div>
+
+              <div class="space-y-2">
+                <div class="flex items-center justify-between text-[10px] text-slate-400 px-1">
+                  <span>Votre offre libre (min. <strong class="font-mono-num text-white">${fmtMoney(minNext)}</strong>) :</span>
+                </div>
+                <div class="flex gap-2">
+                  <input id="bidInput_${lot.lotId}" type="number" min="${minNext}" step="100" value="${minNext}"
+                    class="w-full lux-input rounded-2xl px-3 py-2 font-mono-num text-xs font-extrabold text-white" />
+                  <button onclick="game.placeCustomAuctionBid('${lot.lotId}')" class="px-4 py-2 rounded-2xl text-xs font-extrabold cursor-pointer shrink-0 ${lot.isPlayerLeading ? 'btn-emerald' : 'btn-gold'}">
+                    ${lot.isPlayerLeading ? '📈 Monter' : '🔨 Enchérir'}
+                  </button>
+                </div>
+              </div>
             </div>`;
           }).join('');
         }
@@ -2510,6 +2721,10 @@
         const aucTimerEl = document.getElementById('auctionsCountdownTimer');
         if (aucTimerEl && this.state.auctions?.lots?.[0]) {
           aucTimerEl.textContent = fmtTime(Math.max(0, (this.state.auctions.lots[0].expiresAt - now) / 1000));
+        }
+        const premTimerEl = document.getElementById('premiumDailyTimer');
+        if (premTimerEl) {
+          premTimerEl.textContent = fmtTime(Math.max(0, (this.getNextMidnightMs() - now) / 1000));
         }
 
         const leagueTimerEl = document.getElementById('leagueSeasonTimerBadge');
@@ -3126,6 +3341,49 @@
         }
       }
 
+      syncModalSharePurchase(assetId, rawQty) {
+        const asset = this.getAssetById(assetId);
+        if (!asset) return;
+        const fin = this.getAssetFinances(asset);
+        const maxAvail = Math.max(1, fin.availableShares);
+        let qty = Math.floor(Number(rawQty));
+        if (!Number.isFinite(qty) || qty < 1) qty = 1;
+        if (qty > maxAvail) qty = maxAvail;
+
+        const slider = document.getElementById(`modalShareSlider_${assetId}`);
+        const input = document.getElementById(`modalShareInput_${assetId}`);
+        if (slider) slider.value = qty;
+        if (input && document.activeElement !== input) input.value = qty;
+        else if (input && Number(input.value) > maxAvail) input.value = maxAvail;
+
+        const cost = fin.sharePrice * qty;
+        const netPerShareHour = (fin.fullGrossPerHour - fin.fullUpkeepPerHour) / TOTAL_SHARES;
+        const simNetHour = netPerShareHour * qty;
+        const totalNetHour = fin.myNetPerHour + simNetHour;
+
+        const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+        setTxt(`modalSimQtyLabel_${assetId}`, qty);
+        setTxt(`modalSimPctLabel_${assetId}`, `${((qty / TOTAL_SHARES) * 100).toFixed(1)}%`);
+        setTxt(`modalSimCost_${assetId}`, fmtMoney(cost));
+        setTxt(`modalSimRentHour_${assetId}`, `+${fmtMoney(simNetHour)}/h`);
+        setTxt(`modalSimTotalRent_${assetId}`, `+${fmtMoney(totalNetHour)}/h`);
+        setTxt(`modalBuyBtnQty_${assetId}`, qty);
+        setTxt(`modalBuyBtnCost_${assetId}`, fmtMoney(cost));
+
+        const btn = document.getElementById(`modalBuyCustomBtn_${assetId}`);
+        if (btn) {
+          const canAfford = this.state.player.cash >= cost;
+          btn.className = `w-full py-3 rounded-2xl text-xs font-extrabold cursor-pointer ${canAfford ? 'btn-emerald' : 'btn-glass text-slate-300'}`;
+        }
+      }
+
+      buySelectedModalShares(assetId) {
+        const input = document.getElementById(`modalShareInput_${assetId}`);
+        const slider = document.getElementById(`modalShareSlider_${assetId}`);
+        const qty = Number(input?.value || slider?.value || 1);
+        this.buyShares(assetId, qty, false);
+      }
+
       buyShares(assetId, qtyToBuy, keepQuickSheet = false) {
         const asset = this.getAssetById(assetId);
         if (!asset) return;
@@ -3392,19 +3650,66 @@
               </div>
             </div>
 
-            ${fin.availableShares > 0 ? `
-              <div class="space-y-2">
-                <div class="text-xs font-extrabold text-emerald-400">📈 Acheter des parts libres (${fin.availableShares} dispo)</div>
-                <div class="grid grid-cols-3 gap-2">
-                  ${[1, 10, 50].map(q => {
-                    const realQ = Math.min(fin.availableShares, q);
-                    return `<button onclick="game.buyShares('${asset.id}', ${realQ}, false)" class="py-2.5 px-2 rounded-2xl btn-emerald text-xs cursor-pointer">
-                      +${realQ} part${realQ > 1 ? 's' : ''}<br/><span class="font-mono-num text-[10px]">${fmtMoney(fin.sharePrice * realQ)}</span>
-                    </button>`;
-                  }).join('')}
+            ${fin.availableShares > 0 ? (() => {
+              const maxAffordable = Math.max(0, Math.floor(this.state.player.cash / Math.max(1, fin.sharePrice)));
+              const initQty = Math.min(fin.availableShares, Math.max(1, Math.min(10, maxAffordable || 1)));
+              const netPerShareHour = (fin.fullGrossPerHour - fin.fullUpkeepPerHour) / TOTAL_SHARES;
+              const initCost = fin.sharePrice * initQty;
+              const initSimNetHour = netPerShareHour * initQty;
+              const initTotalNetHour = fin.myNetPerHour + initSimNetHour;
+              return `
+              <div class="glass-card border border-emerald-400/35 rounded-2xl p-3.5 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-extrabold text-emerald-400">📈 Acheter des parts libres (${fin.availableShares} dispo)</span>
+                  <span class="font-mono-num text-[11px] text-slate-300">Max achetable : <strong class="text-white">${Math.min(fin.availableShares, maxAffordable)}</strong></span>
                 </div>
+
+                <!-- Touch Slider + Direct Number Input -->
+                <div class="space-y-2">
+                  <div class="flex items-center gap-2.5">
+                    <input id="modalShareSlider_${asset.id}" type="range" min="1" max="${fin.availableShares}" value="${initQty}"
+                      oninput="game.syncModalSharePurchase('${asset.id}', this.value)"
+                      class="flex-1 accent-emerald-400 h-2 bg-slate-800 rounded-lg cursor-pointer" />
+                    <div class="flex items-center gap-1 shrink-0">
+                      <input id="modalShareInput_${asset.id}" type="number" min="1" max="${fin.availableShares}" value="${initQty}"
+                        oninput="game.syncModalSharePurchase('${asset.id}', this.value)"
+                        class="w-20 lux-input rounded-xl px-2.5 py-1.5 text-center font-mono-num text-xs font-extrabold text-white" />
+                      <span class="text-[11px] text-slate-400 font-bold">parts</span>
+                    </div>
+                  </div>
+
+                  <!-- Quick Preset Pills -->
+                  <div class="grid grid-cols-4 gap-1.5">
+                    <button type="button" onclick="game.syncModalSharePurchase('${asset.id}', 1)" class="py-1 rounded-xl btn-glass text-[10px] font-extrabold text-slate-200 cursor-pointer">1</button>
+                    <button type="button" onclick="game.syncModalSharePurchase('${asset.id}', ${Math.min(fin.availableShares, 25)})" class="py-1 rounded-xl btn-glass text-[10px] font-extrabold text-slate-200 cursor-pointer">${Math.min(fin.availableShares, 25)}</button>
+                    <button type="button" onclick="game.syncModalSharePurchase('${asset.id}', ${Math.min(fin.availableShares, Math.max(1, maxAffordable))})" class="py-1 rounded-xl btn-glass text-[10px] font-extrabold text-amber-300 cursor-pointer">Max Cash</button>
+                    <button type="button" onclick="game.syncModalSharePurchase('${asset.id}', ${fin.availableShares})" class="py-1 rounded-xl btn-glass text-[10px] font-extrabold text-emerald-300 cursor-pointer">Tout (${fin.availableShares})</button>
+                  </div>
+                </div>
+
+                <!-- Live Net Rent Simulator Box -->
+                <div class="lux-input rounded-2xl p-3 space-y-1.5 text-xs">
+                  <div class="flex justify-between items-center">
+                    <span class="text-slate-400">Coût total (<span id="modalSimQtyLabel_${asset.id}" class="font-mono-num text-white font-bold">${initQty}</span> part${initQty > 1 ? 's' : ''} • <span id="modalSimPctLabel_${asset.id}" class="font-mono-num text-amber-300">${((initQty / TOTAL_SHARES) * 100).toFixed(1)}%</span>) :</span>
+                    <strong id="modalSimCost_${asset.id}" class="font-mono-num text-white">${fmtMoney(initCost)}</strong>
+                  </div>
+                  <div class="flex justify-between items-center">
+                    <span class="text-slate-400">Loyer net généré par ce lot :</span>
+                    <strong id="modalSimRentHour_${asset.id}" class="font-mono-num text-emerald-400">+${fmtMoney(initSimNetHour)}/h</strong>
+                  </div>
+                  <div class="flex justify-between items-center text-[11px] border-t border-white/10 pt-1.5">
+                    <span class="text-slate-400">Votre revenu net total sur ce bien après achat :</span>
+                    <strong id="modalSimTotalRent_${asset.id}" class="font-mono-num text-sky-300">+${fmtMoney(initTotalNetHour)}/h</strong>
+                  </div>
+                </div>
+
+                <button id="modalBuyCustomBtn_${asset.id}" onclick="game.buySelectedModalShares('${asset.id}')"
+                  class="w-full py-3 rounded-2xl text-xs font-extrabold cursor-pointer ${this.state.player.cash >= initCost ? 'btn-emerald' : 'btn-glass text-slate-300'}">
+                  🏢 Acheter <span id="modalBuyBtnQty_${asset.id}">${initQty}</span> part${initQty > 1 ? 's' : ''} (<span id="modalBuyBtnCost_${asset.id}" class="font-mono-num">${fmtMoney(initCost)}</span>)
+                </button>
               </div>
-            ` : ''}
+              `;
+            })() : ''}
 
             ${canOpa ? `
               <div class="gold-card rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2">
@@ -3946,17 +4251,21 @@
         setTxt('hudCashLimit', `/ ${fmtMoney(cap)}`);
         setTxt('hudCoins', this.state.player.coins);
         setTxt('hudPendingRent', `${pendingRent >= 0 ? '+' : ''}${pendingRent.toFixed(2).replace('.', ',')} €`);
+        const cashPct = Math.min(100, Math.round((this.state.player.cash / Math.max(1, cap)) * 100));
         setTxt('portHeroNetWorth', fmtMoney(s.netWorth));
+        setTxt('portHeroVaultCap', fmtMoney(cap));
         setTxt('portHeroNetHour', `${s.netHour >= 0 ? '+' : ''}${fmtMoney(s.netHour)}/h net`);
-        setTxt('portHeroCashSub', `Trésorerie : ${fmtMoney(this.state.player.cash)}`);
+        setTxt('portHeroCashSub', `Coffre Cash : ${fmtMoney(this.state.player.cash)} / ${fmtMoney(cap)}`);
         setTxt('portHeroPendingRent', `${pendingRent >= 0 ? '+' : ''}${pendingRent.toFixed(2).replace('.', ',')} €`);
+        setTxt('portHeroVaultPctLabel', `${cashPct} %`);
 
         const xpBar = document.getElementById('hudXpBar');
         if (xpBar) xpBar.style.width = `${Math.min(100, Math.round((lvl.xp / lvl.needed) * 100))}%`;
 
-        const cashPct = Math.min(100, Math.round((this.state.player.cash / Math.max(1, cap)) * 100));
         const cashBar = document.getElementById('hudCashLimitBar');
         if (cashBar) cashBar.style.width = `${cashPct}%`;
+        const portVaultBar = document.getElementById('portHeroVaultBar');
+        if (portVaultBar) portVaultBar.style.width = `${cashPct}%`;
         document.getElementById('cashLimitWarn')?.classList.toggle('hidden', this.state.player.cash < cap);
       }
 
@@ -4009,6 +4318,7 @@
             </div>
             <div class="text-right shrink-0">
               <div class="font-mono-num text-sm font-extrabold text-emerald-400">${fmtMoney(fin.sharePrice)}<span class="text-[10px] text-slate-400 font-normal">/part</span></div>
+              <div class="font-mono-num text-[10px] text-amber-300 font-bold">+${fmtMoney((fin.fullGrossPerHour - fin.fullUpkeepPerHour) / TOTAL_SHARES)}/h/part</div>
               <div class="font-mono-num text-[10px] text-slate-400">Libre : ${fin.availableShares}/${TOTAL_SHARES}</div>
             </div>
           </div>`;
