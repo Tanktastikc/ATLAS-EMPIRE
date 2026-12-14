@@ -639,9 +639,9 @@
     ];
 
     const CONSTRUCTION_BLUEPRINTS = [
-      { id: 'mall', name: 'Centre Commercial Prestige', icon: '🏬', categoryLabel: 'Promotion Immobilière • Centre Commercial', landAndBuildCost: 320000, finalValue: 950000, durationMs: 30 * 60 * 1000, durationLabel: '30 min', yieldRate: 0.175, upkeepRate: 0.02, auraBoost: 0.08, speedupCoins: 6 },
-      { id: 'hotel5', name: 'Palace & Hôtel 5 Étoiles', icon: '🏨', categoryLabel: 'Promotion Immobilière • Hôtellerie Luxe', landAndBuildCost: 1450000, finalValue: 4400000, durationMs: 90 * 60 * 1000, durationLabel: '1h 30m', yieldRate: 0.185, upkeepRate: 0.022, auraBoost: 0.12, speedupCoins: 15 },
-      { id: 'skyscraper', name: 'Gratte-Ciel Iconique', icon: '🏙️', categoryLabel: 'Promotion Immobilière • Tour Financière', landAndBuildCost: 5800000, finalValue: 18500000, durationMs: 240 * 60 * 1000, durationLabel: '4h 00m', yieldRate: 0.20, upkeepRate: 0.024, auraBoost: 0.18, speedupCoins: 35 }
+      { id: 'mall', name: 'Centre Commercial Prestige', icon: '🏬', categoryLabel: 'Promotion Immobilière • Centre Commercial', landAndBuildCost: 320000, finalValue: 950000, durationMs: 30 * 60 * 1000, durationLabel: '30 min', yieldRate: 0.438, upkeepRate: 0.02, auraBoost: 0.08, speedupCoins: 6 },
+      { id: 'hotel5', name: 'Palace & Hôtel 5 Étoiles', icon: '🏨', categoryLabel: 'Promotion Immobilière • Hôtellerie Luxe', landAndBuildCost: 1450000, finalValue: 4400000, durationMs: 90 * 60 * 1000, durationLabel: '1h 30m', yieldRate: 0.463, upkeepRate: 0.022, auraBoost: 0.12, speedupCoins: 15 },
+      { id: 'skyscraper', name: 'Gratte-Ciel Iconique', icon: '🏙️', categoryLabel: 'Promotion Immobilière • Tour Financière', landAndBuildCost: 5800000, finalValue: 18500000, durationMs: 240 * 60 * 1000, durationLabel: '4h 00m', yieldRate: 0.5, upkeepRate: 0.024, auraBoost: 0.18, speedupCoins: 35 }
     ];
 
     const CITY_VALUATION_CATALOG = {
@@ -677,14 +677,14 @@
       const key = normGeoKey(rawName);
       if (type === 'city') {
         const found = CITY_VALUATION_CATALOG[key];
-        if (found) return { basePrice: found.price, categoryLabel: found.label, icon: '🏙️', yieldRate: 0.132 };
+        if (found) return { basePrice: found.price, categoryLabel: found.label, icon: '🏙️', yieldRate: 0.33 };
         const h = hashString(key || 'commune');
-        return { basePrice: (95 + (h % 145)) * 1000000, categoryLabel: 'Commune & Agglomération', icon: '🏙️', yieldRate: 0.135 };
+        return { basePrice: (95 + (h % 145)) * 1000000, categoryLabel: 'Commune & Agglomération', icon: '🏙️', yieldRate: 0.338 };
       } else {
         const found = COUNTRY_VALUATION_CATALOG[key];
-        if (found) return { basePrice: found.price, categoryLabel: found.label, icon: found.icon, yieldRate: 0.125 };
+        if (found) return { basePrice: found.price, categoryLabel: found.label, icon: found.icon, yieldRate: 0.312 };
         const h = hashString(key || 'pays');
-        return { basePrice: (4500 + (h % 6500)) * 1000000, categoryLabel: 'Pays Souverain', icon: '🌍', yieldRate: 0.128 };
+        return { basePrice: (4500 + (h % 6500)) * 1000000, categoryLabel: 'Pays Souverain', icon: '🌍', yieldRate: 0.32 };
       }
     }
 
@@ -714,18 +714,27 @@
     ];
 
     const CONGLOMERATE_TARGETS = [
-      { id: 'cong_galeries', name: 'Galeries Lafayette Haussmann', category: 'landmark', categoryLabel: 'Grand Magasin Iconique • Paris', icon: '🛍️', lat: 48.8738, lon: 2.3320, city: 'Paris', country: 'France', basePrice: 12000000, yieldRate: 0.16, upkeepRate: 0.022, minLevel: 2 },
-      { id: 'cong_eiffel', name: 'Tour Eiffel & Champ-de-Mars', category: 'landmark', categoryLabel: 'Monument Mondial • Paris', icon: '🗼', lat: 48.8584, lon: 2.2945, city: 'Paris', country: 'France', basePrice: 35000000, yieldRate: 0.17, upkeepRate: 0.02, minLevel: 4 },
-      { id: 'cong_times_square', name: 'One Times Square Tower', category: 'landmark', categoryLabel: 'Gratte-Ciel Iconique • New York', icon: '🗽', lat: 40.7564, lon: -73.9865, city: 'New York', country: 'États-Unis', basePrice: 85000000, yieldRate: 0.18, upkeepRate: 0.021, minLevel: 7 },
-      { id: 'cong_burj', name: 'Burj Khalifa & Dubai Mall', category: 'landmark', categoryLabel: 'Mégastructure Mondiale • Dubaï', icon: '🏙️', lat: 25.1972, lon: 55.2744, city: 'Dubaï', country: 'Émirats arabes unis', basePrice: 220000000, yieldRate: 0.19, upkeepRate: 0.02, minLevel: 10 }
+      { id: 'cong_galeries', name: 'Galeries Lafayette Haussmann', category: 'landmark', categoryLabel: 'Grand Magasin Iconique • Paris', icon: '🛍️', lat: 48.8738, lon: 2.3320, city: 'Paris', country: 'France', basePrice: 12000000, yieldRate: 0.4, upkeepRate: 0.022, minLevel: 2 },
+      { id: 'cong_eiffel', name: 'Tour Eiffel & Champ-de-Mars', category: 'landmark', categoryLabel: 'Monument Mondial • Paris', icon: '🗼', lat: 48.8584, lon: 2.2945, city: 'Paris', country: 'France', basePrice: 35000000, yieldRate: 0.425, upkeepRate: 0.02, minLevel: 4 },
+      { id: 'cong_times_square', name: 'One Times Square Tower', category: 'landmark', categoryLabel: 'Gratte-Ciel Iconique • New York', icon: '🗽', lat: 40.7564, lon: -73.9865, city: 'New York', country: 'États-Unis', basePrice: 85000000, yieldRate: 0.45, upkeepRate: 0.021, minLevel: 7 },
+      { id: 'cong_burj', name: 'Burj Khalifa & Dubai Mall', category: 'landmark', categoryLabel: 'Mégastructure Mondiale • Dubaï', icon: '🏙️', lat: 25.1972, lon: 55.2744, city: 'Dubaï', country: 'Émirats arabes unis', basePrice: 220000000, yieldRate: 0.475, upkeepRate: 0.02, minLevel: 10 }
     ];
 
     const AUCTION_CATALOG = [
-      { id: 'auc_ritz', name: 'Hôtel Ritz Place Vendôme', icon: '👑', category: 'landmark', categoryLabel: 'Palace Historique • Paris', lat: 48.8681, lon: 2.3289, city: 'Paris', country: 'France', basePrice: 28000000, yieldRate: 0.165, upkeepRate: 0.02 },
-      { id: 'auc_harrods', name: 'Harrods Knightsbridge', icon: '🏰', category: 'landmark', categoryLabel: 'Temple du Luxe • Londres', lat: 51.4994, lon: -0.1632, city: 'Londres', country: 'Royaume-Uni', basePrice: 32000000, yieldRate: 0.168, upkeepRate: 0.021 },
-      { id: 'auc_ginza', name: 'Ginza Six Flagship', icon: '⛩️', category: 'landmark', categoryLabel: 'Quartier Prestige • Tokyo', lat: 35.6696, lon: 139.7640, city: 'Tokyo', country: 'Japon', basePrice: 36000000, yieldRate: 0.17, upkeepRate: 0.02 },
-      { id: 'auc_casino_mc', name: 'Casino de Monte-Carlo', icon: '🎰', category: 'landmark', categoryLabel: 'Palace Mythique • Monaco', lat: 43.7391, lon: 7.4279, city: 'Monaco', country: 'Monaco', basePrice: 45000000, yieldRate: 0.175, upkeepRate: 0.02 },
-      { id: 'auc_fifth_ave', name: 'Fifth Avenue Flagship', icon: '💎', category: 'landmark', categoryLabel: 'Artère Mondiale • New York', lat: 40.7638, lon: -73.9730, city: 'New York', country: 'États-Unis', basePrice: 52000000, yieldRate: 0.18, upkeepRate: 0.021 }
+      // Quartier & Commerces accessibles (dès ~12 000 € à ~95 000 €)
+      { id: 'auc_boulangerie_stgermain', name: 'Boulangerie Saint-Germain', icon: '🥖', category: 'retail', categoryLabel: 'Artisanat & Terroir • Paris', lat: 48.8539, lon: 2.3338, city: 'Paris', country: 'France', basePrice: 1200000, yieldRate: 0.40, upkeepRate: 0.022 },
+      { id: 'auc_cafe_flore', name: 'Café de Flore (Terrasse)', icon: '☕', category: 'retail', categoryLabel: 'Café Historique • Paris', lat: 48.8542, lon: 2.3326, city: 'Paris', country: 'France', basePrice: 2400000, yieldRate: 0.41, upkeepRate: 0.022 },
+      { id: 'auc_pizzeria_napoli', name: 'Trattoria Via Toledo', icon: '🍕', category: 'retail', categoryLabel: 'Restaurant Local • Naples', lat: 40.8418, lon: 14.2489, city: 'Naples', country: 'Italie', basePrice: 1650000, yieldRate: 0.405, upkeepRate: 0.022 },
+      { id: 'auc_pharmacie_opera', name: 'Grande Pharmacie de l’Opéra', icon: '💊', category: 'retail', categoryLabel: 'Santé & Proximité • Lyon', lat: 45.7676, lon: 4.8361, city: 'Lyon', country: 'France', basePrice: 2900000, yieldRate: 0.395, upkeepRate: 0.021 },
+      { id: 'auc_librairie_shakespeare', name: 'Shakespeare and Company', icon: '📚', category: 'retail', categoryLabel: 'Librairie Mythique • Paris', lat: 48.8526, lon: 2.3471, city: 'Paris', country: 'France', basePrice: 3500000, yieldRate: 0.40, upkeepRate: 0.021 },
+      { id: 'auc_bistro_montmartre', name: 'Bistrot des Abbesses', icon: '🍷', category: 'retail', categoryLabel: 'Brasserie • Montmartre', lat: 48.8845, lon: 2.3385, city: 'Paris', country: 'France', basePrice: 1950000, yieldRate: 0.41, upkeepRate: 0.022 },
+      // Prestige & Monuments internationaux (lots fractionnés accessibles dès ~85 000 € - 450 000 €)
+      { id: 'auc_galeries_lafayette', name: 'Galeries Lafayette Haussmann', icon: '🛍️', category: 'retail', categoryLabel: 'Grand Magasin • Paris', lat: 48.8738, lon: 2.3320, city: 'Paris', country: 'France', basePrice: 12000000, yieldRate: 0.415, upkeepRate: 0.021 },
+      { id: 'auc_ritz', name: 'Hôtel Ritz Place Vendôme', icon: '👑', category: 'landmark', categoryLabel: 'Palace Historique • Paris', lat: 48.8681, lon: 2.3289, city: 'Paris', country: 'France', basePrice: 28000000, yieldRate: 0.42, upkeepRate: 0.02 },
+      { id: 'auc_harrods', name: 'Harrods Knightsbridge', icon: '🏰', category: 'landmark', categoryLabel: 'Temple du Luxe • Londres', lat: 51.4994, lon: -0.1632, city: 'Londres', country: 'Royaume-Uni', basePrice: 32000000, yieldRate: 0.425, upkeepRate: 0.021 },
+      { id: 'auc_ginza', name: 'Ginza Six Flagship', icon: '⛩️', category: 'landmark', categoryLabel: 'Quartier Prestige • Tokyo', lat: 35.6696, lon: 139.7640, city: 'Tokyo', country: 'Japon', basePrice: 36000000, yieldRate: 0.43, upkeepRate: 0.02 },
+      { id: 'auc_casino_mc', name: 'Casino de Monte-Carlo', icon: '🎰', category: 'landmark', categoryLabel: 'Palace Mythique • Monaco', lat: 43.7391, lon: 7.4279, city: 'Monaco', country: 'Monaco', basePrice: 45000000, yieldRate: 0.438, upkeepRate: 0.02 },
+      { id: 'auc_fifth_ave', name: 'Fifth Avenue Flagship', icon: '💎', category: 'landmark', categoryLabel: 'Artère Mondiale • New York', lat: 40.7638, lon: -73.9730, city: 'New York', country: 'États-Unis', basePrice: 52000000, yieldRate: 0.45, upkeepRate: 0.021 }
     ];
 
     const PASSPORT_MILESTONES = [
@@ -929,30 +938,75 @@
         requestAnimationFrame(loop);
       }
 
+      getTodayDayKey() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      getNextMidnightMs() {
+        const d = new Date();
+        d.setHours(24, 0, 0, 0);
+        return d.getTime();
+      }
+
       ensureOrderBook() {
-        if (!this.state.orderBook) this.state.orderBook = { discountListings: [], buyoutOffers: [], lastRefreshAt: 0 };
+        const today = this.getTodayDayKey();
+        if (!this.state.orderBook) {
+          this.state.orderBook = {
+            dayKey: today,
+            discountListings: [],
+            buyoutOffers: [],
+            dailyBuyoutGenerated: 0,
+            dailyBuyoutAccepted: 0,
+            dailyDiscountPurchased: 0,
+            lastRefreshAt: 0
+          };
+        }
+        const ob = this.state.orderBook;
+        if (ob.dayKey !== today) {
+          ob.dayKey = today;
+          ob.discountListings = [];
+          ob.buyoutOffers = [];
+          ob.dailyBuyoutGenerated = 0;
+          ob.dailyBuyoutAccepted = 0;
+          ob.dailyDiscountPurchased = 0;
+        }
         const now = Date.now();
-        this.state.orderBook.discountListings = (this.state.orderBook.discountListings || []).filter(x => x.expiresAt > now);
-        this.state.orderBook.buyoutOffers = (this.state.orderBook.buyoutOffers || []).filter(x => x.expiresAt > now);
-        if (this.state.orderBook.discountListings.length === 0 || (now - (this.state.orderBook.lastRefreshAt || 0)) > 180000) {
+        ob.discountListings = (ob.discountListings || []).filter(x => x.expiresAt > now);
+        ob.buyoutOffers = (ob.buyoutOffers || []).filter(x => x.expiresAt > now);
+
+        const maxDiscountsLeft = Math.max(0, 3 - (ob.dailyDiscountPurchased || 0));
+        const needsDiscounts = ob.discountListings.length === 0 && maxDiscountsLeft > 0;
+        const needsBuyout = ob.buyoutOffers.length === 0 && (ob.dailyBuyoutGenerated || 0) < 1 && Object.keys(this.state.portfolio || {}).length > 0;
+
+        if (needsDiscounts || needsBuyout) {
           this.refreshOrderBookOffers(false);
         }
       }
 
       refreshOrderBookOffers(manual = false) {
+        this.ensureOrderBook();
         const now = Date.now();
+        const midnight = this.getNextMidnightMs();
         const ob = this.state.orderBook;
         ob.lastRefreshAt = now;
         ob.discountListings = (ob.discountListings || []).filter(x => x.expiresAt > now);
         ob.buyoutOffers = (ob.buyoutOffers || []).filter(x => x.expiresAt > now);
 
+        const remainingDiscountQuota = Math.max(0, 3 - (ob.dailyDiscountPurchased || 0));
+        if (ob.discountListings.length > remainingDiscountQuota) {
+          ob.discountListings = ob.discountListings.slice(0, remainingDiscountQuota);
+        }
+
         const pool = [...this.realAssets, ...CONGLOMERATE_TARGETS, ...Object.values(this.state.savedAssets || {})]
           .filter(a => a && a.id && a.category !== 'territory' && a.basePrice <= Math.max(25000000, this.getEmpireSummary().netWorth * 40));
         const sellers = INVESTOR_PROFILES.filter(p => p.tier === 'player' || p.tier === 'billionaire');
 
-        while (ob.discountListings.length < 4 && pool.length > 0) {
+        let attempts = 0;
+        while (ob.discountListings.length < remainingDiscountQuota && pool.length > 0 && attempts < 30) {
+          attempts++;
           const target = pool[Math.floor(Math.random() * pool.length)];
-          if (ob.discountListings.some(d => d.assetId === target.id)) break;
+          if (ob.discountListings.some(d => d.assetId === target.id)) continue;
           this.state.savedAssets[target.id] = target;
           const fin = this.getAssetFinances(target);
           if (fin.availableShares < 5) continue;
@@ -976,22 +1030,20 @@
             discountPct,
             normalTotalCost: fin.rawSharePrice * lotShares,
             totalLotCost,
-            expiresAt: now + (4 + Math.floor(Math.random() * 5)) * 60 * 1000
+            expiresAt: midnight
           });
         }
 
+        // Maximum 1 buyout offer (+30%) generated per day
         const ownedIds = Object.keys(this.state.portfolio);
-        if (ownedIds.length > 0 && ob.buyoutOffers.length < 3) {
+        if (ownedIds.length > 0 && ob.buyoutOffers.length === 0 && (ob.dailyBuyoutGenerated || 0) < 1) {
           const sortedOwned = ownedIds
             .map(id => ({ id, asset: this.getAssetById(id), owned: this.state.portfolio[id] }))
             .filter(x => x.asset && x.owned && x.owned.shares >= 1)
             .sort((a, b) => this.getAssetFinances(b.asset).myNetPerHour - this.getAssetFinances(a.asset).myNetPerHour);
 
-          for (const item of sortedOwned) {
-            if (ob.buyoutOffers.length >= 3) break;
-            if (ob.buyoutOffers.some(o => o.assetId === item.id)) continue;
-            if (!manual && Math.random() > 0.65) continue;
-
+          if (sortedOwned.length > 0) {
+            const item = sortedOwned[0];
             const buyers = INVESTOR_PROFILES.filter(p => p.tier === 'billionaire');
             const buyer = buyers[Math.floor(Math.random() * buyers.length)];
             const fin = this.getAssetFinances(item.asset);
@@ -1009,47 +1061,53 @@
               shares: qtyOffered,
               marketValue: fin.rawSharePrice * qtyOffered,
               offerPrice,
-              expiresAt: now + 5 * 60 * 1000
+              expiresAt: midnight
             });
+            ob.dailyBuyoutGenerated = 1;
           }
         }
 
         this.saveState();
         if (this.activeTab === 'empire' && this.empireSubTab === 'orderbook') this.renderOrderBook();
         if (manual) {
-          sound.coin();
-          this.toast('📉 Carnet d’ordres actualisé', 'Nouveaux ordres IA et offres de rachat chargés.', 'info');
+          if (remainingDiscountQuota === 0) {
+            this.toast('⏳ Quota quotidien atteint', 'Vous avez déjà acheté vos 3 lots au rabais aujourd’hui. Revenez demain !', 'warn');
+          } else {
+            sound.coin();
+            this.toast('📉 Ventes flash actualisées', `${remainingDiscountQuota} achat(s) au rabais restant(s) aujourd’hui.`, 'info');
+          }
         }
       }
 
       buyDiscountLot(listingId) {
-        const idx = (this.state.orderBook?.discountListings || []).findIndex(x => x.id === listingId);
+        this.ensureOrderBook();
+        const ob = this.state.orderBook;
+        if ((ob.dailyDiscountPurchased || 0) >= 3) {
+          sound.warn();
+          this.toast('⏳ Limite quotidienne atteinte', 'Maximum 3 actifs au rabais par jour. Revenez demain !', 'warn');
+          return;
+        }
+        const idx = (ob.discountListings || []).findIndex(x => x.id === listingId);
         if (idx < 0) return;
-        const lot = this.state.orderBook.discountListings[idx];
+        const lot = ob.discountListings[idx];
         const asset = this.getAssetById(lot.assetId);
         if (!asset) return;
-
-        const existing = this.state.portfolio[lot.assetId];
-        if (!existing && Object.keys(this.state.portfolio).length >= this.getMaxPropertySlots()) {
-          sound.warn();
-          this.toast('📦 Emplacements pleins', 'Améliorez Magnat d’Expansion dans Talents.', 'warn');
-          return;
-        }
-        if (this.state.player.cash < lot.totalLotCost) {
-          sound.warn();
-          this.toast('💸 Cash insuffisant', `Il faut ${fmtMoney(lot.totalLotCost)} pour ce lot.`, 'warn');
-          return;
-        }
 
         const fin = this.getAssetFinances(asset);
         const qty = Math.min(fin.availableShares, lot.shares);
         if (qty <= 0) {
-          this.state.orderBook.discountListings.splice(idx, 1);
+          ob.discountListings.splice(idx, 1);
           this.renderOrderBook();
           return;
         }
 
         const finalCost = Math.round((lot.totalLotCost / lot.shares) * qty);
+        if (this.state.player.cash < finalCost) {
+          sound.warn();
+          this.toast('💸 Trésorerie insuffisante', `Il vous manque ${fmtMoney(finalCost - this.state.player.cash)}.`, 'warn');
+          return;
+        }
+
         this.state.player.cash -= finalCost;
         this.state.savedAssets[asset.id] = asset;
         if (!this.state.portfolio[asset.id]) {
@@ -1060,7 +1118,13 @@
         }
         if (this.state.portfolio[asset.id].shares >= TOTAL_SHARES) this.state.portfolio[asset.id].soleOwner = true;
 
-        this.state.orderBook.discountListings.splice(idx, 1);
+        ob.dailyDiscountPurchased = (ob.dailyDiscountPurchased || 0) + 1;
+        ob.discountListings.splice(idx, 1);
+        const remQuota = Math.max(0, 3 - ob.dailyDiscountPurchased);
+        if (ob.discountListings.length > remQuota) {
+          ob.discountListings = ob.discountListings.slice(0, remQuota);
+        }
+
         this.stampPassportLocation(asset.cityName || this.state.player.cityName, asset.countryName || this.state.player.countryName);
         this.advanceQuest('q_buy', qty);
         this.addXP(Math.max(15, Math.round(finalCost / 6000)));
@@ -1068,17 +1132,19 @@
         sound.buy();
         this.saveState();
         this.renderAll();
-        this.toast('📉 Lot à prix cassé acquis !', `+${qty} parts de ${asset.name} avec -${lot.discountPct}% de remise !`, 'gold');
+        this.toast('📉 Lot à prix cassé acquis !', `+${qty} parts de ${asset.name} (-${lot.discountPct}%). ${remQuota}/3 restant(s) aujourd’hui.`, 'gold');
       }
 
       acceptBuyoutOffer(offerId) {
-        const idx = (this.state.orderBook?.buyoutOffers || []).findIndex(x => x.id === offerId);
+        this.ensureOrderBook();
+        const ob = this.state.orderBook;
+        const idx = (ob.buyoutOffers || []).findIndex(x => x.id === offerId);
         if (idx < 0) return;
-        const offer = this.state.orderBook.buyoutOffers[idx];
+        const offer = ob.buyoutOffers[idx];
         const owned = this.state.portfolio[offer.assetId];
         const asset = this.getAssetById(offer.assetId);
         if (!owned || !asset || owned.shares < offer.shares) {
-          this.state.orderBook.buyoutOffers.splice(idx, 1);
+          ob.buyoutOffers.splice(idx, 1);
           this.renderOrderBook();
           return;
         }
@@ -1093,22 +1159,25 @@
         if (existingHolder) existingHolder.shares += offer.shares;
         else holders.push({ investorId: offer.buyerId, name: offer.buyerName, avatar: offer.buyerAvatar, tier: 'billionaire', shares: offer.shares });
 
-        this.state.orderBook.buyoutOffers.splice(idx, 1);
+        ob.dailyBuyoutAccepted = 1;
+        ob.buyoutOffers = [];
         this.addXP(Math.max(20, Math.round(offer.offerPrice / 7000)));
         this.recordWealthSnapshot(true);
         sound.coin();
         this.saveState();
         this.renderAll();
-        this.toast('💎 Offre +30% Acceptée !', `${offer.buyerName} vous a racheté ${offer.shares} parts pour ${fmtMoney(offer.offerPrice)} !`, 'gold');
+        this.toast('💎 Offre du jour +30% Acceptée !', `${offer.buyerName} vous a racheté ${offer.shares} parts pour ${fmtMoney(offer.offerPrice)} !`, 'gold');
       }
 
       declineBuyoutOffer(offerId) {
-        const idx = (this.state.orderBook?.buyoutOffers || []).findIndex(x => x.id === offerId);
+        this.ensureOrderBook();
+        const ob = this.state.orderBook;
+        const idx = (ob.buyoutOffers || []).findIndex(x => x.id === offerId);
         if (idx < 0) return;
-        this.state.orderBook.buyoutOffers.splice(idx, 1);
+        ob.buyoutOffers.splice(idx, 1);
         this.saveState();
         this.renderOrderBook();
-        this.toast('Offre déclinée', 'Vous conservez vos parts dans votre portefeuille.', 'info');
+        this.toast('Offre déclinée', 'Vous conservez vos parts. Prochaine offre de rachat demain !', 'info');
       }
 
       renderOrderBook() {
@@ -1120,22 +1189,30 @@
         if (!headerCard || !buyoutCont || !discCont) return;
 
         const now = Date.now();
-        const buyouts = this.state.orderBook.buyoutOffers || [];
-        const discounts = this.state.orderBook.discountListings || [];
-        if (countBadge) countBadge.textContent = `${buyouts.length} offre${buyouts.length > 1 ? 's' : ''}`;
+        const ob = this.state.orderBook;
+        const buyouts = ob.buyoutOffers || [];
+        const discounts = ob.discountListings || [];
+        const usedDiscounts = ob.dailyDiscountPurchased || 0;
+        const remDiscounts = Math.max(0, 3 - usedDiscounts);
+        const usedBuyout = (ob.dailyBuyoutGenerated || 0) >= 1;
+
+        if (countBadge) countBadge.textContent = usedBuyout && buyouts.length === 0 ? '0/1 aujourd’hui' : `${buyouts.length}/1 aujourd’hui`;
 
         headerCard.innerHTML = `
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 class="text-base sm:text-lg font-extrabold text-white">📉 Bourse Secondaire &amp; Carnets d’Ordres Dynamiques</h2>
-              <p class="text-xs text-slate-300 mt-0.5">Profitez des liquidations des investisseurs IA (<strong>-15 % à -35 %</strong>) ou cédez vos biens les plus rentables aux milliardaires avec une <strong>prime de +30 %</strong>.</p>
+              <h2 class="text-base sm:text-lg font-extrabold text-white">📉 Bourse Secondaire &amp; Offres Quotidiennes</h2>
+              <p class="text-xs text-slate-300 mt-0.5"><strong>1 offre de rachat (+30 %)</strong> par jour et jusqu’à <strong>3 achats au rabais (-15 % à -35 %)</strong> par jour.</p>
             </div>
-            <span class="px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-xs font-extrabold">${discounts.length} ventes flash</span>
+            <div class="flex items-center gap-2">
+              <span class="px-3 py-1.5 rounded-xl bg-amber-400/15 border border-amber-400/35 text-amber-300 text-xs font-extrabold">💎 Rachat : ${buyouts.length > 0 ? '1 dispo' : '0/1'}</span>
+              <span class="px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-xs font-extrabold">📉 Rabais : ${remDiscounts}/3</span>
+            </div>
           </div>
         `;
 
         buyoutCont.innerHTML = buyouts.length === 0
-          ? `<div class="col-span-full glass-card rounded-3xl p-4 text-xs text-slate-400">Aucune offre de rachat spontanée en attente. Développez des biens rentables pour attirer les milliardaires !</div>`
+          ? `<div class="col-span-full glass-card rounded-3xl p-4 text-xs text-slate-400">${usedBuyout ? '✅ L’offre de rachat quotidienne (+30 %) a déjà été utilisée ou déclinée aujourd’hui. Revenez demain !' : 'Aucune offre de rachat en attente. Achetez un bien pour recevoir votre offre quotidienne (+30 %) !'}</div>`
           : buyouts.map(o => {
             const remSec = Math.max(0, (o.expiresAt - now) / 1000);
             return `<div class="gold-card rounded-3xl p-4 flex flex-col justify-between gap-3">
@@ -1145,7 +1222,7 @@
                   <div class="min-w-0">
                     <div class="flex items-center gap-1.5 flex-wrap">
                       <span class="text-sm font-extrabold text-white truncate">${o.assetName}</span>
-                      <span class="px-1.5 py-0.5 rounded-md gold-gradient-bg text-slate-950 text-[9px] font-extrabold">+30% PRIME</span>
+                      <span class="px-1.5 py-0.5 rounded-md gold-gradient-bg text-slate-950 text-[9px] font-extrabold">+30% OFFRE DU JOUR</span>
                     </div>
                     <div class="text-xs text-amber-300 font-bold mt-0.5">${o.buyerAvatar} ${o.buyerName} veut racheter <strong>${o.shares} parts</strong></div>
                     <div class="text-[10px] text-slate-400 mt-0.5">Valeur marché : <span class="font-mono-num line-through">${fmtMoney(o.marketValue)}</span> • Expire dans <span class="font-mono-num text-white">${fmtTime(remSec)}</span></div>
@@ -1160,33 +1237,31 @@
             </div>`;
           }).join('');
 
-        discCont.innerHTML = discounts.length === 0
-          ? `<div class="col-span-full glass-card rounded-3xl p-4 text-xs text-slate-400">Aucun lot à prix cassé disponible en ce moment.</div>`
-          : discounts.map(d => {
-            const remSec = Math.max(0, (d.expiresAt - now) / 1000);
-            return `<div class="glass-card glass-card-interactive rounded-3xl p-4 flex flex-col justify-between gap-3">
-              <div class="flex items-start justify-between gap-2.5">
-                <div class="flex items-center gap-3 min-w-0">
-                  <div class="w-12 h-12 rounded-2xl bg-[#050914] border border-emerald-400/35 flex items-center justify-center text-2xl shrink-0">${d.assetIcon}</div>
-                  <div class="min-w-0">
-                    <div class="flex items-center gap-1.5 flex-wrap">
-                      <span class="text-sm font-extrabold text-white truncate">${d.assetName}</span>
-                      <span class="px-1.5 py-0.5 rounded-md bg-emerald-500/25 border border-emerald-400/40 text-emerald-300 text-[9px] font-extrabold">-${d.discountPct}% SOLDES</span>
+        discCont.innerHTML = remDiscounts === 0
+          ? `<div class="col-span-full glass-card rounded-3xl p-4 text-xs text-emerald-300">✅ Vous avez acheté vos <strong>3 actifs au rabais</strong> du jour ! De nouvelles opportunités apparaîtront demain.</div>`
+          : (discounts.length === 0
+            ? `<div class="col-span-full glass-card rounded-3xl p-4 text-xs text-slate-400">Aucun lot à prix cassé disponible en ce moment.</div>`
+            : discounts.map(d => {
+              const remSec = Math.max(0, (d.expiresAt - now) / 1000);
+              return `<div class="glass-card glass-card-interactive rounded-3xl p-4 flex flex-col justify-between gap-3">
+                <div class="flex items-start justify-between gap-2.5">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-12 h-12 rounded-2xl bg-[#050914] border border-emerald-400/35 flex items-center justify-center text-2xl shrink-0">${d.assetIcon}</div>
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="text-sm font-extrabold text-white truncate">${d.assetName}</span>
+                        <span class="px-1.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 text-[9px] font-extrabold">-${d.discountPct}%</span>
+                      </div>
+                      <div class="text-[11px] text-slate-300 mt-0.5">${d.sellerAvatar} ${d.sellerName} • <em>${d.reason}</em></div>
+                      <div class="text-[10px] text-slate-400 mt-0.5">Valeur normale : <span class="font-mono-num line-through">${fmtMoney(d.normalTotalCost)}</span> • Expire dans <span class="font-mono-num text-white">${fmtTime(remSec)}</span></div>
                     </div>
-                    <div class="text-[11px] text-slate-300 mt-0.5">${d.sellerAvatar} ${d.sellerName} vend <strong>${d.shares} parts</strong></div>
-                    <div class="text-[10px] text-slate-400 mt-0.5">${d.reason} • <span class="font-mono-num text-amber-300">${fmtTime(remSec)}</span></div>
                   </div>
                 </div>
-                <div class="text-right shrink-0">
-                  <div class="font-mono-num text-sm font-extrabold text-emerald-400">${fmtMoney(d.totalLotCost)}</div>
-                  <div class="font-mono-num text-[10px] text-slate-500 line-through">${fmtMoney(d.normalTotalCost)}</div>
-                </div>
-              </div>
-              <button onclick="game.buyDiscountLot('${d.id}')" class="w-full py-2.5 rounded-2xl btn-emerald text-xs cursor-pointer">
-                Acheter le lot de ${d.shares} parts (<span class="font-mono-num">${fmtMoney(d.totalLotCost)}</span>)
-              </button>
-            </div>`;
-          }).join('');
+                <button onclick="game.buyDiscountLot('${d.id}')" class="w-full py-2.5 rounded-2xl btn-emerald text-xs font-extrabold cursor-pointer">
+                  Acheter ${d.shares} parts (<span class="font-mono-num">${fmtMoney(d.totalLotCost)}</span>)
+                </button>
+              </div>`;
+            }).join(''));
       }
 
       getCurrentLeague() {
@@ -1220,10 +1295,17 @@
 
       checkLeagueSeasonRollover() {
         if (!this.state.league) return;
-        if (Date.now() >= (this.state.league.seasonEndsAt || 0)) this.settleLeagueSeason(false);
+        if (Date.now() >= (this.state.league.seasonEndsAt || 0)) this.settleLeagueSeason(true);
       }
 
-      settleLeagueSeason() {
+      settleLeagueSeason(isAutoRollover = false) {
+        const now = Date.now();
+        const seasonEndsAt = this.state.league?.seasonEndsAt || 0;
+        if (!isAutoRollover && now < seasonEndsAt) {
+          sound.warn();
+          this.toast('⏳ Récompense hebdomadaire verrouillée', `Disponible à la fin de la semaine dans ${fmtTime((seasonEndsAt - now) / 1000)}.`, 'warn');
+          return;
+        }
         const { idx } = this.getCurrentLeague();
         const board = this.getLeagueLeaderboard();
         const playerRank = board.findIndex(r => r.isPlayer) + 1;
@@ -1288,7 +1370,10 @@
                   <p class="text-xs text-slate-300 mt-0.5">Top 3 promus en fin de semaine • Coffre : <strong class="text-amber-300">+${tier.rewardCoins} 🪙</strong>, titre <strong>« ${tier.exclusiveTitle} »</strong> &amp; <strong class="text-emerald-400">+${fmtMoney(tier.cashCapBonus)}</strong> de plafond permanent.</p>
                 </div>
               </div>
-              <button onclick="game.settleLeagueSeason()" class="px-3.5 py-2.5 rounded-2xl btn-gold text-xs cursor-pointer shrink-0">🎁 Clôturer &amp; Réclamer</button>
+              ${remSec <= 0
+                ? `<button onclick="game.settleLeagueSeason(false)" class="px-3.5 py-2.5 rounded-2xl btn-gold text-xs cursor-pointer shrink-0 animate-pulse">🎁 Réclamer la récompense</button>`
+                : `<button disabled class="px-3.5 py-2.5 rounded-2xl btn-glass text-xs text-slate-400 opacity-75 cursor-not-allowed shrink-0">⏳ Coffre dans ${fmtTime(remSec)}</button>`
+              }
             </div>
             <div class="grid grid-cols-3 gap-2.5 text-center">
               <div class="lux-input rounded-2xl p-2.5">
@@ -1656,9 +1741,28 @@
         const timeStr = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
         this.state.marketActivityFeed.unshift({ avatar: investor.avatar, name: investor.name, text: `a acquis +${qty} parts de ${target.name}`, time: timeStr });
         if (this.state.marketActivityFeed.length > 15) this.state.marketActivityFeed = this.state.marketActivityFeed.slice(0, 15);
+        // Rival AI investors also bid on public auctions up to 88% of market value
+        if (this.state.auctions?.lots?.length && Math.random() < 0.35) {
+          const lot = this.state.auctions.lots[Math.floor(Math.random() * this.state.auctions.lots.length)];
+          const marketVal = lot.marketValue || Math.round((lot.asset.basePrice / TOTAL_SHARES) * lot.shares);
+          const step = Math.max(500, Math.round(lot.currentBid * 0.06));
+          const nextBid = lot.currentBid + step;
+          if (nextBid <= marketVal * 0.88 && Math.random() < 0.45) {
+            const rival = INVESTOR_PROFILES[Math.floor(Math.random() * INVESTOR_PROFILES.length)];
+            if (lot.isPlayerLeading) {
+              this.state.player.cash += lot.currentBid;
+              this.toast('⚠️ Surenchère IA !', `${rival.name} a surenchéri à ${fmtMoney(nextBid)} sur ${lot.asset.name} (mise remboursée).`, 'warn');
+            }
+            lot.currentBid = nextBid;
+            lot.highestBidder = `${rival.avatar} ${rival.name}`;
+            lot.isPlayerLeading = false;
+          }
+        }
+
         this.saveState();
         if (this.activeTab === 'nearby') this.renderAssetList();
         if (this.activeTab === 'empire' && this.empireSubTab === 'conglomerate') this.renderConglomerate();
+        if (this.activeTab === 'empire' && this.empireSubTab === 'auctions') this.renderAuctions();
       }
 
       openProfileModal() {
@@ -2049,21 +2153,57 @@
         this.toast('✅ Prêt Soldé !', `${loan.name} intégralement remboursé.`, 'success');
       }
 
-      ensureAuctionLots() {
+      ensureAuctionLots(forceReset = false) {
         const now = Date.now();
-        if (this.state.auctions?.cycleEndsAt > now && Array.isArray(this.state.auctions.lots) && this.state.auctions.lots.length > 0) return;
-        const shuffled = [...AUCTION_CATALOG].sort(() => Math.random() - 0.5).slice(0, 3);
+        if (!forceReset && this.state.auctions?.cycleEndsAt > now && Array.isArray(this.state.auctions.lots) && this.state.auctions.lots.length > 0) {
+          // Migrate legacy huge lots (> 1M€ starting bid) automatically so existing players immediately get accessible Landlord-style lots
+          const hasLegacyExpensiveOnly = this.state.auctions.lots.every(l => l.currentBid > 1000000 && !l.isPlayerLeading);
+          if (!hasLegacyExpensiveOnly) return;
+        }
+
         const endsAt = now + AUCTION_CYCLE_MS;
-        const billionaires = INVESTOR_PROFILES.filter(p => p.tier === 'billionaire');
+        const allInvestors = INVESTOR_PROFILES;
+
+        // Build 3 accessible tiers like Landlord Tycoon:
+        // Lot 1: Local / Accessible (~15 000 € - 60 000 €) using real nearby assets or affordable catalog
+        const localCandidates = (this.realAssets || []).filter(a => a && a.category !== 'territory' && a.basePrice <= 6000000);
+        const affordableCat = AUCTION_CATALOG.filter(a => a.basePrice <= 4000000);
+        const tier1Pool = localCandidates.length > 0 ? localCandidates : affordableCat;
+        const item1 = tier1Pool[Math.floor(Math.random() * tier1Pool.length)];
+
+        // Lot 2: Mid-tier city/national (~60 000 € - 250 000 €)
+        const midPool = AUCTION_CATALOG.filter(a => a.basePrice >= 2000000 && a.basePrice <= 15000000 && a.id !== item1.id);
+        const item2 = (midPool.length > 0 ? midPool : AUCTION_CATALOG)[Math.floor(Math.random() * (midPool.length || AUCTION_CATALOG.length))];
+
+        // Lot 3: Prestige landmark fractional lot (~200 000 € - 650 000 €)
+        const prestigePool = AUCTION_CATALOG.filter(a => a.basePrice >= 25000000 && a.id !== item1.id && a.id !== item2.id);
+        const item3 = (prestigePool.length > 0 ? prestigePool : AUCTION_CATALOG)[Math.floor(Math.random() * (prestigePool.length || AUCTION_CATALOG.length))];
+
+        const configs = [
+          { item: item1, shares: 25, tierLabel: '🏘️ Lot Quartier (2,5%)' },
+          { item: item2, shares: 20, tierLabel: '🏙️ Lot Métropole (2,0%)' },
+          { item: item3, shares: 10, tierLabel: '🌍 Lot Prestige (1,0%)' }
+        ];
+
         this.state.auctions = {
           cycleEndsAt: endsAt,
-          lots: shuffled.map((item, i) => {
-            const rival = billionaires[(i + hashString(item.id)) % billionaires.length];
+          lots: configs.map((cfg, i) => {
+            const rival = allInvestors[(i + hashString(cfg.item.id + now)) % allInvestors.length];
+            const marketVal = Math.round((cfg.item.basePrice / TOTAL_SHARES) * cfg.shares);
+            // Start bidding at 45% of market value so everyone can enter and fight for a bargain!
+            const startBid = Math.max(2500, Math.round(marketVal * 0.45));
             return {
               lotId: `lot_${now}_${i}`,
-              asset: item,
-              shares: 100,
-              currentBid: Math.round((item.basePrice / TOTAL_SHARES) * 100 * 0.85),
+              tierLabel: cfg.tierLabel,
+              asset: {
+                ...cfg.item,
+                city: cfg.item.city || cfg.item.cityName || this.state.player.cityName || 'Paris',
+                country: cfg.item.country || cfg.item.countryName || this.state.player.countryName || 'France'
+              },
+              shares: cfg.shares,
+              marketValue: marketVal,
+              currentBid: startBid,
+              bidCount: 1,
               highestBidder: `${rival.avatar} ${rival.name}`,
               isPlayerLeading: false,
               expiresAt: endsAt
@@ -2077,7 +2217,9 @@
         this.ensureAuctionLots();
         const lot = this.state.auctions.lots.find(l => l.lotId === lotId);
         if (!lot) return;
-        const nextBid = Math.round(lot.currentBid * 1.12);
+        // Reasonable 6% bid increment (minimum +500 €) just like Landlord Tycoon
+        const step = Math.max(500, Math.round(lot.currentBid * 0.06));
+        const nextBid = lot.currentBid + step;
         if (this.state.player.cash < nextBid) {
           sound.warn();
           this.toast('💸 Cash insuffisant', `Enchère requise : ${fmtMoney(nextBid)}.`, 'warn');
@@ -2086,7 +2228,8 @@
         if (lot.isPlayerLeading) this.state.player.cash += lot.currentBid;
         this.state.player.cash -= nextBid;
         lot.currentBid = nextBid;
-        lot.highestBidder = this.state.player.name || 'Magnat';
+        lot.bidCount = (lot.bidCount || 1) + 1;
+        lot.highestBidder = `👑 ${this.state.player.name || 'Magnat'}`;
         lot.isPlayerLeading = true;
         sound.coin();
         this.saveState();
@@ -2111,7 +2254,7 @@
             this.toast('🏆 Enchère Remportée !', `+${granted} parts de ${a.name} livrées dans votre portefeuille !`, 'gold');
           }
         }
-        this.ensureAuctionLots();
+        this.ensureAuctionLots(true);
         this.recordWealthSnapshot(true);
         this.saveState();
         this.renderAll();
@@ -2126,8 +2269,8 @@
           headerCard.innerHTML = `
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 class="text-base sm:text-lg font-extrabold text-white">🔨 Salle des Ventes &amp; Enchères Mondiales</h2>
-                <p class="text-xs text-slate-300">Misez face aux plus grandes fortunes mondiales sur des blocs exclusifs de <strong>100 parts (10%)</strong>.</p>
+                <h2 class="text-base sm:text-lg font-extrabold text-white">🔨 Salle des Ventes &amp; Enchères Publiques</h2>
+                <p class="text-xs text-slate-300">Mises de départ à <strong>-55 % sous la cote</strong> avec paliers de <strong>+6 %</strong> : investissez dès le début de partie comme dans Landlord Tycoon.</p>
               </div>
               <span class="font-mono-num px-3.5 py-2 rounded-2xl bg-amber-400/20 border border-amber-400/45 text-amber-300 font-extrabold text-xs">
                 ⏳ Clôture : <span id="auctionsCountdownTimer">${fmtTime(remSec)}</span>
@@ -2137,22 +2280,29 @@
         }
         if (grid) {
           grid.innerHTML = this.state.auctions.lots.map(lot => {
-            const nextBid = Math.round(lot.currentBid * 1.12);
+            const step = Math.max(500, Math.round(lot.currentBid * 0.06));
+            const nextBid = lot.currentBid + step;
+            const marketVal = lot.marketValue || Math.round((lot.asset.basePrice / TOTAL_SHARES) * lot.shares);
+            const discountPct = Math.round((1 - (nextBid / Math.max(1, marketVal))) * 100);
             return `<div class="${lot.isPlayerLeading ? 'gold-card' : 'glass-card glass-card-interactive'} rounded-3xl p-4 flex flex-col justify-between gap-3">
               <div class="flex items-start gap-3">
                 <div class="w-12 h-12 rounded-2xl bg-[#050914] border border-white/10 flex items-center justify-center text-2xl shrink-0">${lot.asset.icon}</div>
                 <div class="min-w-0">
                   <div class="text-sm font-extrabold text-white truncate">${lot.asset.name}</div>
                   <div class="text-[11px] text-slate-400 truncate">${lot.asset.categoryLabel}</div>
-                  <span class="inline-block mt-1.5 px-2 py-0.5 rounded-md bg-amber-400/20 text-amber-300 text-[9px] font-extrabold">LOT DE 100 PARTS (10%)</span>
+                  <div class="flex items-center gap-1.5 flex-wrap mt-1.5">
+                    <span class="px-2 py-0.5 rounded-md bg-amber-400/20 text-amber-300 text-[9px] font-extrabold">${lot.shares} PARTS (${(lot.shares / 10).toFixed(1)}%)</span>
+                    ${discountPct > 0 ? `<span class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 text-[9px] font-extrabold">-${discountPct}% vs cote</span>` : ''}
+                  </div>
                 </div>
               </div>
               <div class="lux-input rounded-2xl p-3 space-y-1 text-xs">
-                <div class="flex justify-between"><span class="text-slate-400">Offre actuelle :</span><strong class="font-mono-num text-white">${fmtMoney(lot.currentBid)}</strong></div>
+                <div class="flex justify-between"><span class="text-slate-400">Valeur marché :</span><span class="font-mono-num text-slate-300">${fmtMoney(marketVal)}</span></div>
+                <div class="flex justify-between"><span class="text-slate-400">Enchère actuelle :</span><strong class="font-mono-num text-white">${fmtMoney(lot.currentBid)}</strong></div>
                 <div class="flex justify-between"><span class="text-slate-400">En tête :</span><strong class="${lot.isPlayerLeading ? 'text-emerald-400' : 'text-sky-300'}">${lot.highestBidder}</strong></div>
               </div>
               <button onclick="game.placeAuctionBid('${lot.lotId}')" class="w-full py-2.5 rounded-2xl text-xs cursor-pointer ${lot.isPlayerLeading ? 'btn-emerald' : 'btn-gold'}">
-                Surenchérir (<span class="font-mono-num">${fmtMoney(nextBid)}</span>)
+                ${lot.isPlayerLeading ? '✅ En tête • Surenchérir' : '🔨 Enchérir'} (<span class="font-mono-num">${fmtMoney(nextBid)}</span>)
               </button>
             </div>`;
           }).join('');
@@ -2492,14 +2642,14 @@
         const city = cityName || 'Centre';
         const country = countryName || 'Monde';
         const templates = [
-          { name: `Boulangerie du ${city}`, icon: '🥖', cat: 'retail', label: 'Boulangerie & Pâtisserie', price: 1425000, y: 0.155, dLat: 0.0018, dLon: 0.0022 },
-          { name: `Brasserie de la Place (${city})`, icon: '🍽️', cat: 'retail', label: 'Restaurant', price: 2200000, y: 0.15, dLat: -0.0021, dLon: 0.0015 },
-          { name: `Pharmacie Centrale ${city}`, icon: '💊', cat: 'retail', label: 'Pharmacie', price: 3450000, y: 0.145, dLat: 0.0026, dLon: -0.0019 },
-          { name: `Supermarché Express ${city}`, icon: '🛒', cat: 'retail', label: 'Supermarché & Galerie', price: 7250000, y: 0.145, dLat: -0.0032, dLon: -0.0024 },
-          { name: `Café des Arts — ${city}`, icon: '☕', cat: 'retail', label: 'Café & Brasserie', price: 1650000, y: 0.15, dLat: 0.0011, dLon: -0.0031 },
-          { name: `Parc Municipal de ${city}`, icon: '🗿', cat: 'landmark', label: 'Parc & Monument', price: 16000000, y: 0.125, dLat: -0.0041, dLon: 0.0035 },
-          { name: `Avenue Principale de ${city}`, icon: '🛣️', cat: 'street', label: 'Rue & Avenue', price: 4600000, y: 0.135, dLat: 0.0038, dLon: 0.0029 },
-          { name: `Agence Bancaire ${city}`, icon: '🏦', cat: 'retail', label: 'Agence Bancaire', price: 4900000, y: 0.14, dLat: -0.0014, dLon: -0.0042 }
+          { name: `Boulangerie du ${city}`, icon: '🥖', cat: 'retail', label: 'Boulangerie & Pâtisserie', price: 1425000, y: 0.388, dLat: 0.0018, dLon: 0.0022 },
+          { name: `Brasserie de la Place (${city})`, icon: '🍽️', cat: 'retail', label: 'Restaurant', price: 2200000, y: 0.375, dLat: -0.0021, dLon: 0.0015 },
+          { name: `Pharmacie Centrale ${city}`, icon: '💊', cat: 'retail', label: 'Pharmacie', price: 3450000, y: 0.362, dLat: 0.0026, dLon: -0.0019 },
+          { name: `Supermarché Express ${city}`, icon: '🛒', cat: 'retail', label: 'Supermarché & Galerie', price: 7250000, y: 0.362, dLat: -0.0032, dLon: -0.0024 },
+          { name: `Café des Arts — ${city}`, icon: '☕', cat: 'retail', label: 'Café & Brasserie', price: 1650000, y: 0.375, dLat: 0.0011, dLon: -0.0031 },
+          { name: `Parc Municipal de ${city}`, icon: '🗿', cat: 'landmark', label: 'Parc & Monument', price: 16000000, y: 0.312, dLat: -0.0041, dLon: 0.0035 },
+          { name: `Avenue Principale de ${city}`, icon: '🛣️', cat: 'street', label: 'Rue & Avenue', price: 4600000, y: 0.338, dLat: 0.0038, dLon: 0.0029 },
+          { name: `Agence Bancaire ${city}`, icon: '🏦', cat: 'retail', label: 'Agence Bancaire', price: 4900000, y: 0.35, dLat: -0.0014, dLon: -0.0042 }
         ];
         return templates.map((t, idx) => ({
           id: `local_${lat.toFixed(3)}_${lon.toFixed(3)}_${idx}`,
@@ -2702,16 +2852,16 @@
       }
 
       classifyOsmTags(tags) {
-        if (tags.highway) return { category: 'street', label: 'Rue & Avenue', icon: '🛣️', basePrice: 4250000, yieldRate: 0.135, upkeepRate: 0.022, stars: 3 };
-        if (tags.leisure || tags.tourism || tags.historic) return { category: 'landmark', label: 'Parc & Monument', icon: '🗿', basePrice: 19000000, yieldRate: 0.125, upkeepRate: 0.020, stars: 4 };
+        if (tags.highway) return { category: 'street', label: 'Rue & Avenue', icon: '🛣️', basePrice: 4250000, yieldRate: 0.338, upkeepRate: 0.022, stars: 3 };
+        if (tags.leisure || tags.tourism || tags.historic) return { category: 'landmark', label: 'Parc & Monument', icon: '🗿', basePrice: 19000000, yieldRate: 0.312, upkeepRate: 0.020, stars: 4 };
         const shop = tags.shop || '', amenity = tags.amenity || '';
-        if (shop === 'supermarket' || shop === 'mall') return { category: 'retail', label: 'Supermarché & Galerie', icon: '🛒', basePrice: 8000000, yieldRate: 0.145, upkeepRate: 0.023, stars: 4 };
-        if (shop === 'bakery' || shop === 'pastry') return { category: 'retail', label: 'Boulangerie & Pâtisserie', icon: '🥖', basePrice: 1400000, yieldRate: 0.155, upkeepRate: 0.024, stars: 3 };
-        if (amenity === 'restaurant' || amenity === 'fast_food') return { category: 'retail', label: 'Restaurant', icon: '🍽️', basePrice: 2100000, yieldRate: 0.15, upkeepRate: 0.024, stars: 3 };
-        if (amenity === 'cafe' || amenity === 'bar') return { category: 'retail', label: 'Café & Brasserie', icon: '☕', basePrice: 1700000, yieldRate: 0.15, upkeepRate: 0.024, stars: 3 };
-        if (amenity === 'pharmacy') return { category: 'retail', label: 'Pharmacie', icon: '💊', basePrice: 3400000, yieldRate: 0.145, upkeepRate: 0.022, stars: 3 };
-        if (amenity === 'bank') return { category: 'retail', label: 'Agence Bancaire', icon: '🏦', basePrice: 4750000, yieldRate: 0.14, upkeepRate: 0.021, stars: 3 };
-        return { category: 'retail', label: 'Commerce Local', icon: '🏪', basePrice: 1600000, yieldRate: 0.145, upkeepRate: 0.024, stars: 2 };
+        if (shop === 'supermarket' || shop === 'mall') return { category: 'retail', label: 'Supermarché & Galerie', icon: '🛒', basePrice: 8000000, yieldRate: 0.362, upkeepRate: 0.023, stars: 4 };
+        if (shop === 'bakery' || shop === 'pastry') return { category: 'retail', label: 'Boulangerie & Pâtisserie', icon: '🥖', basePrice: 1400000, yieldRate: 0.388, upkeepRate: 0.024, stars: 3 };
+        if (amenity === 'restaurant' || amenity === 'fast_food') return { category: 'retail', label: 'Restaurant', icon: '🍽️', basePrice: 2100000, yieldRate: 0.375, upkeepRate: 0.024, stars: 3 };
+        if (amenity === 'cafe' || amenity === 'bar') return { category: 'retail', label: 'Café & Brasserie', icon: '☕', basePrice: 1700000, yieldRate: 0.375, upkeepRate: 0.024, stars: 3 };
+        if (amenity === 'pharmacy') return { category: 'retail', label: 'Pharmacie', icon: '💊', basePrice: 3400000, yieldRate: 0.362, upkeepRate: 0.022, stars: 3 };
+        if (amenity === 'bank') return { category: 'retail', label: 'Agence Bancaire', icon: '🏦', basePrice: 4750000, yieldRate: 0.35, upkeepRate: 0.021, stars: 3 };
+        return { category: 'retail', label: 'Commerce Local', icon: '🏪', basePrice: 1600000, yieldRate: 0.362, upkeepRate: 0.024, stars: 2 };
       }
 
       refreshRealPlacesNow() {
