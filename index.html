@@ -985,7 +985,7 @@
         return d.getTime();
       }
 
-      ensureOrderBook() {
+      normalizeOrderBookState() {
         const today = this.getTodayDayKey();
         if (!this.state.orderBook) {
           this.state.orderBook = {
@@ -1010,7 +1010,11 @@
         const now = Date.now();
         ob.discountListings = (ob.discountListings || []).filter(x => x.expiresAt > now);
         ob.buyoutOffers = (ob.buyoutOffers || []).filter(x => x.expiresAt > now);
+        return ob;
+      }
 
+      ensureOrderBook() {
+        const ob = this.normalizeOrderBookState();
         const maxDiscountsLeft = Math.max(0, 3 - (ob.dailyDiscountPurchased || 0));
         const needsDiscounts = ob.discountListings.length === 0 && maxDiscountsLeft > 0;
         const needsBuyout = ob.buyoutOffers.length === 0 && (ob.dailyBuyoutGenerated || 0) < 1 && Object.keys(this.state.portfolio || {}).length > 0;
@@ -1021,7 +1025,7 @@
       }
 
       refreshOrderBookOffers(manual = false) {
-        this.ensureOrderBook();
+        this.normalizeOrderBookState();
         const now = Date.now();
         const midnight = this.getNextMidnightMs();
         const ob = this.state.orderBook;
