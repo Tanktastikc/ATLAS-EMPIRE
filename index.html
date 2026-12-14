@@ -664,9 +664,9 @@
     ];
 
     const CONSTRUCTION_BLUEPRINTS = [
-      { id: 'mall', name: 'Centre Commercial Prestige', icon: '🏬', categoryLabel: 'Promotion Immobilière • Centre Commercial', landAndBuildCost: 320000, finalValue: 950000, durationMs: 30 * 60 * 1000, durationLabel: '30 min', yieldRate: 3.723, upkeepRate: 0.15, auraBoost: 0.08, speedupCoins: 6 },
-      { id: 'hotel5', name: 'Palace & Hôtel 5 Étoiles', icon: '🏨', categoryLabel: 'Promotion Immobilière • Hôtellerie Luxe', landAndBuildCost: 1450000, finalValue: 4400000, durationMs: 90 * 60 * 1000, durationLabel: '1h 30m', yieldRate: 3.936, upkeepRate: 0.165, auraBoost: 0.12, speedupCoins: 15 },
-      { id: 'skyscraper', name: 'Gratte-Ciel Iconique', icon: '🏙️', categoryLabel: 'Promotion Immobilière • Tour Financière', landAndBuildCost: 5800000, finalValue: 18500000, durationMs: 240 * 60 * 1000, durationLabel: '4h 00m', yieldRate: 4.25, upkeepRate: 0.18, auraBoost: 0.18, speedupCoins: 35 }
+      { id: 'mall', name: 'Centre Commercial Prestige', icon: '🏬', categoryLabel: 'Promotion Immobilière • Centre Commercial', landAndBuildCost: 320000, finalValue: 950000, durationMs: 30 * 60 * 1000, durationLabel: '30 min', yieldRate: 0.8273, upkeepRate: 0.0333, auraBoost: 0.08, speedupCoins: 6 },
+      { id: 'hotel5', name: 'Palace & Hôtel 5 Étoiles', icon: '🏨', categoryLabel: 'Promotion Immobilière • Hôtellerie Luxe', landAndBuildCost: 1450000, finalValue: 4400000, durationMs: 90 * 60 * 1000, durationLabel: '1h 30m', yieldRate: 0.8747, upkeepRate: 0.0367, auraBoost: 0.12, speedupCoins: 15 },
+      { id: 'skyscraper', name: 'Gratte-Ciel Iconique', icon: '🏙️', categoryLabel: 'Promotion Immobilière • Tour Financière', landAndBuildCost: 5800000, finalValue: 18500000, durationMs: 240 * 60 * 1000, durationLabel: '4h 00m', yieldRate: 0.9444, upkeepRate: 0.04, auraBoost: 0.18, speedupCoins: 35 }
     ];
 
     const CITY_VALUATION_CATALOG = {
@@ -702,14 +702,14 @@
       const key = normGeoKey(rawName);
       if (type === 'city') {
         const found = CITY_VALUATION_CATALOG[key];
-        if (found) return { basePrice: found.price, categoryLabel: found.label, icon: '🏙️', yieldRate: 2.805 };
+        if (found) return { basePrice: found.price, categoryLabel: found.label, icon: '🏙️', yieldRate: 0.6233 };
         const h = hashString(key || 'commune');
-        return { basePrice: (95 + (h % 145)) * 1000000, categoryLabel: 'Commune & Agglomération', icon: '🏙️', yieldRate: 2.873 };
+        return { basePrice: (95 + (h % 145)) * 1000000, categoryLabel: 'Commune & Agglomération', icon: '🏙️', yieldRate: 0.6384 };
       } else {
         const found = COUNTRY_VALUATION_CATALOG[key];
-        if (found) return { basePrice: found.price, categoryLabel: found.label, icon: found.icon, yieldRate: 2.652 };
+        if (found) return { basePrice: found.price, categoryLabel: found.label, icon: found.icon, yieldRate: 0.5893 };
         const h = hashString(key || 'pays');
-        return { basePrice: (4500 + (h % 6500)) * 1000000, categoryLabel: 'Pays Souverain', icon: '🌍', yieldRate: 2.72 };
+        return { basePrice: (4500 + (h % 6500)) * 1000000, categoryLabel: 'Pays Souverain', icon: '🌍', yieldRate: 0.6044 };
       }
     }
 
@@ -739,92 +739,92 @@
     ];
 
     const CONGLOMERATE_TARGETS = [
-      { id: 'cong_galeries', name: 'Galeries Lafayette Haussmann', category: 'landmark', categoryLabel: 'Grand Magasin Iconique • Paris', icon: '🛍️', lat: 48.8738, lon: 2.3320, city: 'Paris', country: 'France', basePrice: 12000000, yieldRate: 3.4, upkeepRate: 0.165, minLevel: 2 },
-      { id: 'cong_eiffel', name: 'Tour Eiffel & Champ-de-Mars', category: 'landmark', categoryLabel: 'Monument Mondial • Paris', icon: '🗼', lat: 48.8584, lon: 2.2945, city: 'Paris', country: 'France', basePrice: 35000000, yieldRate: 3.612, upkeepRate: 0.15, minLevel: 4 },
-      { id: 'cong_times_square', name: 'One Times Square Tower', category: 'landmark', categoryLabel: 'Gratte-Ciel Iconique • New York', icon: '🗽', lat: 40.7564, lon: -73.9865, city: 'New York', country: 'États-Unis', basePrice: 85000000, yieldRate: 3.825, upkeepRate: 0.158, minLevel: 7 },
-      { id: 'cong_burj', name: 'Burj Khalifa & Dubai Mall', category: 'landmark', categoryLabel: 'Mégastructure Mondiale • Dubaï', icon: '🏙️', lat: 25.1972, lon: 55.2744, city: 'Dubaï', country: 'Émirats arabes unis', basePrice: 220000000, yieldRate: 4.037, upkeepRate: 0.15, minLevel: 10 }
+      { id: 'cong_galeries', name: 'Galeries Lafayette Haussmann', category: 'landmark', categoryLabel: 'Grand Magasin Iconique • Paris', icon: '🛍️', lat: 48.8738, lon: 2.3320, city: 'Paris', country: 'France', basePrice: 12000000, yieldRate: 0.7556, upkeepRate: 0.0367, minLevel: 2 },
+      { id: 'cong_eiffel', name: 'Tour Eiffel & Champ-de-Mars', category: 'landmark', categoryLabel: 'Monument Mondial • Paris', icon: '🗼', lat: 48.8584, lon: 2.2945, city: 'Paris', country: 'France', basePrice: 35000000, yieldRate: 0.8027, upkeepRate: 0.0333, minLevel: 4 },
+      { id: 'cong_times_square', name: 'One Times Square Tower', category: 'landmark', categoryLabel: 'Gratte-Ciel Iconique • New York', icon: '🗽', lat: 40.7564, lon: -73.9865, city: 'New York', country: 'États-Unis', basePrice: 85000000, yieldRate: 0.85, upkeepRate: 0.0351, minLevel: 7 },
+      { id: 'cong_burj', name: 'Burj Khalifa & Dubai Mall', category: 'landmark', categoryLabel: 'Mégastructure Mondiale • Dubaï', icon: '🏙️', lat: 25.1972, lon: 55.2744, city: 'Dubaï', country: 'Émirats arabes unis', basePrice: 220000000, yieldRate: 0.8971, upkeepRate: 0.0333, minLevel: 10 }
     ];
 
     const PREMIUM_MONUMENTS_CATALOG = [
-      { id: 'prem_ritz', name: 'Hôtel Ritz Place Vendôme', icon: '👑', category: 'landmark', categoryLabel: 'Palace Historique • Paris', lat: 48.8681, lon: 2.3289, city: 'Paris', country: 'France', basePrice: 28000000, yieldRate: 3.57, upkeepRate: 0.15 },
-      { id: 'prem_harrods', name: 'Harrods Knightsbridge', icon: '🏰', category: 'landmark', categoryLabel: 'Temple du Luxe • Londres', lat: 51.4994, lon: -0.1632, city: 'Londres', country: 'Royaume-Uni', basePrice: 32000000, yieldRate: 3.612, upkeepRate: 0.158 },
-      { id: 'prem_ginza', name: 'Ginza Six Flagship', icon: '⛩️', category: 'landmark', categoryLabel: 'Quartier Prestige • Tokyo', lat: 35.6696, lon: 139.7640, city: 'Tokyo', country: 'Japon', basePrice: 36000000, yieldRate: 3.655, upkeepRate: 0.15 },
-      { id: 'prem_casino_mc', name: 'Casino de Monte-Carlo', icon: '🎰', category: 'landmark', categoryLabel: 'Palace Mythique • Monaco', lat: 43.7391, lon: 7.4279, city: 'Monaco', country: 'Monaco', basePrice: 45000000, yieldRate: 3.723, upkeepRate: 0.15 },
-      { id: 'prem_fifth_ave', name: 'Fifth Avenue Flagship', icon: '💎', category: 'landmark', categoryLabel: 'Artère Mondiale • New York', lat: 40.7638, lon: -73.9730, city: 'New York', country: 'États-Unis', basePrice: 52000000, yieldRate: 3.825, upkeepRate: 0.158 },
-      { id: 'prem_colisee', name: 'Palazzo Colosseo Heritage', icon: '🏛️', category: 'landmark', categoryLabel: 'Monument Impérial • Rome', lat: 41.8902, lon: 12.4922, city: 'Rome', country: 'Italie', basePrice: 39000000, yieldRate: 3.68, upkeepRate: 0.15 },
-      { id: 'prem_sagrada', name: 'Passeig de Gràcia Gaudí', icon: '⛪', category: 'landmark', categoryLabel: 'Joyau Architectural • Barcelone', lat: 41.3917, lon: 2.1649, city: 'Barcelone', country: 'Espagne', basePrice: 31000000, yieldRate: 3.60, upkeepRate: 0.152 },
-      { id: 'prem_marina_bay', name: 'Marina Bay SkyPark', icon: '🛸', category: 'landmark', categoryLabel: 'Icône Futuriste • Singapour', lat: 1.2834, lon: 103.8607, city: 'Singapour', country: 'Singapour', basePrice: 64000000, yieldRate: 3.90, upkeepRate: 0.155 },
-      { id: 'prem_opera_sydney', name: 'Sydney Harbour Opera Plaza', icon: '🎭', category: 'landmark', categoryLabel: 'Monument Mondial • Sydney', lat: -33.8568, lon: 151.2153, city: 'Sydney', country: 'Australie', basePrice: 48000000, yieldRate: 3.76, upkeepRate: 0.152 }
+      { id: 'prem_ritz', name: 'Hôtel Ritz Place Vendôme', icon: '👑', category: 'landmark', categoryLabel: 'Palace Historique • Paris', lat: 48.8681, lon: 2.3289, city: 'Paris', country: 'France', basePrice: 28000000, yieldRate: 0.7933, upkeepRate: 0.0333 },
+      { id: 'prem_harrods', name: 'Harrods Knightsbridge', icon: '🏰', category: 'landmark', categoryLabel: 'Temple du Luxe • Londres', lat: 51.4994, lon: -0.1632, city: 'Londres', country: 'Royaume-Uni', basePrice: 32000000, yieldRate: 0.8027, upkeepRate: 0.0351 },
+      { id: 'prem_ginza', name: 'Ginza Six Flagship', icon: '⛩️', category: 'landmark', categoryLabel: 'Quartier Prestige • Tokyo', lat: 35.6696, lon: 139.7640, city: 'Tokyo', country: 'Japon', basePrice: 36000000, yieldRate: 0.8122, upkeepRate: 0.0333 },
+      { id: 'prem_casino_mc', name: 'Casino de Monte-Carlo', icon: '🎰', category: 'landmark', categoryLabel: 'Palace Mythique • Monaco', lat: 43.7391, lon: 7.4279, city: 'Monaco', country: 'Monaco', basePrice: 45000000, yieldRate: 0.8273, upkeepRate: 0.0333 },
+      { id: 'prem_fifth_ave', name: 'Fifth Avenue Flagship', icon: '💎', category: 'landmark', categoryLabel: 'Artère Mondiale • New York', lat: 40.7638, lon: -73.9730, city: 'New York', country: 'États-Unis', basePrice: 52000000, yieldRate: 0.85, upkeepRate: 0.0351 },
+      { id: 'prem_colisee', name: 'Palazzo Colosseo Heritage', icon: '🏛️', category: 'landmark', categoryLabel: 'Monument Impérial • Rome', lat: 41.8902, lon: 12.4922, city: 'Rome', country: 'Italie', basePrice: 39000000, yieldRate: 0.8178, upkeepRate: 0.0333 },
+      { id: 'prem_sagrada', name: 'Passeig de Gràcia Gaudí', icon: '⛪', category: 'landmark', categoryLabel: 'Joyau Architectural • Barcelone', lat: 41.3917, lon: 2.1649, city: 'Barcelone', country: 'Espagne', basePrice: 31000000, yieldRate: 0.8, upkeepRate: 0.0338 },
+      { id: 'prem_marina_bay', name: 'Marina Bay SkyPark', icon: '🛸', category: 'landmark', categoryLabel: 'Icône Futuriste • Singapour', lat: 1.2834, lon: 103.8607, city: 'Singapour', country: 'Singapour', basePrice: 64000000, yieldRate: 0.8667, upkeepRate: 0.0344 },
+      { id: 'prem_opera_sydney', name: 'Sydney Harbour Opera Plaza', icon: '🎭', category: 'landmark', categoryLabel: 'Monument Mondial • Sydney', lat: -33.8568, lon: 151.2153, city: 'Sydney', country: 'Australie', basePrice: 48000000, yieldRate: 0.8356, upkeepRate: 0.0338 }
     ];
 
     const WORLD_STOCK_AUCTION_CATALOG = [
       // Europe
-      { id: 'wsa_boulangerie_paris', name: 'Boulangerie Saint-Germain', icon: '🥖', category: 'retail', categoryLabel: 'Boulangerie • Paris, France', lat: 48.8539, lon: 2.3338, city: 'Paris', country: 'France', basePrice: 1200000, yieldRate: 3.4, upkeepRate: 0.165 },
-      { id: 'wsa_cafe_flore', name: 'Café de Flore', icon: '☕', category: 'retail', categoryLabel: 'Café Historique • Paris, France', lat: 48.8542, lon: 2.3326, city: 'Paris', country: 'France', basePrice: 4800000, yieldRate: 3.48, upkeepRate: 0.16 },
-      { id: 'wsa_galeries_lafayette', name: 'Galeries Lafayette Haussmann', icon: '🛍️', category: 'landmark', categoryLabel: 'Grand Magasin • Paris, France', lat: 48.8738, lon: 2.3320, city: 'Paris', country: 'France', basePrice: 28000000, yieldRate: 3.65, upkeepRate: 0.155 },
-      { id: 'wsa_trattoria_napoli', name: 'Trattoria Via Toledo', icon: '🍕', category: 'retail', categoryLabel: 'Restaurant • Naples, Italie', lat: 40.8418, lon: 14.2489, city: 'Naples', country: 'Italie', basePrice: 1650000, yieldRate: 3.44, upkeepRate: 0.165 },
-      { id: 'wsa_galleria_milano', name: 'Galleria Vittorio Emanuele II', icon: '🏛️', category: 'landmark', categoryLabel: 'Galerie Royale • Milan, Italie', lat: 45.4659, lon: 9.1900, city: 'Milan', country: 'Italie', basePrice: 31000000, yieldRate: 3.68, upkeepRate: 0.152 },
-      { id: 'wsa_gelateria_roma', name: 'Gelateria Piazza Navona', icon: '🍨', category: 'retail', categoryLabel: 'Glacier • Rome, Italie', lat: 41.8992, lon: 12.4731, city: 'Rome', country: 'Italie', basePrice: 1450000, yieldRate: 3.45, upkeepRate: 0.165 },
-      { id: 'wsa_cafe_vienna', name: 'Café Central Wien', icon: '🍰', category: 'retail', categoryLabel: 'Café Viennois • Vienne, Autriche', lat: 48.2103, lon: 16.3654, city: 'Vienne', country: 'Autriche', basePrice: 2800000, yieldRate: 3.42, upkeepRate: 0.16 },
-      { id: 'wsa_pub_dublin', name: 'The Temple Bar Pub', icon: '🍺', category: 'retail', categoryLabel: 'Brasserie • Dublin, Irlande', lat: 53.3455, lon: -6.2642, city: 'Dublin', country: 'Irlande', basePrice: 3400000, yieldRate: 3.45, upkeepRate: 0.16 },
-      { id: 'wsa_borough_london', name: 'Borough Market Hall', icon: '🧀', category: 'retail', categoryLabel: 'Marché Gastronomique • Londres, UK', lat: 51.5055, lon: -0.0910, city: 'Londres', country: 'Royaume-Uni', basePrice: 7200000, yieldRate: 3.52, upkeepRate: 0.158 },
-      { id: 'wsa_shard_london', name: 'The Shard Sky Lounge', icon: '🏙️', category: 'landmark', categoryLabel: 'Gratte-Ciel • Londres, UK', lat: 51.5045, lon: -0.0865, city: 'Londres', country: 'Royaume-Uni', basePrice: 44000000, yieldRate: 3.74, upkeepRate: 0.15 },
-      { id: 'wsa_watch_geneva', name: 'Manufacture Horlogère Genève', icon: '⌚', category: 'retail', categoryLabel: 'Haute Horlogerie • Genève, Suisse', lat: 46.2044, lon: 6.1432, city: 'Genève', country: 'Suisse', basePrice: 8500000, yieldRate: 3.55, upkeepRate: 0.155 },
-      { id: 'wsa_bank_zurich', name: 'Paradeplatz Private Vaults', icon: '🏦', category: 'landmark', categoryLabel: 'Finance • Zurich, Suisse', lat: 47.3697, lon: 8.5389, city: 'Zurich', country: 'Suisse', basePrice: 38000000, yieldRate: 3.70, upkeepRate: 0.15 },
-      { id: 'wsa_boqueria_bcn', name: 'Mercat de la Boqueria', icon: '🥘', category: 'retail', categoryLabel: 'Halles • Barcelone, Espagne', lat: 41.3816, lon: 2.1715, city: 'Barcelone', country: 'Espagne', basePrice: 4200000, yieldRate: 3.48, upkeepRate: 0.16 },
-      { id: 'wsa_bernabeu_madrid', name: 'Plaza Cibeles Business Tower', icon: '🏢', category: 'landmark', categoryLabel: 'Bureaux • Madrid, Espagne', lat: 40.4192, lon: -3.6931, city: 'Madrid', country: 'Espagne', basePrice: 19500000, yieldRate: 3.60, upkeepRate: 0.155 },
-      { id: 'wsa_canal_amsterdam', name: 'Herengracht Canal Boutique', icon: '🚲', category: 'retail', categoryLabel: 'Concept Store • Amsterdam, Pays-Bas', lat: 52.3702, lon: 4.8886, city: 'Amsterdam', country: 'Pays-Bas', basePrice: 3900000, yieldRate: 3.46, upkeepRate: 0.16 },
-      { id: 'wsa_port_rotterdam', name: 'Europoort Logistics Hub', icon: '🚢', category: 'landmark', categoryLabel: 'Terminal Maritime • Rotterdam, Pays-Bas', lat: 51.9496, lon: 4.1453, city: 'Rotterdam', country: 'Pays-Bas', basePrice: 26000000, yieldRate: 3.66, upkeepRate: 0.154 },
-      { id: 'wsa_kadewe_berlin', name: 'KaDeWe Kurfürstendamm', icon: '🛒', category: 'landmark', categoryLabel: 'Grand Magasin • Berlin, Allemagne', lat: 52.5015, lon: 13.3414, city: 'Berlin', country: 'Allemagne', basePrice: 21000000, yieldRate: 3.62, upkeepRate: 0.155 },
-      { id: 'wsa_marienplatz_munich', name: 'Hofbräuhaus am Platzl', icon: '🥨', category: 'retail', categoryLabel: 'Brasserie • Munich, Allemagne', lat: 48.1376, lon: 11.5798, city: 'Munich', country: 'Allemagne', basePrice: 5400000, yieldRate: 3.50, upkeepRate: 0.158 },
-      { id: 'wsa_gamla_stockholm', name: 'Stortorget Nordic Design', icon: '🕯️', category: 'retail', categoryLabel: 'Design • Stockholm, Suède', lat: 59.3250, lon: 18.0708, city: 'Stockholm', country: 'Suède', basePrice: 3600000, yieldRate: 3.46, upkeepRate: 0.16 },
-      { id: 'wsa_nyhavn_cph', name: 'Nyhavn Harbour Bistro', icon: '⛵', category: 'retail', categoryLabel: 'Restaurant • Copenhague, Danemark', lat: 55.6798, lon: 12.5906, city: 'Copenhague', country: 'Danemark', basePrice: 3200000, yieldRate: 3.45, upkeepRate: 0.16 },
-      { id: 'wsa_chiado_lisbon', name: 'Pastéis & Café Chiado', icon: '🥐', category: 'retail', categoryLabel: 'Pâtisserie • Lisbonne, Portugal', lat: 38.7107, lon: -9.1426, city: 'Lisbonne', country: 'Portugal', basePrice: 1750000, yieldRate: 3.44, upkeepRate: 0.164 },
-      { id: 'wsa_plaka_athens', name: 'Acropolis View Rooftop', icon: '🫒', category: 'retail', categoryLabel: 'Restaurant • Athènes, Grèce', lat: 37.9725, lon: 23.7267, city: 'Athènes', country: 'Grèce', basePrice: 2300000, yieldRate: 3.48, upkeepRate: 0.162 },
-      { id: 'wsa_oldtown_prague', name: 'Astronomical Clock Tavern', icon: '🕰️', category: 'retail', categoryLabel: 'Taverne • Prague, Tchéquie', lat: 50.0870, lon: 14.4208, city: 'Prague', country: 'Tchéquie', basePrice: 2150000, yieldRate: 3.46, upkeepRate: 0.162 },
-      { id: 'wsa_bazaar_istanbul', name: 'Grand Bazar Kapalıçarşı', icon: '🧿', category: 'landmark', categoryLabel: 'Bazar Historique • Istanbul, Turquie', lat: 41.0107, lon: 28.9681, city: 'Istanbul', country: 'Turquie', basePrice: 14500000, yieldRate: 3.58, upkeepRate: 0.156 },
+      { id: 'wsa_boulangerie_paris', name: 'Boulangerie Saint-Germain', icon: '🥖', category: 'retail', categoryLabel: 'Boulangerie • Paris, France', lat: 48.8539, lon: 2.3338, city: 'Paris', country: 'France', basePrice: 1200000, yieldRate: 0.7556, upkeepRate: 0.0367 },
+      { id: 'wsa_cafe_flore', name: 'Café de Flore', icon: '☕', category: 'retail', categoryLabel: 'Café Historique • Paris, France', lat: 48.8542, lon: 2.3326, city: 'Paris', country: 'France', basePrice: 4800000, yieldRate: 0.7733, upkeepRate: 0.0356 },
+      { id: 'wsa_galeries_lafayette', name: 'Galeries Lafayette Haussmann', icon: '🛍️', category: 'landmark', categoryLabel: 'Grand Magasin • Paris, France', lat: 48.8738, lon: 2.3320, city: 'Paris', country: 'France', basePrice: 28000000, yieldRate: 0.8111, upkeepRate: 0.0344 },
+      { id: 'wsa_trattoria_napoli', name: 'Trattoria Via Toledo', icon: '🍕', category: 'retail', categoryLabel: 'Restaurant • Naples, Italie', lat: 40.8418, lon: 14.2489, city: 'Naples', country: 'Italie', basePrice: 1650000, yieldRate: 0.7644, upkeepRate: 0.0367 },
+      { id: 'wsa_galleria_milano', name: 'Galleria Vittorio Emanuele II', icon: '🏛️', category: 'landmark', categoryLabel: 'Galerie Royale • Milan, Italie', lat: 45.4659, lon: 9.1900, city: 'Milan', country: 'Italie', basePrice: 31000000, yieldRate: 0.8178, upkeepRate: 0.0338 },
+      { id: 'wsa_gelateria_roma', name: 'Gelateria Piazza Navona', icon: '🍨', category: 'retail', categoryLabel: 'Glacier • Rome, Italie', lat: 41.8992, lon: 12.4731, city: 'Rome', country: 'Italie', basePrice: 1450000, yieldRate: 0.7667, upkeepRate: 0.0367 },
+      { id: 'wsa_cafe_vienna', name: 'Café Central Wien', icon: '🍰', category: 'retail', categoryLabel: 'Café Viennois • Vienne, Autriche', lat: 48.2103, lon: 16.3654, city: 'Vienne', country: 'Autriche', basePrice: 2800000, yieldRate: 0.76, upkeepRate: 0.0356 },
+      { id: 'wsa_pub_dublin', name: 'The Temple Bar Pub', icon: '🍺', category: 'retail', categoryLabel: 'Brasserie • Dublin, Irlande', lat: 53.3455, lon: -6.2642, city: 'Dublin', country: 'Irlande', basePrice: 3400000, yieldRate: 0.7667, upkeepRate: 0.0356 },
+      { id: 'wsa_borough_london', name: 'Borough Market Hall', icon: '🧀', category: 'retail', categoryLabel: 'Marché Gastronomique • Londres, UK', lat: 51.5055, lon: -0.0910, city: 'Londres', country: 'Royaume-Uni', basePrice: 7200000, yieldRate: 0.7822, upkeepRate: 0.0351 },
+      { id: 'wsa_shard_london', name: 'The Shard Sky Lounge', icon: '🏙️', category: 'landmark', categoryLabel: 'Gratte-Ciel • Londres, UK', lat: 51.5045, lon: -0.0865, city: 'Londres', country: 'Royaume-Uni', basePrice: 44000000, yieldRate: 0.8311, upkeepRate: 0.0333 },
+      { id: 'wsa_watch_geneva', name: 'Manufacture Horlogère Genève', icon: '⌚', category: 'retail', categoryLabel: 'Haute Horlogerie • Genève, Suisse', lat: 46.2044, lon: 6.1432, city: 'Genève', country: 'Suisse', basePrice: 8500000, yieldRate: 0.7889, upkeepRate: 0.0344 },
+      { id: 'wsa_bank_zurich', name: 'Paradeplatz Private Vaults', icon: '🏦', category: 'landmark', categoryLabel: 'Finance • Zurich, Suisse', lat: 47.3697, lon: 8.5389, city: 'Zurich', country: 'Suisse', basePrice: 38000000, yieldRate: 0.8222, upkeepRate: 0.0333 },
+      { id: 'wsa_boqueria_bcn', name: 'Mercat de la Boqueria', icon: '🥘', category: 'retail', categoryLabel: 'Halles • Barcelone, Espagne', lat: 41.3816, lon: 2.1715, city: 'Barcelone', country: 'Espagne', basePrice: 4200000, yieldRate: 0.7733, upkeepRate: 0.0356 },
+      { id: 'wsa_bernabeu_madrid', name: 'Plaza Cibeles Business Tower', icon: '🏢', category: 'landmark', categoryLabel: 'Bureaux • Madrid, Espagne', lat: 40.4192, lon: -3.6931, city: 'Madrid', country: 'Espagne', basePrice: 19500000, yieldRate: 0.8, upkeepRate: 0.0344 },
+      { id: 'wsa_canal_amsterdam', name: 'Herengracht Canal Boutique', icon: '🚲', category: 'retail', categoryLabel: 'Concept Store • Amsterdam, Pays-Bas', lat: 52.3702, lon: 4.8886, city: 'Amsterdam', country: 'Pays-Bas', basePrice: 3900000, yieldRate: 0.7689, upkeepRate: 0.0356 },
+      { id: 'wsa_port_rotterdam', name: 'Europoort Logistics Hub', icon: '🚢', category: 'landmark', categoryLabel: 'Terminal Maritime • Rotterdam, Pays-Bas', lat: 51.9496, lon: 4.1453, city: 'Rotterdam', country: 'Pays-Bas', basePrice: 26000000, yieldRate: 0.8133, upkeepRate: 0.0342 },
+      { id: 'wsa_kadewe_berlin', name: 'KaDeWe Kurfürstendamm', icon: '🛒', category: 'landmark', categoryLabel: 'Grand Magasin • Berlin, Allemagne', lat: 52.5015, lon: 13.3414, city: 'Berlin', country: 'Allemagne', basePrice: 21000000, yieldRate: 0.8044, upkeepRate: 0.0344 },
+      { id: 'wsa_marienplatz_munich', name: 'Hofbräuhaus am Platzl', icon: '🥨', category: 'retail', categoryLabel: 'Brasserie • Munich, Allemagne', lat: 48.1376, lon: 11.5798, city: 'Munich', country: 'Allemagne', basePrice: 5400000, yieldRate: 0.7778, upkeepRate: 0.0351 },
+      { id: 'wsa_gamla_stockholm', name: 'Stortorget Nordic Design', icon: '🕯️', category: 'retail', categoryLabel: 'Design • Stockholm, Suède', lat: 59.3250, lon: 18.0708, city: 'Stockholm', country: 'Suède', basePrice: 3600000, yieldRate: 0.7689, upkeepRate: 0.0356 },
+      { id: 'wsa_nyhavn_cph', name: 'Nyhavn Harbour Bistro', icon: '⛵', category: 'retail', categoryLabel: 'Restaurant • Copenhague, Danemark', lat: 55.6798, lon: 12.5906, city: 'Copenhague', country: 'Danemark', basePrice: 3200000, yieldRate: 0.7667, upkeepRate: 0.0356 },
+      { id: 'wsa_chiado_lisbon', name: 'Pastéis & Café Chiado', icon: '🥐', category: 'retail', categoryLabel: 'Pâtisserie • Lisbonne, Portugal', lat: 38.7107, lon: -9.1426, city: 'Lisbonne', country: 'Portugal', basePrice: 1750000, yieldRate: 0.7644, upkeepRate: 0.0364 },
+      { id: 'wsa_plaka_athens', name: 'Acropolis View Rooftop', icon: '🫒', category: 'retail', categoryLabel: 'Restaurant • Athènes, Grèce', lat: 37.9725, lon: 23.7267, city: 'Athènes', country: 'Grèce', basePrice: 2300000, yieldRate: 0.7733, upkeepRate: 0.036 },
+      { id: 'wsa_oldtown_prague', name: 'Astronomical Clock Tavern', icon: '🕰️', category: 'retail', categoryLabel: 'Taverne • Prague, Tchéquie', lat: 50.0870, lon: 14.4208, city: 'Prague', country: 'Tchéquie', basePrice: 2150000, yieldRate: 0.7689, upkeepRate: 0.036 },
+      { id: 'wsa_bazaar_istanbul', name: 'Grand Bazar Kapalıçarşı', icon: '🧿', category: 'landmark', categoryLabel: 'Bazar Historique • Istanbul, Turquie', lat: 41.0107, lon: 28.9681, city: 'Istanbul', country: 'Turquie', basePrice: 14500000, yieldRate: 0.7956, upkeepRate: 0.0347 },
 
       // Amérique du Nord & du Sud
-      { id: 'wsa_diner_nyc', name: 'Brooklyn Bridge Diner', icon: '🍔', category: 'retail', categoryLabel: 'Restaurant • New York, USA', lat: 40.7061, lon: -73.9969, city: 'New York', country: 'États-Unis', basePrice: 3900000, yieldRate: 3.46, upkeepRate: 0.162 },
-      { id: 'wsa_wallst_nyc', name: 'Wall Street Financial Plaza', icon: '📊', category: 'landmark', categoryLabel: 'Tour Financière • New York, USA', lat: 40.7074, lon: -74.0113, city: 'New York', country: 'États-Unis', basePrice: 55000000, yieldRate: 3.82, upkeepRate: 0.15 },
-      { id: 'wsa_rodeo_la', name: 'Rodeo Drive Luxury Suites', icon: '🌴', category: 'landmark', categoryLabel: 'Boutiques • Los Angeles, USA', lat: 34.0696, lon: -118.4053, city: 'Los Angeles', country: 'États-Unis', basePrice: 34000000, yieldRate: 3.70, upkeepRate: 0.152 },
-      { id: 'wsa_pier39_sf', name: 'Fisherman’s Wharf Seafood', icon: '🦀', category: 'retail', categoryLabel: 'Restaurant • San Francisco, USA', lat: 37.8087, lon: -122.4098, city: 'San Francisco', country: 'États-Unis', basePrice: 5100000, yieldRate: 3.50, upkeepRate: 0.16 },
-      { id: 'wsa_ocean_miami', name: 'Ocean Drive Art Deco Hotel', icon: '🦩', category: 'landmark', categoryLabel: 'Hôtel • Miami, USA', lat: 25.7825, lon: -80.1301, city: 'Miami', country: 'États-Unis', basePrice: 18500000, yieldRate: 3.62, upkeepRate: 0.156 },
-      { id: 'wsa_magmile_chicago', name: 'Magnificent Mile Atrium', icon: '🌆', category: 'landmark', categoryLabel: 'Centre Commercial • Chicago, USA', lat: 41.8948, lon: -87.6242, city: 'Chicago', country: 'États-Unis', basePrice: 22500000, yieldRate: 3.64, upkeepRate: 0.155 },
-      { id: 'wsa_tower_toronto', name: 'CN Tower SkyPod', icon: '🗼', category: 'landmark', categoryLabel: 'Tour Panoramique • Toronto, Canada', lat: 43.6426, lon: -79.3871, city: 'Toronto', country: 'Canada', basePrice: 29000000, yieldRate: 3.68, upkeepRate: 0.152 },
-      { id: 'wsa_oldport_mtl', name: 'Vieux-Port Bistro Montréal', icon: '🍁', category: 'retail', categoryLabel: 'Bistro • Montréal, Canada', lat: 45.5048, lon: -73.5535, city: 'Montréal', country: 'Canada', basePrice: 2600000, yieldRate: 3.45, upkeepRate: 0.162 },
-      { id: 'wsa_polanco_cdmx', name: 'Avenida Masaryk Gallery', icon: '🌮', category: 'retail', categoryLabel: 'Galerie • Mexico, Mexique', lat: 19.4319, lon: -99.1945, city: 'Mexico', country: 'Mexique', basePrice: 4400000, yieldRate: 3.52, upkeepRate: 0.16 },
-      { id: 'wsa_churrascaria_rio', name: 'Copacabana Beach Club', icon: '🏖️', category: 'retail', categoryLabel: 'Club & Resto • Rio, Brésil', lat: -22.9711, lon: -43.1822, city: 'Rio de Janeiro', country: 'Brésil', basePrice: 4600000, yieldRate: 3.52, upkeepRate: 0.162 },
-      { id: 'wsa_paulista_sp', name: 'Avenida Paulista Financial Hub', icon: '🏢', category: 'landmark', categoryLabel: 'Tours • São Paulo, Brésil', lat: -23.5614, lon: -46.6559, city: 'São Paulo', country: 'Brésil', basePrice: 17500000, yieldRate: 3.60, upkeepRate: 0.156 },
-      { id: 'wsa_recoleta_ba', name: 'Recoleta Tango & Steakhouse', icon: '🥩', category: 'retail', categoryLabel: 'Restaurant • Buenos Aires, Argentine', lat: -34.5889, lon: -58.3929, city: 'Buenos Aires', country: 'Argentine', basePrice: 2200000, yieldRate: 3.50, upkeepRate: 0.164 },
-      { id: 'wsa_costanera_santiago', name: 'Costanera Sky Center', icon: '🏔️', category: 'landmark', categoryLabel: 'Gratte-Ciel • Santiago, Chili', lat: -33.4172, lon: -70.6063, city: 'Santiago', country: 'Chili', basePrice: 15800000, yieldRate: 3.58, upkeepRate: 0.156 },
+      { id: 'wsa_diner_nyc', name: 'Brooklyn Bridge Diner', icon: '🍔', category: 'retail', categoryLabel: 'Restaurant • New York, USA', lat: 40.7061, lon: -73.9969, city: 'New York', country: 'États-Unis', basePrice: 3900000, yieldRate: 0.7689, upkeepRate: 0.036 },
+      { id: 'wsa_wallst_nyc', name: 'Wall Street Financial Plaza', icon: '📊', category: 'landmark', categoryLabel: 'Tour Financière • New York, USA', lat: 40.7074, lon: -74.0113, city: 'New York', country: 'États-Unis', basePrice: 55000000, yieldRate: 0.8489, upkeepRate: 0.0333 },
+      { id: 'wsa_rodeo_la', name: 'Rodeo Drive Luxury Suites', icon: '🌴', category: 'landmark', categoryLabel: 'Boutiques • Los Angeles, USA', lat: 34.0696, lon: -118.4053, city: 'Los Angeles', country: 'États-Unis', basePrice: 34000000, yieldRate: 0.8222, upkeepRate: 0.0338 },
+      { id: 'wsa_pier39_sf', name: 'Fisherman’s Wharf Seafood', icon: '🦀', category: 'retail', categoryLabel: 'Restaurant • San Francisco, USA', lat: 37.8087, lon: -122.4098, city: 'San Francisco', country: 'États-Unis', basePrice: 5100000, yieldRate: 0.7778, upkeepRate: 0.0356 },
+      { id: 'wsa_ocean_miami', name: 'Ocean Drive Art Deco Hotel', icon: '🦩', category: 'landmark', categoryLabel: 'Hôtel • Miami, USA', lat: 25.7825, lon: -80.1301, city: 'Miami', country: 'États-Unis', basePrice: 18500000, yieldRate: 0.8044, upkeepRate: 0.0347 },
+      { id: 'wsa_magmile_chicago', name: 'Magnificent Mile Atrium', icon: '🌆', category: 'landmark', categoryLabel: 'Centre Commercial • Chicago, USA', lat: 41.8948, lon: -87.6242, city: 'Chicago', country: 'États-Unis', basePrice: 22500000, yieldRate: 0.8089, upkeepRate: 0.0344 },
+      { id: 'wsa_tower_toronto', name: 'CN Tower SkyPod', icon: '🗼', category: 'landmark', categoryLabel: 'Tour Panoramique • Toronto, Canada', lat: 43.6426, lon: -79.3871, city: 'Toronto', country: 'Canada', basePrice: 29000000, yieldRate: 0.8178, upkeepRate: 0.0338 },
+      { id: 'wsa_oldport_mtl', name: 'Vieux-Port Bistro Montréal', icon: '🍁', category: 'retail', categoryLabel: 'Bistro • Montréal, Canada', lat: 45.5048, lon: -73.5535, city: 'Montréal', country: 'Canada', basePrice: 2600000, yieldRate: 0.7667, upkeepRate: 0.036 },
+      { id: 'wsa_polanco_cdmx', name: 'Avenida Masaryk Gallery', icon: '🌮', category: 'retail', categoryLabel: 'Galerie • Mexico, Mexique', lat: 19.4319, lon: -99.1945, city: 'Mexico', country: 'Mexique', basePrice: 4400000, yieldRate: 0.7822, upkeepRate: 0.0356 },
+      { id: 'wsa_churrascaria_rio', name: 'Copacabana Beach Club', icon: '🏖️', category: 'retail', categoryLabel: 'Club & Resto • Rio, Brésil', lat: -22.9711, lon: -43.1822, city: 'Rio de Janeiro', country: 'Brésil', basePrice: 4600000, yieldRate: 0.7822, upkeepRate: 0.036 },
+      { id: 'wsa_paulista_sp', name: 'Avenida Paulista Financial Hub', icon: '🏢', category: 'landmark', categoryLabel: 'Tours • São Paulo, Brésil', lat: -23.5614, lon: -46.6559, city: 'São Paulo', country: 'Brésil', basePrice: 17500000, yieldRate: 0.8, upkeepRate: 0.0347 },
+      { id: 'wsa_recoleta_ba', name: 'Recoleta Tango & Steakhouse', icon: '🥩', category: 'retail', categoryLabel: 'Restaurant • Buenos Aires, Argentine', lat: -34.5889, lon: -58.3929, city: 'Buenos Aires', country: 'Argentine', basePrice: 2200000, yieldRate: 0.7778, upkeepRate: 0.0364 },
+      { id: 'wsa_costanera_santiago', name: 'Costanera Sky Center', icon: '🏔️', category: 'landmark', categoryLabel: 'Gratte-Ciel • Santiago, Chili', lat: -33.4172, lon: -70.6063, city: 'Santiago', country: 'Chili', basePrice: 15800000, yieldRate: 0.7956, upkeepRate: 0.0347 },
 
       // Asie & Moyen-Orient
-      { id: 'wsa_ramen_shibuya', name: 'Ichiran Ramen Shibuya', icon: '🍜', category: 'retail', categoryLabel: 'Gastronomie • Tokyo, Japon', lat: 35.6595, lon: 139.7004, city: 'Tokyo', country: 'Japon', basePrice: 2100000, yieldRate: 3.48, upkeepRate: 0.165 },
-      { id: 'wsa_akihabara_tokyo', name: 'Akihabara Electric Town Hub', icon: '🎮', category: 'retail', categoryLabel: 'Électronique • Tokyo, Japon', lat: 35.6984, lon: 139.7731, city: 'Tokyo', country: 'Japon', basePrice: 9200000, yieldRate: 3.56, upkeepRate: 0.158 },
-      { id: 'wsa_dotonbori_osaka', name: 'Dotonbori Street Food Plaza', icon: '🐙', category: 'retail', categoryLabel: 'Restauration • Osaka, Japon', lat: 34.6687, lon: 135.5013, city: 'Osaka', country: 'Japon', basePrice: 5600000, yieldRate: 3.52, upkeepRate: 0.16 },
-      { id: 'wsa_tech_seoul', name: 'Gangnam Digital Plaza', icon: '📱', category: 'retail', categoryLabel: 'High-Tech • Séoul, Corée du Sud', lat: 37.4979, lon: 127.0276, city: 'Séoul', country: 'Corée du Sud', basePrice: 11500000, yieldRate: 3.58, upkeepRate: 0.158 },
-      { id: 'wsa_myeongdong_seoul', name: 'Myeongdong Beauty Flagship', icon: '💄', category: 'retail', categoryLabel: 'Cosmétique • Séoul, Corée du Sud', lat: 37.5636, lon: 126.9850, city: 'Séoul', country: 'Corée du Sud', basePrice: 6400000, yieldRate: 3.52, upkeepRate: 0.16 },
-      { id: 'wsa_bund_shanghai', name: 'The Bund Heritage Bank', icon: '🏮', category: 'landmark', categoryLabel: 'Finance • Shanghai, Chine', lat: 31.2397, lon: 121.4906, city: 'Shanghai', country: 'Chine', basePrice: 36000000, yieldRate: 3.72, upkeepRate: 0.152 },
-      { id: 'wsa_victoria_hk', name: 'Central Victoria Harbour Tower', icon: '🌃', category: 'landmark', categoryLabel: 'Gratte-Ciel • Hong Kong', lat: 22.2819, lon: 114.1583, city: 'Hong Kong', country: 'Hong Kong', basePrice: 42000000, yieldRate: 3.76, upkeepRate: 0.15 },
-      { id: 'wsa_taipei101', name: 'Xinyi Tech & Mall', icon: '📡', category: 'landmark', categoryLabel: 'Tour • Taipei, Taïwan', lat: 25.0339, lon: 121.5645, city: 'Taipei', country: 'Taïwan', basePrice: 23000000, yieldRate: 3.64, upkeepRate: 0.155 },
-      { id: 'wsa_orchard_sg', name: 'Orchard Road Luxury Mall', icon: '💎', category: 'landmark', categoryLabel: 'Centre Commercial • Singapour', lat: 1.3048, lon: 103.8318, city: 'Singapour', country: 'Singapour', basePrice: 33000000, yieldRate: 3.70, upkeepRate: 0.152 },
-      { id: 'wsa_siam_bangkok', name: 'Siam Paragon Galleria', icon: '🐘', category: 'landmark', categoryLabel: 'Shopping • Bangkok, Thaïlande', lat: 13.7466, lon: 100.5347, city: 'Bangkok', country: 'Thaïlande', basePrice: 13500000, yieldRate: 3.58, upkeepRate: 0.158 },
-      { id: 'wsa_bkc_mumbai', name: 'Bandra Kurla Tech Park', icon: '🕌', category: 'landmark', categoryLabel: 'Quartier d’Affaires • Mumbai, Inde', lat: 19.0674, lon: 72.8691, city: 'Mumbai', country: 'Inde', basePrice: 16200000, yieldRate: 3.60, upkeepRate: 0.156 },
-      { id: 'wsa_hotel_dubai', name: 'Palm Jumeirah Beach Resort', icon: '🌴', category: 'landmark', categoryLabel: 'Complexe Hôtelier • Dubaï, EAU', lat: 25.1124, lon: 55.1390, city: 'Dubaï', country: 'Émirats arabes unis', basePrice: 24000000, yieldRate: 3.65, upkeepRate: 0.155 },
-      { id: 'wsa_gold_souk_dubai', name: 'Deira Gold Souk Pavilion', icon: '🪙', category: 'retail', categoryLabel: 'Joaillerie • Dubaï, EAU', lat: 25.2677, lon: 55.2974, city: 'Dubaï', country: 'Émirats arabes unis', basePrice: 9800000, yieldRate: 3.56, upkeepRate: 0.158 },
-      { id: 'wsa_souq_doha', name: 'Souq Waqif Pearl Gallery', icon: '🐪', category: 'retail', categoryLabel: 'Galerie • Doha, Qatar', lat: 25.2867, lon: 51.5333, city: 'Doha', country: 'Qatar', basePrice: 7400000, yieldRate: 3.54, upkeepRate: 0.158 },
+      { id: 'wsa_ramen_shibuya', name: 'Ichiran Ramen Shibuya', icon: '🍜', category: 'retail', categoryLabel: 'Gastronomie • Tokyo, Japon', lat: 35.6595, lon: 139.7004, city: 'Tokyo', country: 'Japon', basePrice: 2100000, yieldRate: 0.7733, upkeepRate: 0.0367 },
+      { id: 'wsa_akihabara_tokyo', name: 'Akihabara Electric Town Hub', icon: '🎮', category: 'retail', categoryLabel: 'Électronique • Tokyo, Japon', lat: 35.6984, lon: 139.7731, city: 'Tokyo', country: 'Japon', basePrice: 9200000, yieldRate: 0.7911, upkeepRate: 0.0351 },
+      { id: 'wsa_dotonbori_osaka', name: 'Dotonbori Street Food Plaza', icon: '🐙', category: 'retail', categoryLabel: 'Restauration • Osaka, Japon', lat: 34.6687, lon: 135.5013, city: 'Osaka', country: 'Japon', basePrice: 5600000, yieldRate: 0.7822, upkeepRate: 0.0356 },
+      { id: 'wsa_tech_seoul', name: 'Gangnam Digital Plaza', icon: '📱', category: 'retail', categoryLabel: 'High-Tech • Séoul, Corée du Sud', lat: 37.4979, lon: 127.0276, city: 'Séoul', country: 'Corée du Sud', basePrice: 11500000, yieldRate: 0.7956, upkeepRate: 0.0351 },
+      { id: 'wsa_myeongdong_seoul', name: 'Myeongdong Beauty Flagship', icon: '💄', category: 'retail', categoryLabel: 'Cosmétique • Séoul, Corée du Sud', lat: 37.5636, lon: 126.9850, city: 'Séoul', country: 'Corée du Sud', basePrice: 6400000, yieldRate: 0.7822, upkeepRate: 0.0356 },
+      { id: 'wsa_bund_shanghai', name: 'The Bund Heritage Bank', icon: '🏮', category: 'landmark', categoryLabel: 'Finance • Shanghai, Chine', lat: 31.2397, lon: 121.4906, city: 'Shanghai', country: 'Chine', basePrice: 36000000, yieldRate: 0.8267, upkeepRate: 0.0338 },
+      { id: 'wsa_victoria_hk', name: 'Central Victoria Harbour Tower', icon: '🌃', category: 'landmark', categoryLabel: 'Gratte-Ciel • Hong Kong', lat: 22.2819, lon: 114.1583, city: 'Hong Kong', country: 'Hong Kong', basePrice: 42000000, yieldRate: 0.8356, upkeepRate: 0.0333 },
+      { id: 'wsa_taipei101', name: 'Xinyi Tech & Mall', icon: '📡', category: 'landmark', categoryLabel: 'Tour • Taipei, Taïwan', lat: 25.0339, lon: 121.5645, city: 'Taipei', country: 'Taïwan', basePrice: 23000000, yieldRate: 0.8089, upkeepRate: 0.0344 },
+      { id: 'wsa_orchard_sg', name: 'Orchard Road Luxury Mall', icon: '💎', category: 'landmark', categoryLabel: 'Centre Commercial • Singapour', lat: 1.3048, lon: 103.8318, city: 'Singapour', country: 'Singapour', basePrice: 33000000, yieldRate: 0.8222, upkeepRate: 0.0338 },
+      { id: 'wsa_siam_bangkok', name: 'Siam Paragon Galleria', icon: '🐘', category: 'landmark', categoryLabel: 'Shopping • Bangkok, Thaïlande', lat: 13.7466, lon: 100.5347, city: 'Bangkok', country: 'Thaïlande', basePrice: 13500000, yieldRate: 0.7956, upkeepRate: 0.0351 },
+      { id: 'wsa_bkc_mumbai', name: 'Bandra Kurla Tech Park', icon: '🕌', category: 'landmark', categoryLabel: 'Quartier d’Affaires • Mumbai, Inde', lat: 19.0674, lon: 72.8691, city: 'Mumbai', country: 'Inde', basePrice: 16200000, yieldRate: 0.8, upkeepRate: 0.0347 },
+      { id: 'wsa_hotel_dubai', name: 'Palm Jumeirah Beach Resort', icon: '🌴', category: 'landmark', categoryLabel: 'Complexe Hôtelier • Dubaï, EAU', lat: 25.1124, lon: 55.1390, city: 'Dubaï', country: 'Émirats arabes unis', basePrice: 24000000, yieldRate: 0.8111, upkeepRate: 0.0344 },
+      { id: 'wsa_gold_souk_dubai', name: 'Deira Gold Souk Pavilion', icon: '🪙', category: 'retail', categoryLabel: 'Joaillerie • Dubaï, EAU', lat: 25.2677, lon: 55.2974, city: 'Dubaï', country: 'Émirats arabes unis', basePrice: 9800000, yieldRate: 0.7911, upkeepRate: 0.0351 },
+      { id: 'wsa_souq_doha', name: 'Souq Waqif Pearl Gallery', icon: '🐪', category: 'retail', categoryLabel: 'Galerie • Doha, Qatar', lat: 25.2867, lon: 51.5333, city: 'Doha', country: 'Qatar', basePrice: 7400000, yieldRate: 0.7867, upkeepRate: 0.0351 },
 
       // Afrique & Océanie
-      { id: 'wsa_market_marrakech', name: 'Riad & Bazar Jemaa el-Fna', icon: '🕌', category: 'retail', categoryLabel: 'Commerce • Marrakech, Maroc', lat: 31.6258, lon: -7.9891, city: 'Marrakech', country: 'Maroc', basePrice: 1900000, yieldRate: 3.50, upkeepRate: 0.165 },
-      { id: 'wsa_marina_casa', name: 'Casablanca Finance City Tower', icon: '🏢', category: 'landmark', categoryLabel: 'Finance • Casablanca, Maroc', lat: 33.5661, lon: -7.6611, city: 'Casablanca', country: 'Maroc', basePrice: 12800000, yieldRate: 3.56, upkeepRate: 0.158 },
-      { id: 'wsa_zamalek_cairo', name: 'Zamalek Nile Palace Café', icon: '🏺', category: 'retail', categoryLabel: 'Café • Le Caire, Égypte', lat: 30.0609, lon: 31.2197, city: 'Le Caire', country: 'Égypte', basePrice: 2400000, yieldRate: 3.48, upkeepRate: 0.164 },
-      { id: 'wsa_waterfront_capetown', name: 'V&A Waterfront Marina', icon: '🦁', category: 'landmark', categoryLabel: 'Marina • Le Cap, Afrique du Sud', lat: -33.9036, lon: 18.4205, city: 'Le Cap', country: 'Afrique du Sud', basePrice: 11200000, yieldRate: 3.56, upkeepRate: 0.158 },
-      { id: 'wsa_plateau_abidjan', name: 'Le Plateau Business Center', icon: '🌴', category: 'retail', categoryLabel: 'Bureaux • Abidjan, Côte d’Ivoire', lat: 5.3257, lon: -4.0205, city: 'Abidjan', country: 'Côte d’Ivoire', basePrice: 3800000, yieldRate: 3.52, upkeepRate: 0.162 },
-      { id: 'wsa_westlands_nairobi', name: 'Westlands Tech Hub', icon: '🦒', category: 'retail', categoryLabel: 'Innovation • Nairobi, Kenya', lat: -1.2676, lon: 36.8108, city: 'Nairobi', country: 'Kenya', basePrice: 3500000, yieldRate: 3.52, upkeepRate: 0.162 },
-      { id: 'wsa_bondi_sydney', name: 'Bondi Beach Surf Club', icon: '🏄', category: 'retail', categoryLabel: 'Club • Sydney, Australie', lat: -33.8915, lon: 151.2767, city: 'Sydney', country: 'Australie', basePrice: 6800000, yieldRate: 3.54, upkeepRate: 0.158 },
-      { id: 'wsa_laneway_melbourne', name: 'Degraves Street Espresso Bar', icon: '🦘', category: 'retail', categoryLabel: 'Café • Melbourne, Australie', lat: -37.8174, lon: 144.9656, city: 'Melbourne', country: 'Australie', basePrice: 2700000, yieldRate: 3.48, upkeepRate: 0.162 },
-      { id: 'wsa_viaduct_auckland', name: 'Viaduct Harbour Yacht Club', icon: '⛵', category: 'retail', categoryLabel: 'Port de Plaisance • Auckland, NZ', lat: -36.8427, lon: 174.7635, city: 'Auckland', country: 'Nouvelle-Zélande', basePrice: 5900000, yieldRate: 3.52, upkeepRate: 0.16 }
+      { id: 'wsa_market_marrakech', name: 'Riad & Bazar Jemaa el-Fna', icon: '🕌', category: 'retail', categoryLabel: 'Commerce • Marrakech, Maroc', lat: 31.6258, lon: -7.9891, city: 'Marrakech', country: 'Maroc', basePrice: 1900000, yieldRate: 0.7778, upkeepRate: 0.0367 },
+      { id: 'wsa_marina_casa', name: 'Casablanca Finance City Tower', icon: '🏢', category: 'landmark', categoryLabel: 'Finance • Casablanca, Maroc', lat: 33.5661, lon: -7.6611, city: 'Casablanca', country: 'Maroc', basePrice: 12800000, yieldRate: 0.7911, upkeepRate: 0.0351 },
+      { id: 'wsa_zamalek_cairo', name: 'Zamalek Nile Palace Café', icon: '🏺', category: 'retail', categoryLabel: 'Café • Le Caire, Égypte', lat: 30.0609, lon: 31.2197, city: 'Le Caire', country: 'Égypte', basePrice: 2400000, yieldRate: 0.7733, upkeepRate: 0.0364 },
+      { id: 'wsa_waterfront_capetown', name: 'V&A Waterfront Marina', icon: '🦁', category: 'landmark', categoryLabel: 'Marina • Le Cap, Afrique du Sud', lat: -33.9036, lon: 18.4205, city: 'Le Cap', country: 'Afrique du Sud', basePrice: 11200000, yieldRate: 0.7911, upkeepRate: 0.0351 },
+      { id: 'wsa_plateau_abidjan', name: 'Le Plateau Business Center', icon: '🌴', category: 'retail', categoryLabel: 'Bureaux • Abidjan, Côte d’Ivoire', lat: 5.3257, lon: -4.0205, city: 'Abidjan', country: 'Côte d’Ivoire', basePrice: 3800000, yieldRate: 0.7822, upkeepRate: 0.036 },
+      { id: 'wsa_westlands_nairobi', name: 'Westlands Tech Hub', icon: '🦒', category: 'retail', categoryLabel: 'Innovation • Nairobi, Kenya', lat: -1.2676, lon: 36.8108, city: 'Nairobi', country: 'Kenya', basePrice: 3500000, yieldRate: 0.7822, upkeepRate: 0.036 },
+      { id: 'wsa_bondi_sydney', name: 'Bondi Beach Surf Club', icon: '🏄', category: 'retail', categoryLabel: 'Club • Sydney, Australie', lat: -33.8915, lon: 151.2767, city: 'Sydney', country: 'Australie', basePrice: 6800000, yieldRate: 0.7867, upkeepRate: 0.0351 },
+      { id: 'wsa_laneway_melbourne', name: 'Degraves Street Espresso Bar', icon: '🦘', category: 'retail', categoryLabel: 'Café • Melbourne, Australie', lat: -37.8174, lon: 144.9656, city: 'Melbourne', country: 'Australie', basePrice: 2700000, yieldRate: 0.7733, upkeepRate: 0.036 },
+      { id: 'wsa_viaduct_auckland', name: 'Viaduct Harbour Yacht Club', icon: '⛵', category: 'retail', categoryLabel: 'Port de Plaisance • Auckland, NZ', lat: -36.8427, lon: 174.7635, city: 'Auckland', country: 'Nouvelle-Zélande', basePrice: 5900000, yieldRate: 0.7822, upkeepRate: 0.0356 }
     ];
 
     const PASSPORT_MILESTONES = [
@@ -1000,10 +1000,10 @@
       migrateLegacyYieldRates() {
         if (!this.state || this.state.yield8hMigrated) return;
         for (const a of Object.values(this.state.savedAssets || {})) {
-          if (a && typeof a.yieldRate === 'number' && a.yieldRate < 1.5) {
-            a.yieldRate = Math.round(a.yieldRate * 8.5 * 1000) / 1000;
-            if (typeof a.upkeepRate === 'number' && a.upkeepRate < 0.08) {
-              a.upkeepRate = Math.round(a.upkeepRate * 7.5 * 1000) / 1000;
+          if (a && typeof a.yieldRate === 'number' && a.yieldRate > 1.2) {
+            a.yieldRate = Math.round((a.yieldRate / 4.5) * 10000) / 10000;
+            if (typeof a.upkeepRate === 'number' && a.upkeepRate > 0.06) {
+              a.upkeepRate = Math.round((a.upkeepRate / 4.5) * 10000) / 10000;
             }
           }
         }
@@ -2361,7 +2361,7 @@
         let bidCount = 0;
         let highestBidder = 'Aucune offre (Mise à prix 60%)';
         let highestBidderIsAI = false;
-        const aiMaxWillingness = Math.round(marketVal * (0.82 + Math.random() * 0.24));
+        const aiMaxWillingness = Math.round(marketVal * (0.86 + Math.random() * 0.13));
 
         if (Math.random() < 0.35) {
           const earlyBuyer = INVESTOR_PROFILES[(index * 11 + 3) % INVESTOR_PROFILES.length];
@@ -2496,27 +2496,30 @@
         let playerOutbidCount = 0;
         let lastOutbidMsg = '';
 
-        // Check all player-leading lots + a random sample of 45 lots out of the 1,000 each tick
+        // Always inspect all player-leading lots + all lots ending in < 10 min + 60 random lots
         const candidates = new Set();
         for (let i = 0; i < lots.length; i++) {
-          if (lots[i].isPlayerLeading) candidates.add(i);
+          if (lots[i].isPlayerLeading || (lots[i].expiresAt - now) < 600000) candidates.add(i);
         }
-        for (let s = 0; s < 45; s++) {
+        for (let s = 0; s < 60; s++) {
           candidates.add(Math.floor(Math.random() * lots.length));
         }
 
         for (const idx of candidates) {
           const lot = lots[idx];
           if (!lot || lot.expiresAt <= now) continue;
-          // Higher activity on lots ending soon (< 10 min)
-          const urgency = (lot.expiresAt - now) < 600000 ? 0.45 : 0.22;
+          const remMs = lot.expiresAt - now;
+          const floorTarget = Math.max(lot.aiMaxWillingness || 0, Math.round(lot.marketValue * 0.86));
+          const minNext = this.getMinNextAuctionBid(lot);
+          if (minNext > floorTarget) continue;
+
+          // Guarantee lots ending soon (< 4 min) get pushed up to >= 85% of market value by institutional AI buyers
+          const urgency = remMs < 240000 ? 0.85 : (remMs < 600000 ? 0.52 : 0.26);
           if (Math.random() > urgency) continue;
 
-          const minNext = this.getMinNextAuctionBid(lot);
-          if (minNext > (lot.aiMaxWillingness || lot.marketValue * 0.92)) continue;
-
-          const jump = Math.round(minNext * (1 + Math.random() * 0.04));
-          const aiBid = Math.min(lot.aiMaxWillingness, Math.max(minNext, jump));
+          const jumpPct = remMs < 240000 ? (0.04 + Math.random() * 0.08) : (0.01 + Math.random() * 0.04);
+          const jump = Math.round(minNext * (1 + jumpPct));
+          const aiBid = Math.min(floorTarget, Math.max(minNext, jump));
           if (aiBid <= lot.currentBid && (lot.bidCount || 0) > 0) continue;
 
           const rival = INVESTOR_PROFILES[Math.floor(Math.random() * INVESTOR_PROFILES.length)];
@@ -2559,6 +2562,9 @@
         for (let i = lots.length - 1; i >= 0; i--) {
           const lot = lots[i];
           if (lot.expiresAt <= now) {
+            if (!lot.isPlayerLeading && lot.currentBid < lot.marketValue * 0.85) {
+              lot.currentBid = Math.round(lot.marketValue * (0.85 + Math.random() * 0.08));
+            }
             if (lot.isPlayerLeading) {
               const a = lot.asset;
               this.state.savedAssets[a.id] = { ...a, cityName: a.city, countryName: a.country };
@@ -3119,8 +3125,8 @@
         const countryMeta = getTerritoryPricing('country', countryName);
 
         const nextTerritories = [
-          { id: `terr_city_${normGeoKey(cityName)}`, name: cityName, category: 'territory', categoryLabel: cityMeta.categoryLabel, icon: cityMeta.icon, lat: eff.lat, lon: eff.lon, basePrice: cityMeta.basePrice, yieldRate: cityMeta.yieldRate, upkeepRate: 0.135, stars: 4, cityName, countryName },
-          { id: `terr_country_${normGeoKey(countryName)}`, name: countryName, category: 'territory', categoryLabel: countryMeta.categoryLabel, icon: countryMeta.icon, lat: eff.lat, lon: eff.lon, basePrice: countryMeta.basePrice, yieldRate: countryMeta.yieldRate, upkeepRate: 0.112, stars: 5, cityName, countryName }
+          { id: `terr_city_${normGeoKey(cityName)}`, name: cityName, category: 'territory', categoryLabel: cityMeta.categoryLabel, icon: cityMeta.icon, lat: eff.lat, lon: eff.lon, basePrice: cityMeta.basePrice, yieldRate: cityMeta.yieldRate, upkeepRate: 0.03, stars: 4, cityName, countryName },
+          { id: `terr_country_${normGeoKey(countryName)}`, name: countryName, category: 'territory', categoryLabel: countryMeta.categoryLabel, icon: countryMeta.icon, lat: eff.lat, lon: eff.lon, basePrice: countryMeta.basePrice, yieldRate: countryMeta.yieldRate, upkeepRate: 0.0249, stars: 5, cityName, countryName }
         ];
         for (const t of nextTerritories) {
           this.state.savedAssets[t.id] = t;
@@ -3159,7 +3165,7 @@
         return templates.map((t, idx) => ({
           id: `local_${lat.toFixed(3)}_${lon.toFixed(3)}_${idx}`,
           name: t.name, category: t.cat, categoryLabel: t.label, icon: t.icon,
-          lat: lat + t.dLat, lon: lon + t.dLon, basePrice: t.price, yieldRate: t.y, upkeepRate: 0.165,
+          lat: lat + t.dLat, lon: lon + t.dLon, basePrice: t.price, yieldRate: t.y, upkeepRate: 0.0367,
           stars: 3, address: city, cityName: city, countryName: country
         }));
       }
@@ -3197,8 +3203,8 @@
         const countryMeta = getTerritoryPricing('country', countryName);
 
         const territoryItems = [
-          { id: `terr_city_${normGeoKey(cityName)}`, name: cityName, category: 'territory', categoryLabel: cityMeta.categoryLabel, icon: cityMeta.icon, lat: eff.lat, lon: eff.lon, basePrice: cityMeta.basePrice, yieldRate: cityMeta.yieldRate, upkeepRate: 0.135, stars: 4, cityName, countryName },
-          { id: `terr_country_${normGeoKey(countryName)}`, name: countryName, category: 'territory', categoryLabel: countryMeta.categoryLabel, icon: countryMeta.icon, lat: eff.lat, lon: eff.lon, basePrice: countryMeta.basePrice, yieldRate: countryMeta.yieldRate, upkeepRate: 0.112, stars: 5, cityName, countryName }
+          { id: `terr_city_${normGeoKey(cityName)}`, name: cityName, category: 'territory', categoryLabel: cityMeta.categoryLabel, icon: cityMeta.icon, lat: eff.lat, lon: eff.lon, basePrice: cityMeta.basePrice, yieldRate: cityMeta.yieldRate, upkeepRate: 0.03, stars: 4, cityName, countryName },
+          { id: `terr_country_${normGeoKey(countryName)}`, name: countryName, category: 'territory', categoryLabel: countryMeta.categoryLabel, icon: countryMeta.icon, lat: eff.lat, lon: eff.lon, basePrice: countryMeta.basePrice, yieldRate: countryMeta.yieldRate, upkeepRate: 0.0249, stars: 5, cityName, countryName }
         ];
         for (const t of territoryItems) {
           this.state.savedAssets[t.id] = t;
@@ -3357,16 +3363,16 @@
       }
 
       classifyOsmTags(tags) {
-        if (tags.highway) return { category: 'street', label: 'Rue & Avenue', icon: '🛣️', basePrice: 4250000, yieldRate: 2.873, upkeepRate: 0.165, stars: 3 };
-        if (tags.leisure || tags.tourism || tags.historic) return { category: 'landmark', label: 'Parc & Monument', icon: '🗿', basePrice: 19000000, yieldRate: 2.652, upkeepRate: 0.15, stars: 4 };
+        if (tags.highway) return { category: 'street', label: 'Rue & Avenue', icon: '🛣️', basePrice: 4250000, yieldRate: 0.6384, upkeepRate: 0.0367, stars: 3 };
+        if (tags.leisure || tags.tourism || tags.historic) return { category: 'landmark', label: 'Parc & Monument', icon: '🗿', basePrice: 19000000, yieldRate: 0.5893, upkeepRate: 0.0333, stars: 4 };
         const shop = tags.shop || '', amenity = tags.amenity || '';
-        if (shop === 'supermarket' || shop === 'mall') return { category: 'retail', label: 'Supermarché & Galerie', icon: '🛒', basePrice: 8000000, yieldRate: 3.077, upkeepRate: 0.172, stars: 4 };
-        if (shop === 'bakery' || shop === 'pastry') return { category: 'retail', label: 'Boulangerie & Pâtisserie', icon: '🥖', basePrice: 1400000, yieldRate: 3.298, upkeepRate: 0.18, stars: 3 };
-        if (amenity === 'restaurant' || amenity === 'fast_food') return { category: 'retail', label: 'Restaurant', icon: '🍽️', basePrice: 2100000, yieldRate: 3.188, upkeepRate: 0.18, stars: 3 };
-        if (amenity === 'cafe' || amenity === 'bar') return { category: 'retail', label: 'Café & Brasserie', icon: '☕', basePrice: 1700000, yieldRate: 3.188, upkeepRate: 0.18, stars: 3 };
-        if (amenity === 'pharmacy') return { category: 'retail', label: 'Pharmacie', icon: '💊', basePrice: 3400000, yieldRate: 3.077, upkeepRate: 0.165, stars: 3 };
-        if (amenity === 'bank') return { category: 'retail', label: 'Agence Bancaire', icon: '🏦', basePrice: 4750000, yieldRate: 2.975, upkeepRate: 0.158, stars: 3 };
-        return { category: 'retail', label: 'Commerce Local', icon: '🏪', basePrice: 1600000, yieldRate: 3.077, upkeepRate: 0.18, stars: 2 };
+        if (shop === 'supermarket' || shop === 'mall') return { category: 'retail', label: 'Supermarché & Galerie', icon: '🛒', basePrice: 8000000, yieldRate: 0.6838, upkeepRate: 0.0382, stars: 4 };
+        if (shop === 'bakery' || shop === 'pastry') return { category: 'retail', label: 'Boulangerie & Pâtisserie', icon: '🥖', basePrice: 1400000, yieldRate: 0.7329, upkeepRate: 0.04, stars: 3 };
+        if (amenity === 'restaurant' || amenity === 'fast_food') return { category: 'retail', label: 'Restaurant', icon: '🍽️', basePrice: 2100000, yieldRate: 0.7084, upkeepRate: 0.04, stars: 3 };
+        if (amenity === 'cafe' || amenity === 'bar') return { category: 'retail', label: 'Café & Brasserie', icon: '☕', basePrice: 1700000, yieldRate: 0.7084, upkeepRate: 0.04, stars: 3 };
+        if (amenity === 'pharmacy') return { category: 'retail', label: 'Pharmacie', icon: '💊', basePrice: 3400000, yieldRate: 0.6838, upkeepRate: 0.0367, stars: 3 };
+        if (amenity === 'bank') return { category: 'retail', label: 'Agence Bancaire', icon: '🏦', basePrice: 4750000, yieldRate: 0.6611, upkeepRate: 0.0351, stars: 3 };
+        return { category: 'retail', label: 'Commerce Local', icon: '🏪', basePrice: 1600000, yieldRate: 0.6838, upkeepRate: 0.04, stars: 2 };
       }
 
       refreshRealPlacesNow() {
@@ -4343,7 +4349,7 @@
           const tType = item.kind === 'country' ? 'country' : 'city';
           const pricing = getTerritoryPricing(tType, item.title);
           const terrId = `terr_${tType}_${normGeoKey(item.title)}`;
-          const terrAsset = { id: terrId, name: item.title, category: 'territory', categoryLabel: pricing.categoryLabel, icon: pricing.icon, lat: item.lat, lon: item.lon, basePrice: pricing.basePrice, yieldRate: pricing.yieldRate, upkeepRate: 0.12, stars: 5, cityName: item.city || item.title, countryName: item.country || item.title };
+          const terrAsset = { id: terrId, name: item.title, category: 'territory', categoryLabel: pricing.categoryLabel, icon: pricing.icon, lat: item.lat, lon: item.lon, basePrice: pricing.basePrice, yieldRate: pricing.yieldRate, upkeepRate: 0.0267, stars: 5, cityName: item.city || item.title, countryName: item.country || item.title };
           this.state.savedAssets[terrId] = terrAsset;
           this.ensureAssetOtherHoldings(terrAsset);
           this.map.lat = item.lat; this.map.lon = item.lon; this.map.zoom = tType === 'country' ? 6.0 : 12.0;
