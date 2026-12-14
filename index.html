@@ -998,13 +998,15 @@
       }
 
       migrateLegacyYieldRates() {
-        if (!this.state || this.state.yield8hMigrated) return;
+        if (!this.state) return;
+        let stateChanged = false;
         for (const a of Object.values(this.state.savedAssets || {})) {
-          if (a && typeof a.yieldRate === 'number' && a.yieldRate > 1.2) {
+          if (a && typeof a.yieldRate === 'number' && a.yieldRate > 1.15) {
             a.yieldRate = Math.round((a.yieldRate / 4.5) * 10000) / 10000;
             if (typeof a.upkeepRate === 'number' && a.upkeepRate > 0.06) {
               a.upkeepRate = Math.round((a.upkeepRate / 4.5) * 10000) / 10000;
             }
+            stateChanged = true;
           }
         }
         try {
@@ -1015,10 +1017,10 @@
               if (Array.isArray(arr)) {
                 let changed = false;
                 for (const item of arr) {
-                  if (item && typeof item.yieldRate === 'number' && item.yieldRate < 1.5) {
-                    item.yieldRate = Math.round(item.yieldRate * 8.5 * 1000) / 1000;
-                    if (typeof item.upkeepRate === 'number' && item.upkeepRate < 0.08) {
-                      item.upkeepRate = Math.round(item.upkeepRate * 7.5 * 1000) / 1000;
+                  if (item && typeof item.yieldRate === 'number' && item.yieldRate > 1.15) {
+                    item.yieldRate = Math.round((item.yieldRate / 4.5) * 10000) / 10000;
+                    if (typeof item.upkeepRate === 'number' && item.upkeepRate > 0.06) {
+                      item.upkeepRate = Math.round((item.upkeepRate / 4.5) * 10000) / 10000;
                     }
                     changed = true;
                   }
@@ -1028,8 +1030,8 @@
             }
           }
         } catch (e) {}
-        this.state.yield8hMigrated = true;
-        this.saveState();
+        this.state.yield36hCalibrated = true;
+        if (stateChanged) this.saveState();
       }
 
       init() {

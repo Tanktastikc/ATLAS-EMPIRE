@@ -1,5 +1,5 @@
-const APP_CACHE = 'atlas-empire-app-v8';
-const TILE_CACHE = 'atlas-empire-tiles-v8';
+const APP_CACHE = 'atlas-empire-app-v9';
+const TILE_CACHE = 'atlas-empire-tiles-v9';
 
 const CORE_ASSETS = [
   './',
