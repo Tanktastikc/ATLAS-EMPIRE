@@ -656,11 +656,11 @@
     ];
 
     const LEAGUE_TIERS = [
-      { id: 'bronze', name: 'Ligue Bronze', short: '🥉 BRONZE', icon: '🥉', minGrowth: 0, rewardCoins: 25, cashCapBonus: 150000, exclusiveTitle: 'Bâtisseur Bronze 🥉', rivalScale: 1 },
-      { id: 'silver', name: 'Ligue Argent', short: '🥈 ARGENT', icon: '🥈', minGrowth: 250000, rewardCoins: 60, cashCapBonus: 400000, exclusiveTitle: 'Courtier d’Argent 🥈', rivalScale: 4 },
-      { id: 'gold', name: 'Ligue Or', short: '🥇 OR', icon: '🥇', minGrowth: 1500000, rewardCoins: 140, cashCapBonus: 1000000, exclusiveTitle: 'Magnat d’Or 🥇', rivalScale: 16 },
-      { id: 'platinum', name: 'Ligue Platine', short: '💠 PLATINE', icon: '💠', minGrowth: 8000000, rewardCoins: 300, cashCapBonus: 3000000, exclusiveTitle: 'Souverain Platine 💠', rivalScale: 60 },
-      { id: 'diamond', name: 'Ligue Diamant', short: '💎 DIAMANT', icon: '💎', minGrowth: 35000000, rewardCoins: 750, cashCapBonus: 10000000, exclusiveTitle: 'Empereur Diamant 💎', rivalScale: 240 }
+      { id: 'bronze', name: 'Ligue Bronze', short: '🥉 BRONZE', icon: '🥉', minGrowth: 0, rewardCoins: 25, cashCapBonus: 150000, podiumCash: [120000, 75000, 40000], exclusiveTitle: 'Bâtisseur Bronze 🥉', rivalScale: 1 },
+      { id: 'silver', name: 'Ligue Argent', short: '🥈 ARGENT', icon: '🥈', minGrowth: 250000, rewardCoins: 60, cashCapBonus: 400000, podiumCash: [450000, 280000, 150000], exclusiveTitle: 'Courtier d’Argent 🥈', rivalScale: 4 },
+      { id: 'gold', name: 'Ligue Or', short: '🥇 OR', icon: '🥇', minGrowth: 1500000, rewardCoins: 140, cashCapBonus: 1000000, podiumCash: [1800000, 1100000, 600000], exclusiveTitle: 'Magnat d’Or 🥇', rivalScale: 16 },
+      { id: 'platinum', name: 'Ligue Platine', short: '💠 PLATINE', icon: '💠', minGrowth: 8000000, rewardCoins: 300, cashCapBonus: 3000000, podiumCash: [7500000, 4500000, 2500000], exclusiveTitle: 'Souverain Platine 💠', rivalScale: 60 },
+      { id: 'diamond', name: 'Ligue Diamant', short: '💎 DIAMANT', icon: '💎', minGrowth: 35000000, rewardCoins: 750, cashCapBonus: 10000000, podiumCash: [30000000, 18000000, 10000000], exclusiveTitle: 'Empereur Diamant 💎', rivalScale: 240 }
     ];
 
     const CONSTRUCTION_BLUEPRINTS = [
@@ -1473,13 +1473,17 @@
           this.toast('⏳ Récompense hebdomadaire verrouillée', `Disponible à la fin de la semaine dans ${fmtTime((seasonEndsAt - now) / 1000)}.`, 'warn');
           return;
         }
-        const { idx } = this.getCurrentLeague();
+        const { idx, tier } = this.getCurrentLeague();
         const board = this.getLeagueLeaderboard();
         const playerRank = board.findIndex(r => r.isPlayer) + 1;
         const promoted = playerRank <= 3 && idx < LEAGUE_TIERS.length - 1;
         const nextIdx = promoted ? idx + 1 : idx;
         const rewardedTier = LEAGUE_TIERS[nextIdx];
 
+        const podiumCashWon = playerRank >= 1 && playerRank <= 3 ? (tier.podiumCash?.[playerRank - 1] || 0) : 0;
+        if (podiumCashWon > 0) {
+          this.state.player.cash += podiumCashWon;
+        }
         this.state.player.coins += rewardedTier.rewardCoins;
         this.state.league.leagueCashCapBonus = (this.state.league.leagueCashCapBonus || 0) + rewardedTier.cashCapBonus;
         if (!Array.isArray(this.state.player.unlockedTitles)) this.state.player.unlockedTitles = ['Investisseur'];
@@ -1503,9 +1507,10 @@
         sound.buy();
         this.saveState();
         this.renderAll();
+        const cashToastPart = podiumCashWon > 0 ? `+${fmtMoney(podiumCashWon)} cash (Rang #${playerRank}) • ` : '';
         this.toast(
           promoted ? `🏆 Promotion en ${rewardedTier.name} !` : `🏆 Récompenses de Saison (${rewardedTier.name})`,
-          `+${rewardedTier.rewardCoins} 🪙 • +${fmtMoney(rewardedTier.cashCapBonus)} coffre permanent • Titre "${rewardedTier.exclusiveTitle}"`,
+          `${cashToastPart}+${rewardedTier.rewardCoins} 🪙 • +${fmtMoney(rewardedTier.cashCapBonus)} coffre permanent • Titre "${rewardedTier.exclusiveTitle}"`,
           'gold'
         );
       }
@@ -1524,6 +1529,9 @@
 
         if (timerBadge) timerBadge.textContent = `⏳ Fin : ${fmtTime(remSec)}`;
 
+        const pCash = tier.podiumCash || [0, 0, 0];
+        const currentPotentialCash = playerRank >= 1 && playerRank <= 3 ? pCash[playerRank - 1] : 0;
+
         if (headerCard) {
           headerCard.innerHTML = `
             <div class="flex flex-wrap items-center justify-between gap-3">
@@ -1534,7 +1542,7 @@
                     <h2 class="text-base sm:text-lg font-extrabold text-white">${tier.name}</h2>
                     <span class="px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/35 text-emerald-300 text-[10px] font-extrabold">Rang #${playerRank} / ${board.length}</span>
                   </div>
-                  <p class="text-xs text-slate-300 mt-0.5">Top 3 promus en fin de semaine • Coffre : <strong class="text-amber-300">+${tier.rewardCoins} 🪙</strong>, titre <strong>« ${tier.exclusiveTitle} »</strong> &amp; <strong class="text-emerald-400">+${fmtMoney(tier.cashCapBonus)}</strong> de plafond permanent.</p>
+                  <p class="text-xs text-slate-300 mt-0.5">Primes Cash Top 3 : <strong class="text-emerald-400">🥇 ${fmtMoney(pCash[0])}</strong> • <strong class="text-sky-300">🥈 ${fmtMoney(pCash[1])}</strong> • <strong class="text-amber-300">🥉 ${fmtMoney(pCash[2])}</strong> + <strong class="text-amber-300">${tier.rewardCoins} 🪙</strong> &amp; <strong class="text-emerald-400">+${fmtMoney(tier.cashCapBonus)}</strong> coffre.</p>
                 </div>
               </div>
               ${remSec <= 0
@@ -1548,12 +1556,12 @@
                 <div class="font-mono-num text-xs sm:text-sm font-extrabold ${playerGrowth >= 0 ? 'text-emerald-400' : 'text-rose-400'} mt-0.5">${playerGrowth >= 0 ? '+' : ''}${fmtMoney(playerGrowth)}</div>
               </div>
               <div class="lux-input rounded-2xl p-2.5">
-                <div class="text-[9px] text-slate-400 font-bold uppercase">Bonus Coffre Cumulé</div>
-                <div class="font-mono-num text-xs sm:text-sm font-extrabold text-amber-300 mt-0.5">+${fmtMoney(this.state.league.leagueCashCapBonus || 0)}</div>
+                <div class="text-[9px] text-slate-400 font-bold uppercase">Prime Cash Actuelle</div>
+                <div class="font-mono-num text-xs sm:text-sm font-extrabold ${currentPotentialCash > 0 ? 'text-emerald-400' : 'text-slate-400'} mt-0.5">${currentPotentialCash > 0 ? `+${fmtMoney(currentPotentialCash)}` : 'Top 3 requis'}</div>
               </div>
               <div class="lux-input rounded-2xl p-2.5">
                 <div class="text-[9px] text-slate-400 font-bold uppercase">Zone de Promotion</div>
-                <div class="font-mono-num text-xs sm:text-sm font-extrabold ${playerRank <= 3 ? 'text-emerald-400' : 'text-slate-300'} mt-0.5">${playerRank <= 3 ? '✅ Qualifié Top 3' : 'Top 3 requis'}</div>
+                <div class="font-mono-num text-xs sm:text-sm font-extrabold ${playerRank <= 3 ? 'text-emerald-400' : 'text-slate-300'} mt-0.5">${playerRank <= 3 ? `✅ Qualifié (#${playerRank})` : 'Top 3 requis'}</div>
               </div>
             </div>
           `;
@@ -1569,15 +1577,17 @@
         }
 
         if (standingsList) {
+          const rankMedals = ['🥇', '🥈', '🥉'];
           standingsList.innerHTML = board.map((row, i) => {
             const rank = i + 1;
             const isPromo = rank <= 3;
+            const prizeCash = isPromo ? (pCash[rank - 1] || 0) : 0;
             return `<div class="rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 ${row.isPlayer ? 'gold-card' : 'lux-input'}">
               <div class="flex items-center gap-2.5 min-w-0">
-                <span class="font-mono-num w-6 text-center text-xs font-extrabold ${isPromo ? 'text-amber-300' : 'text-slate-400'}">#${rank}</span>
+                <span class="font-mono-num w-6 text-center text-xs font-extrabold ${isPromo ? 'text-amber-300' : 'text-slate-400'}">${isPromo ? rankMedals[rank - 1] : `#${rank}`}</span>
                 <span class="text-base shrink-0">${row.avatar}</span>
                 <span class="text-xs font-extrabold ${row.isPlayer ? 'text-white' : 'text-slate-200'} truncate">${row.name}</span>
-                ${isPromo ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[9px] font-extrabold">▲ PROMU</span>` : ''}
+                ${isPromo ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[9px] font-extrabold shrink-0">▲ +${fmtMoney(prizeCash)}</span>` : ''}
               </div>
               <span class="font-mono-num text-xs font-extrabold ${row.growth >= 0 ? 'text-emerald-400' : 'text-rose-400'} shrink-0">
                 ${row.growth >= 0 ? '+' : ''}${fmtMoney(row.growth)}
