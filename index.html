@@ -997,17 +997,36 @@
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state)); } catch (e) {}
       }
 
+      normalizeAssetYield(a) {
+        if (!a || typeof a.yieldRate !== 'number') return false;
+        let changed = false;
+        if (a.yieldRate > 0.95) {
+          const divisor = a.yieldRate > 1.35 ? 4.5 : 1.5;
+          a.yieldRate = Math.round((a.yieldRate / divisor) * 10000) / 10000;
+          changed = true;
+        }
+        if (typeof a.upkeepRate === 'number' && a.upkeepRate > 0.06) {
+          const uDiv = a.upkeepRate > 0.09 ? 4.5 : 1.5;
+          a.upkeepRate = Math.round((a.upkeepRate / uDiv) * 10000) / 10000;
+          changed = true;
+        }
+        return changed;
+      }
+
       migrateLegacyYieldRates() {
         if (!this.state) return;
         let stateChanged = false;
         for (const a of Object.values(this.state.savedAssets || {})) {
-          if (a && typeof a.yieldRate === 'number' && a.yieldRate > 1.15) {
-            a.yieldRate = Math.round((a.yieldRate / 4.5) * 10000) / 10000;
-            if (typeof a.upkeepRate === 'number' && a.upkeepRate > 0.06) {
-              a.upkeepRate = Math.round((a.upkeepRate / 4.5) * 10000) / 10000;
-            }
-            stateChanged = true;
-          }
+          if (this.normalizeAssetYield(a)) stateChanged = true;
+        }
+        for (const lot of (this.state.auctions?.lots || [])) {
+          if (lot?.asset && this.normalizeAssetYield(lot.asset)) stateChanged = true;
+        }
+        for (const offer of (this.state.premiumDaily?.items || [])) {
+          if (offer?.asset && this.normalizeAssetYield(offer.asset)) stateChanged = true;
+        }
+        for (const item of (this.realAssets || [])) {
+          if (this.normalizeAssetYield(item)) stateChanged = true;
         }
         try {
           for (let i = 0; i < localStorage.length; i++) {
@@ -1017,13 +1036,7 @@
               if (Array.isArray(arr)) {
                 let changed = false;
                 for (const item of arr) {
-                  if (item && typeof item.yieldRate === 'number' && item.yieldRate > 1.15) {
-                    item.yieldRate = Math.round((item.yieldRate / 4.5) * 10000) / 10000;
-                    if (typeof item.upkeepRate === 'number' && item.upkeepRate > 0.06) {
-                      item.upkeepRate = Math.round((item.upkeepRate / 4.5) * 10000) / 10000;
-                    }
-                    changed = true;
-                  }
+                  if (this.normalizeAssetYield(item)) changed = true;
                 }
                 if (changed) localStorage.setItem(k, JSON.stringify(arr));
               }
@@ -3232,6 +3245,7 @@
                 const normKey = `${item.name.toLowerCase()}_${item.lat.toFixed(4)}_${item.lon.toFixed(4)}`;
                 if (!seen.has(normKey)) {
                   seen.add(normKey);
+                  this.normalizeAssetYield(item);
                   this.state.savedAssets[item.id] = item;
                   list.push(item);
                 }
@@ -3529,8 +3543,14 @@
           if (mod) { incomeMult += mod.incomeBoost; upkeepMult = Math.max(0.15, upkeepMult + mod.upkeepDelta); }
         }
 
-        const fullGrossPerHour = (asset.basePrice * asset.yieldRate / 24) * incomeMult;
-        const fullUpkeepPerHour = (asset.basePrice * asset.upkeepRate / 24) * upkeepMult;
+        const normYield = typeof asset.yieldRate === 'number' && asset.yieldRate > 0.95
+          ? (asset.yieldRate > 1.35 ? asset.yieldRate / 4.5 : asset.yieldRate / 1.5)
+          : asset.yieldRate;
+        const normUpkeep = typeof asset.upkeepRate === 'number' && asset.upkeepRate > 0.06
+          ? (asset.upkeepRate > 0.09 ? asset.upkeepRate / 4.5 : asset.upkeepRate / 1.5)
+          : asset.upkeepRate;
+        const fullGrossPerHour = (asset.basePrice * normYield / 24) * incomeMult;
+        const fullUpkeepPerHour = (asset.basePrice * normUpkeep / 24) * upkeepMult;
         const rawSharePrice = Math.max(100, Math.round(asset.basePrice / TOTAL_SHARES));
         const sharePrice = isFlashDiscount ? Math.max(80, Math.round(rawSharePrice * 0.8)) : rawSharePrice;
 
