@@ -997,18 +997,38 @@
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state)); } catch (e) {}
       }
 
+      getCalibratedYieldPair(a) {
+        if (!a) return { yieldRate: 0.7067, upkeepRate: 0.04 };
+        let y = typeof a.yieldRate === 'number' ? a.yieldRate : 0.7067;
+        let u = typeof a.upkeepRate === 'number' ? a.upkeepRate : 0.04;
+        if (y > 0.95) {
+          const divisor = y > 1.35 ? 4.5 : 1.5;
+          y = y / divisor;
+        }
+        if (u > 0.06) {
+          const uDiv = u > 0.09 ? 4.5 : 1.5;
+          u = u / uDiv;
+        }
+        // Si une ancienne division a fait chuter le rendement sous la courbe 36h (< 0.58), on le recale sur la courbe standard 36h
+        if (y < 0.58) {
+          y = a.category === 'territory' ? 0.6233 : 0.7067;
+        }
+        if (u < 0.02 || u > 0.06) {
+          u = a.category === 'territory' ? 0.03 : 0.04;
+        }
+        return {
+          yieldRate: Math.round(y * 10000) / 10000,
+          upkeepRate: Math.round(u * 10000) / 10000
+        };
+      }
+
       normalizeAssetYield(a) {
         if (!a || typeof a.yieldRate !== 'number') return false;
-        let changed = false;
-        if (a.yieldRate > 0.95) {
-          const divisor = a.yieldRate > 1.35 ? 4.5 : 1.5;
-          a.yieldRate = Math.round((a.yieldRate / divisor) * 10000) / 10000;
-          changed = true;
-        }
-        if (typeof a.upkeepRate === 'number' && a.upkeepRate > 0.06) {
-          const uDiv = a.upkeepRate > 0.09 ? 4.5 : 1.5;
-          a.upkeepRate = Math.round((a.upkeepRate / uDiv) * 10000) / 10000;
-          changed = true;
+        const { yieldRate, upkeepRate } = this.getCalibratedYieldPair(a);
+        const changed = a.yieldRate !== yieldRate || a.upkeepRate !== upkeepRate;
+        if (changed) {
+          a.yieldRate = yieldRate;
+          a.upkeepRate = upkeepRate;
         }
         return changed;
       }
@@ -3543,12 +3563,7 @@
           if (mod) { incomeMult += mod.incomeBoost; upkeepMult = Math.max(0.15, upkeepMult + mod.upkeepDelta); }
         }
 
-        const normYield = typeof asset.yieldRate === 'number' && asset.yieldRate > 0.95
-          ? (asset.yieldRate > 1.35 ? asset.yieldRate / 4.5 : asset.yieldRate / 1.5)
-          : asset.yieldRate;
-        const normUpkeep = typeof asset.upkeepRate === 'number' && asset.upkeepRate > 0.06
-          ? (asset.upkeepRate > 0.09 ? asset.upkeepRate / 4.5 : asset.upkeepRate / 1.5)
-          : asset.upkeepRate;
+        const { yieldRate: normYield, upkeepRate: normUpkeep } = this.getCalibratedYieldPair(asset);
         const fullGrossPerHour = (asset.basePrice * normYield / 24) * incomeMult;
         const fullUpkeepPerHour = (asset.basePrice * normUpkeep / 24) * upkeepMult;
         const rawSharePrice = Math.max(100, Math.round(asset.basePrice / TOTAL_SHARES));
