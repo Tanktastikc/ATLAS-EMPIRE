@@ -171,6 +171,12 @@
           <span class="font-extrabold">Installer</span>
         </button>
 
+        <button id="guideModalBtn" onclick="game.openGuideModal('tuto')" title="Tutoriel & Astuces Pro"
+          class="px-2.5 sm:px-3 h-9 rounded-2xl btn-glass border border-amber-400/35 text-amber-300 flex items-center justify-center gap-1.5 text-xs font-extrabold cursor-pointer shrink-0 hover:bg-amber-400/15">
+          <span>📘</span>
+          <span class="hidden sm:inline">Guide</span>
+        </button>
+
         <button id="soundToggleBtn" onclick="game.toggleSound()" title="Son"
           class="w-9 h-9 rounded-2xl btn-glass flex items-center justify-center text-xs cursor-pointer shrink-0">🔊</button>
       </div>
@@ -299,12 +305,10 @@
           <div class="flex flex-wrap items-center justify-between gap-4">
             <div class="min-w-0">
               <div class="text-[11px] uppercase tracking-widest text-amber-300 font-extrabold flex items-center gap-1.5">
-                <span>🏛️</span><span>Patrimoine Net Total / Limite Coffre</span>
+                <span>🏛️</span><span>Patrimoine Net Total</span>
               </div>
               <div class="font-mono-num text-xl sm:text-3xl font-extrabold text-white tracking-tight mt-1 flex flex-wrap items-baseline gap-1.5">
                 <span id="portHeroNetWorth">150 000 €</span>
-                <span class="text-slate-400 font-normal text-base sm:text-xl">/</span>
-                <span id="portHeroVaultCap" class="text-amber-300 text-lg sm:text-2xl">500 000 €</span>
               </div>
               <div class="flex flex-wrap items-center gap-2 mt-2 text-xs">
                 <span id="portHeroNetHour" class="font-mono-num px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/35 text-emerald-300 font-extrabold">+0 €/h net</span>
@@ -563,6 +567,9 @@
   </div>
   <div id="offlineModalBackdrop" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
     <div id="offlineModalCard" class="w-full max-w-md bg-[#090F1E] border border-amber-400/45 rounded-3xl p-6 shadow-2xl space-y-4 animate-modal"></div>
+  </div>
+  <div id="guideModalBackdrop" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="guideModalCard" class="w-full max-w-2xl bg-[#090F1E] border border-amber-400/40 rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden max-h-[90dvh] flex flex-col animate-modal"></div>
   </div>
   <div id="toastContainer" class="fixed top-16 right-3 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
 
@@ -1429,6 +1436,9 @@
         this.renderAll();
         this.switchTab(this.activeTab);
         this.checkOfflineEarnings();
+        if (!this.state.tutorialSeen) {
+          setTimeout(() => this.openGuideModal('tuto'), 450);
+        }
         this.detectRealGPS(true);
 
         document.addEventListener('click', (e) => {
@@ -2269,6 +2279,167 @@
         if (this.activeTab === 'empire' && this.empireSubTab === 'conglomerate') this.renderConglomerate();
       }
 
+      openGuideModal(activeSection = 'tuto') {
+        const backdrop = document.getElementById('guideModalBackdrop');
+        const card = document.getElementById('guideModalCard');
+        if (!backdrop || !card) return;
+
+        const isTuto = activeSection === 'tuto';
+        const isTips = activeSection === 'tips';
+        const isMech = activeSection === 'mech';
+
+        const tutoHtml = `
+          <div class="space-y-3">
+            <div class="glass-card rounded-2xl p-4 border border-amber-400/25">
+              <div class="flex items-center gap-2.5 mb-1.5">
+                <span class="w-7 h-7 rounded-xl gold-gradient-bg text-slate-950 font-extrabold text-xs flex items-center justify-center">1</span>
+                <h4 class="text-sm font-extrabold text-white">Achetez vos premiers commerces réels (Carte &amp; Lieux)</h4>
+              </div>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                Ouvrez l’onglet <strong class="text-amber-300">🗺️ Carte</strong> ou <strong class="text-amber-300">🏪 Lieux</strong> pour scanner les vrais commerces, monuments, rues et villes autour de vous. Chaque actif est divisé en <strong class="text-white">1 000 parts</strong> : achetez dès 1 part avec vos <strong class="text-emerald-400">150 000 €</strong> de départ pour toucher des loyers chaque heure.
+              </p>
+            </div>
+
+            <div class="glass-card rounded-2xl p-4">
+              <div class="flex items-center gap-2.5 mb-1.5">
+                <span class="w-7 h-7 rounded-xl gold-gradient-bg text-slate-950 font-extrabold text-xs flex items-center justify-center">2</span>
+                <h4 class="text-sm font-extrabold text-white">Encaissez &amp; surveillez le Plafond de Coffre</h4>
+              </div>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                Vos biens génèrent des loyers en continu (même hors ligne, jusqu’à 24h). Cliquez sur <strong class="text-emerald-400">📥 Encaisser</strong> en haut de l’écran avant que la jauge du coffre n’atteigne 100%, sinon la production se met en pause.
+              </p>
+            </div>
+
+            <div class="glass-card rounded-2xl p-4">
+              <div class="flex items-center gap-2.5 mb-1.5">
+                <span class="w-7 h-7 rounded-xl gold-gradient-bg text-slate-950 font-extrabold text-xs flex items-center justify-center">3</span>
+                <h4 class="text-sm font-extrabold text-white">Envoyez votre Majordome dans le monde entier</h4>
+              </div>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                Dans <strong class="text-amber-300">🎩 Majordome</strong>, téléportez votre agent à Paris, New York, Tokyo ou Dubaï pendant <strong class="text-white">15 minutes</strong> (5 voyages/jour). Vous pourrez acheter les monuments locaux et tamponner votre <strong class="text-amber-300">Passeport</strong> pour débloquer des bonus permanents de coffre.
+              </p>
+            </div>
+
+            <div class="glass-card rounded-2xl p-4">
+              <div class="flex items-center gap-2.5 mb-1.5">
+                <span class="w-7 h-7 rounded-xl gold-gradient-bg text-slate-950 font-extrabold text-xs flex items-center justify-center">4</span>
+                <h4 class="text-sm font-extrabold text-white">Dominez la Bourse, les Enchères &amp; les Ligues</h4>
+              </div>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                Dans <strong class="text-amber-300">👑 Empire</strong>, rachetez des lots à prix cassés dans le <strong class="text-white">Carnet d’Ordres</strong>, remportez des parts sur 1 000 enchères mondiales en direct et grimpez dans le <strong class="text-emerald-400">Top 3 de votre Ligue</strong> chaque semaine pour toucher de grosses primes cash et monter de division.
+              </p>
+            </div>
+          </div>
+        `;
+
+        const tipsHtml = `
+          <div class="space-y-2.5">
+            <div class="gold-card rounded-2xl p-3.5">
+              <div class="text-xs font-extrabold text-amber-300 mb-1">💡 Astuce #1 — Le combo Monopole de Quartier (+25% loyers)</div>
+              <p class="text-xs text-slate-200 leading-relaxed">
+                Achetez au moins <strong class="text-white">3 biens situés à moins de 400 m</strong> les uns des autres : ils forment automatiquement un <strong class="text-emerald-400">Monopole de Quartier</strong> qui augmente de <strong class="text-emerald-400">+25%</strong> les loyers de chacun de ces biens !
+              </p>
+            </div>
+
+            <div class="glass-card rounded-2xl p-3.5">
+              <div class="text-xs font-extrabold text-emerald-400 mb-1">💡 Astuce #2 — Visez le 50,1% (OPA Hostile) puis le 100%</div>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                Dès que vous dépassez <strong class="text-white">501 parts (50,1%)</strong> sur un actif, vous débloquez l’<strong class="text-rose-400">OPA Hostile</strong> pour racheter d’un coup toutes les parts des rivaux IA. À <strong class="text-amber-300">100% (1 000 parts)</strong>, vous pouvez nommer un <strong class="text-white">Directeur Local</strong> qui génère des pièces 🪙 toutes les 2h !
+              </p>
+            </div>
+
+            <div class="glass-card rounded-2xl p-3.5">
+              <div class="text-xs font-extrabold text-sky-300 mb-1">💡 Astuce #3 — Construisez sur terrain vierge pour booster vos voisins</div>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                Touchez n’importe quel terrain libre sur la <strong class="text-white">Carte</strong> pour bâtir un Centre Commercial, un Palace 5★ ou un Gratte-Ciel : en plus de son loyer élevé, il diffuse une <strong class="text-sky-300">aura de +8% à +18%</strong> sur tous vos autres biens dans un rayon de 500 m.
+              </p>
+            </div>
+
+            <div class="glass-card rounded-2xl p-3.5">
+              <div class="text-xs font-extrabold text-amber-300 mb-1">💡 Astuce #4 — Surveillez les Événements Flash &amp; le Carnet d’Ordres</div>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                La bannière en haut de la carte signale toutes les 3 minutes soit une <strong class="text-rose-400">🔥 Enchère Flash (-20% sur le prix)</strong>, soit une <strong class="text-amber-300">⚡ Affluence ×2</strong>. Pensez aussi à accepter les <strong class="text-emerald-400">Offres de Rachat (+30% au-dessus du marché)</strong> dans le Carnet d’Ordres pour faire des plus-values rapides.
+              </p>
+            </div>
+
+            <div class="glass-card rounded-2xl p-3.5">
+              <div class="text-xs font-extrabold text-purple-300 mb-1">💡 Astuce #5 — Prime Cash de Ligue &amp; Talents prioritaires</div>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                En début de partie, investissez vos pièces 🪙 dans <strong class="text-white">Coffre Blindé</strong> (+150k€ de plafond) et <strong class="text-white">Propriétaire Élite</strong> (+5% loyers). En Ligue, finir <strong class="text-amber-300">1er</strong> rapporte beaucoup plus de cash que 2e ou 3e : gardez un peu de trésorerie pour acheter des parts avant la fin du chrono !
+              </p>
+            </div>
+          </div>
+        `;
+
+        const mechHtml = `
+          <div class="space-y-2.5 text-xs">
+            <div class="lux-input rounded-2xl p-3.5 flex items-start justify-between gap-3">
+              <div>
+                <div class="font-extrabold text-white">⏱️ Rentabilité &amp; Amortissement</div>
+                <div class="text-slate-400 mt-0.5">Un commerce standard est calibré pour être rentabilisé en <strong class="text-emerald-400">~36 heures</strong> hors bonus. Avec les rénovations, monopoles, gérants et talents, ce délai descend sous les <strong class="text-amber-300">18 heures</strong>.</div>
+              </div>
+            </div>
+            <div class="lux-input rounded-2xl p-3.5 flex items-start justify-between gap-3">
+              <div>
+                <div class="font-extrabold text-white">🏆 Récompenses Hebdomadaires de Ligue</div>
+                <div class="text-slate-400 mt-0.5">Chaque semaine, le Top 3 monte en division supérieure et reçoit une prime cash immédiate (<strong class="text-emerald-400">1er &gt; 2e &gt; 3e</strong>), des pièces 🪙, un titre exclusif et une extension permanente du coffre.</div>
+              </div>
+            </div>
+            <div class="lux-input rounded-2xl p-3.5 flex items-start justify-between gap-3">
+              <div>
+                <div class="font-extrabold text-white">🤝 Conglomérats &amp; Partenaires Milliardaires</div>
+                <div class="text-slate-400 mt-0.5">Dans <strong class="text-white">Empire &gt; Alliances</strong>, signez avec Xavier Niel, Warren Buffett, Bernard Arnault ou Elon Musk pour qu’ils co-financent <strong class="text-emerald-400">20% à 35%</strong> de vos méga-monuments mondiaux.</div>
+              </div>
+            </div>
+            <div class="lux-input rounded-2xl p-3.5 flex items-start justify-between gap-3">
+              <div>
+                <div class="font-extrabold text-white">🏦 Banque &amp; Effet de Levier</div>
+                <div class="text-slate-400 mt-0.5">Contractez un prêt (24h, 48h ou 72h) uniquement si le loyer horaire des biens achetés dépasse largement le remboursement horaire du crédit.</div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2 p-4 sm:p-5 border-b border-white/10 shrink-0">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-2xl gold-gradient-bg flex items-center justify-center text-xl text-slate-950 font-extrabold shadow-lg">📘</div>
+              <div>
+                <h3 class="text-base font-extrabold text-white">Guide du Magnat &amp; Astuces Pro</h3>
+                <p class="text-[11px] text-amber-300 font-semibold">Maîtrisez Atlas Empire en 2 minutes</p>
+              </div>
+            </div>
+            <button onclick="game.closeGuideModal()" class="w-9 h-9 rounded-2xl btn-glass text-white font-extrabold cursor-pointer">✕</button>
+          </div>
+
+          <div class="px-4 sm:px-5 pt-3 flex gap-2 shrink-0">
+            <button onclick="game.openGuideModal('tuto')" class="flex-1 py-2 px-3 rounded-xl text-xs font-extrabold cursor-pointer transition ${isTuto ? 'btn-gold' : 'btn-glass text-slate-300'}">🎓 Tutoriel (4 étapes)</button>
+            <button onclick="game.openGuideModal('tips')" class="flex-1 py-2 px-3 rounded-xl text-xs font-extrabold cursor-pointer transition ${isTips ? 'btn-gold' : 'btn-glass text-slate-300'}">💡 Astuces Pro</button>
+            <button onclick="game.openGuideModal('mech')" class="flex-1 py-2 px-3 rounded-xl text-xs font-extrabold cursor-pointer transition ${isMech ? 'btn-gold' : 'btn-glass text-slate-300'}">⚙️ Règles &amp; Bonus</button>
+          </div>
+
+          <div class="p-4 sm:p-5 overflow-y-auto space-y-3 flex-1">
+            ${isTuto ? tutoHtml : (isTips ? tipsHtml : mechHtml)}
+          </div>
+
+          <div class="p-4 border-t border-white/10 flex items-center justify-between gap-3 shrink-0 bg-[#060913]/80">
+            <span class="text-[11px] text-slate-400">Accessible à tout moment via <strong class="text-amber-300">📘 Guide</strong> en haut</span>
+            <button onclick="game.closeGuideModal()" class="px-5 py-2.5 rounded-2xl btn-gold text-xs cursor-pointer">Compris, bâtir mon empire !</button>
+          </div>
+        `;
+
+        backdrop.classList.remove('hidden');
+      }
+
+      closeGuideModal() {
+        const backdrop = document.getElementById('guideModalBackdrop');
+        if (backdrop) backdrop.classList.add('hidden');
+        if (this.state && !this.state.tutorialSeen) {
+          this.state.tutorialSeen = true;
+          this.saveState();
+        }
+      }
+
       openProfileModal() {
         const backdrop = document.getElementById('profileModalBackdrop');
         const card = document.getElementById('profileModalCard');
@@ -2289,7 +2460,10 @@
                 <p class="text-xs text-amber-300 font-semibold">Niveau ${lvl.level} • ${this.state.player.activeTitle || lvl.title}</p>
               </div>
             </div>
-            <button onclick="document.getElementById('profileModalBackdrop').classList.add('hidden')" class="w-9 h-9 rounded-2xl btn-glass text-white font-extrabold cursor-pointer">✕</button>
+            <div class="flex items-center gap-1.5">
+              <button onclick="document.getElementById('profileModalBackdrop').classList.add('hidden'); game.openGuideModal('tuto');" class="px-2.5 py-2 rounded-2xl btn-glass border border-amber-400/35 text-amber-300 text-xs font-extrabold cursor-pointer">📘 Tuto &amp; Astuces</button>
+              <button onclick="document.getElementById('profileModalBackdrop').classList.add('hidden')" class="w-9 h-9 rounded-2xl btn-glass text-white font-extrabold cursor-pointer">✕</button>
+            </div>
           </div>
           <div class="space-y-2">
             <label class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Nom d'Investisseur</label>
@@ -4900,7 +5074,6 @@
         setTxt('hudPendingRent', `${pendingRent >= 0 ? '+' : ''}${pendingRent.toFixed(2).replace('.', ',')} €`);
         const cashPct = Math.min(100, Math.round((this.state.player.cash / Math.max(1, cap)) * 100));
         setTxt('portHeroNetWorth', fmtMoney(s.netWorth));
-        setTxt('portHeroVaultCap', fmtMoney(cap));
         setTxt('portHeroNetHour', `${s.netHour >= 0 ? '+' : ''}${fmtMoney(s.netHour)}/h net`);
         setTxt('portHeroCashSub', `Coffre Cash : ${fmtMoney(this.state.player.cash)} / ${fmtMoney(cap)}`);
         setTxt('portHeroPendingRent', `${pendingRent >= 0 ? '+' : ''}${pendingRent.toFixed(2).replace('.', ',')} €`);
